@@ -18,6 +18,8 @@ import {
   UsersRound,
 } from 'lucide-react';
 import { getScenarioData, scenarioHref } from '@/lib/mpp-data';
+import { Badge, EmptyState, Th, Td } from '@/components/table-primitives';
+import { Table, TableBody, TableHeader, TableRow } from '@/components/admin/ui/table';
 
 const actionButtons = [
   { label: 'Panggil ulang', icon: RotateCcw },
@@ -249,60 +251,57 @@ export default async function OperatorPage({
                   </button>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-170 text-left text-sm">
-                    <thead className="bg-zinc-50 text-xs text-zinc-500">
-                      <tr>
-                        <th className="px-5 py-3.5 font-medium sm:pl-6">
-                          Nomor
-                        </th>
-                        <th className="px-5 py-3.5 font-medium">Layanan</th>
-                        <th className="px-5 py-3.5 font-medium">Kategori</th>
-                        <th className="px-5 py-3.5 font-medium">Check-in</th>
-                        <th className="px-5 py-3.5 font-medium sm:pr-6">
-                          Status
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {scenario.queueRows.map((row) => (
-                        <tr
-                          key={row.number}
-                          className="border-t border-zinc-100 transition-colors hover:bg-zinc-50/80"
+                <Table className="min-w-170 text-left">
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <Th className="px-5 py-3.5 sm:pl-6">Nomor</Th>
+                      <Th className="px-5 py-3.5">Layanan</Th>
+                      <Th className="px-5 py-3.5">Kategori</Th>
+                      <Th className="px-5 py-3.5">Check-in</Th>
+                      <Th className="px-5 py-3.5 sm:pr-6">Status</Th>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {scenario.queueRows.length === 0 && (
+                      <EmptyState colSpan={5} />
+                    )}
+                    {scenario.queueRows.map((row) => (
+                      <TableRow key={row.number} className="hover:bg-muted/50">
+                        <Td
+                          mono
+                          className="px-5 py-4 font-semibold text-zinc-950 sm:pl-6"
                         >
-                          <td className="tabular px-5 py-4 font-semibold text-zinc-950 sm:pl-6">
-                            {row.number}
-                          </td>
-                          <td className="px-5 py-4 font-medium text-zinc-800">
-                            {row.service}
-                          </td>
-                          <td className="px-5 py-4 text-zinc-500">
-                            {row.category}
-                          </td>
-                          <td className="tabular px-5 py-4 text-zinc-500">
-                            {row.time}
-                          </td>
-                          <td className="px-5 py-4 sm:pr-6">
-                            <span
-                              className={
-                                row.status === 'Dipanggil'
-                                  ? 'inline-flex rounded-lg bg-orange-50 px-2.5 py-1.5 text-xs font-medium text-orange-700'
-                                  : row.status === 'Dialihkan' ||
-                                      row.status === 'Tertunda'
-                                    ? 'inline-flex rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-700'
-                                    : row.status === 'Pendampingan'
-                                      ? 'inline-flex rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-700'
-                                      : 'inline-flex rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-medium text-zinc-600'
-                              }
-                            >
-                              {row.status}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                          {row.number}
+                        </Td>
+                        <Td className="px-5 py-4 font-medium text-zinc-800">
+                          {row.service}
+                        </Td>
+                        <Td className="px-5 py-4 text-zinc-500">
+                          {row.category}
+                        </Td>
+                        <Td mono className="px-5 py-4 text-zinc-500">
+                          {row.time}
+                        </Td>
+                        <Td className="px-5 py-4 sm:pr-6">
+                          <Badge
+                            className={
+                              row.status === 'Dipanggil'
+                                ? 'border-orange-200 bg-orange-50 text-orange-700'
+                                : row.status === 'Dialihkan' ||
+                                    row.status === 'Tertunda'
+                                  ? 'border-red-200 bg-red-50 text-red-700'
+                                  : row.status === 'Pendampingan'
+                                    ? 'border-amber-200 bg-amber-50 text-amber-700'
+                                    : undefined
+                            }
+                          >
+                            {row.status}
+                          </Badge>
+                        </Td>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
 
                 <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-5 py-4 text-xs text-zinc-500 sm:px-6">
                   <span>
