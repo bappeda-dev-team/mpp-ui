@@ -23,7 +23,10 @@ function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
   return (
     <thead
       data-slot="table-header"
-      className={cn('[&_tr]:border-b', className)}
+      className={cn(
+        'bg-table-nav-bg [background:var(--table-header-gradient)] [&_tr]:border-b',
+        className,
+      )}
       {...props}
     />
   );

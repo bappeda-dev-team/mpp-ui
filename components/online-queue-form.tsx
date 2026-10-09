@@ -13,8 +13,8 @@ import {
   Store,
   TicketCheck,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Calendar, CalendarDayButton } from '@/components/ui/calendar';
+import { Button } from '@/components/admin/ui/button';
+import { Calendar, CalendarDayButton } from '@/components/admin/ui/calendar';
 import {
   Dialog,
   DialogClose,
@@ -23,21 +23,21 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+} from '@/components/admin/ui/dialog';
+import { Input } from '@/components/admin/ui/input';
+import { Label } from '@/components/admin/ui/label';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '@/components/ui/popover';
+} from '@/components/admin/ui/popover';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@/components/admin/ui/select';
 import {
   getCompatibleOutlets,
   getMockAvailability,

@@ -28,7 +28,7 @@
     "build/**",
     "dist/**",
     "coverage/**",
-    "components/ui/**",
+    "components/admin/ui/**",
     "hooks/**",
     "next-env.d.ts"
   ],
