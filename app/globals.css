@@ -25,6 +25,12 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-table-nav-bg: var(--table-nav-bg);
+  --color-table-nav-active: var(--table-nav-active);
+  --color-table-nav-border: var(--table-nav-border);
+  --color-table-badge-bg: var(--table-badge-bg);
+  --color-table-badge-border: var(--table-badge-border);
+  --color-table-badge-text: var(--table-badge-text);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -52,6 +58,16 @@
   --input: #d9e1df;
   --ring: #28665d;
   --radius: 0.7rem;
+  /* Shared table palette, aligned with the green admin navigation. */
+  --table-nav-bg: #173e35;
+  --table-nav-active: #2d5b4a;
+  --table-nav-border: #34594b;
+  --table-header-gradient:
+    radial-gradient(circle at 5% -140%, #587866 0%, transparent 22%),
+    linear-gradient(105deg, #173e35 0%, #1b473d 55%, #204e42 100%);
+  --table-badge-bg: #edf6ef;
+  --table-badge-border: #c7dece;
+  --table-badge-text: #28665d;
   /* Public MPP theme — shared by every public page and component. */
   --home-bg: #f7f8fa;
   --home-surface: #ffffff;
