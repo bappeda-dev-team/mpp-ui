@@ -177,9 +177,9 @@ export default async function AdminOpdPage({
 
       <section
         id="loket"
-        className="mt-5 scroll-mt-6 overflow-hidden rounded-3xl border border-zinc-200 bg-white"
+        className="mt-5 scroll-mt-6 overflow-hidden rounded-3xl border border-primary/15 bg-[#f4f7f6] shadow-[0_16px_36px_rgba(40,102,93,0.06)]"
       >
-        <div className="flex flex-col justify-between gap-3 border-b border-zinc-200 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
+        <div className="flex flex-col justify-between gap-3 border-b border-primary/10 bg-[linear-gradient(110deg,#e6f2ee_0%,#fbfdfc_52%,#dceee8_100%)] px-5 py-5 sm:flex-row sm:items-center sm:px-6">
           <div>
             <h2 className="text-lg font-semibold tracking-[-0.02em]">
               Loket & shift
@@ -189,48 +189,57 @@ export default async function AdminOpdPage({
             </p>
           </div>
           <span
-            className={`inline-flex w-fit items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium ${scenario.system.tone === 'danger' ? 'bg-red-50 text-red-700' : scenario.system.tone === 'warning' ? 'bg-amber-50 text-amber-700' : 'bg-zinc-100 text-zinc-600'}`}
+            className={`inline-flex w-fit items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium ${scenario.system.tone === 'danger' ? 'bg-red-50 text-red-700' : scenario.system.tone === 'warning' ? 'bg-amber-50 text-amber-700' : 'bg-primary text-primary-foreground shadow-sm'}`}
           >
             <AlertTriangle className="size-3.5" /> {scenario.system.detail}
           </span>
         </div>
-        <div className="grid gap-px bg-zinc-200 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3">
           {counters.map((counter) => (
             <article
               key={counter.id}
-              className="bg-white p-5 transition-colors hover:bg-zinc-50"
+              className="group flex min-h-64 flex-col rounded-2xl border border-primary/10 bg-white p-5 shadow-[0_8px_24px_rgba(40,102,93,0.05)] transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-[0_14px_30px_rgba(40,102,93,0.1)]"
             >
               <div className="flex items-center justify-between gap-4">
-                <span className="rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium text-zinc-600">
-                  {counter.zone}
-                </span>
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                    <Gauge className="size-4.5" />
+                  </span>
+                  <span className="text-xs font-semibold text-primary">
+                    {counter.zone}
+                  </span>
+                </div>
                 <span
-                  className={`inline-flex items-center gap-1.5 text-xs font-medium ${counter.status === 'Gangguan' ? 'text-red-700' : counter.status === 'Istirahat' || counter.status === 'Pendampingan' ? 'text-amber-700' : 'text-emerald-700'}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${counter.status === 'Gangguan' ? 'bg-red-50 text-red-700' : counter.status === 'Istirahat' || counter.status === 'Pendampingan' ? 'bg-amber-50 text-amber-700' : 'bg-primary/10 text-primary'}`}
                 >
-                  <span
-                    className={`size-2 rounded-full ${counter.status === 'Gangguan' ? 'bg-red-500' : counter.status === 'Istirahat' || counter.status === 'Pendampingan' ? 'bg-amber-500' : 'bg-emerald-500'}`}
-                  />{' '}
                   {counter.status}
                 </span>
               </div>
-              <div className="mt-5 flex items-end justify-between gap-4">
-                <div className="min-w-0">
-                  <h3 className="font-semibold">{counter.label}</h3>
-                  <p className="mt-1 truncate text-sm text-zinc-500">
-                    {counter.service}
-                  </p>
-                </div>
-                <strong className="tabular text-2xl font-semibold tracking-[-0.04em]">
-                  {counter.ticket}
-                </strong>
+              <div className="mt-5">
+                <h3 className="text-lg font-semibold tracking-[-0.02em]">
+                  {counter.label}
+                </h3>
+                <p className="mt-1.5 min-h-10 text-sm leading-5 text-zinc-500">
+                  {counter.service}
+                </p>
               </div>
-              <div className="mt-5 flex items-center justify-between border-t border-zinc-100 pt-3 text-xs text-zinc-500">
-                <span className="flex items-center gap-1.5">
-                  <Users className="size-3.5" /> {counter.operator}
-                </span>
-                <span className="tabular flex items-center gap-1.5">
-                  <Clock3 className="size-3.5" /> {counter.wait} mnt
-                </span>
+              <div className="mt-auto flex items-end justify-between gap-4 border-t border-zinc-100 pt-4">
+                <div>
+                  <p className="text-[10px] font-semibold tracking-[0.14em] text-zinc-400 uppercase">
+                    Antrean
+                  </p>
+                  <strong className="tabular mt-1 block font-mono text-2xl font-semibold tracking-[-0.04em] text-primary">
+                    {counter.ticket}
+                  </strong>
+                </div>
+                <div className="space-y-1.5 text-right text-xs text-zinc-500">
+                  <span className="flex items-center justify-end gap-1.5">
+                    <Users className="size-3.5" /> {counter.operator}
+                  </span>
+                  <span className="tabular flex items-center justify-end gap-1.5">
+                    <Clock3 className="size-3.5" /> {counter.wait} mnt
+                  </span>
+                </div>
               </div>
             </article>
           ))}
