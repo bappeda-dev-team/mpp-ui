@@ -24,7 +24,13 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { dashboardOpds } from '@/lib/dashboard-data';
+import {
+  getDefaultVisitorRange,
+  getVisitorData,
+  visitorDateBounds,
+  visitorReferenceDate,
+  type VisitorView,
+} from '@/app/admin-opd/_lib/pengunjung';
 import { Button } from '@/components/admin/ui/button';
 import { Calendar } from '@/components/admin/ui/calendar';
 import {
@@ -33,21 +39,7 @@ import {
   PopoverTrigger,
 } from '@/components/admin/ui/popover';
 
-type VisitorView = 'daily' | 'weekly' | 'monthly';
-
-type VisitorDatum = {
-  key: string;
-  name: string;
-  visitors: number;
-};
-
-const DAY_IN_MS = 86_400_000;
-const DEFAULT_END_DATE = '2026-10-09';
-const DEFAULT_START_DATE = '2026-10-03';
-const BASE_DAILY_VISITORS = dashboardOpds.reduce(
-  (total, opd) => total + opd.visitors,
-  0,
-);
+const INITIAL_RANGE = getDefaultVisitorRange('daily');
 type DatePreset = {
   label: string;
   range: (reference: Date) => { from: Date; to: Date };
@@ -106,109 +98,12 @@ const datePresets: DatePreset[] = [
   },
 ];
 
-function parseIsoDate(value: string) {
-  const [year, month, day] = value.split('-').map(Number);
-  return Date.UTC(year, month - 1, day);
-}
-
 function toIsoDate(date: Date) {
   return format(date, 'yyyy-MM-dd');
 }
 
 function compactLabel(value: string) {
   return value.length > 18 ? `${value.slice(0, 17)}…` : value;
-}
-
-function getDailyVisitors(timestamp: number) {
-  const date = new Date(timestamp);
-  const dayIndex = Math.floor(timestamp / DAY_IN_MS);
-  const weekdayFactors = [0.42, 1.04, 1.12, 1.08, 1, 0.86, 0.58];
-  const weekdayFactor = weekdayFactors[date.getUTCDay()];
-  const dailyVariation = ((dayIndex * 13) % 19) - 9;
-
-  return Math.max(
-    1,
-    Math.round(BASE_DAILY_VISITORS * weekdayFactor + dailyVariation),
-  );
-}
-
-function getDailyData(startDate: string, endDate: string): VisitorDatum[] {
-  const startTimestamp = parseIsoDate(startDate);
-  const endTimestamp = parseIsoDate(endDate);
-  const data: VisitorDatum[] = [];
-
-  for (
-    let timestamp = startTimestamp;
-    timestamp <= endTimestamp;
-    timestamp += DAY_IN_MS
-  ) {
-    const date = new Date(timestamp);
-
-    data.push({
-      key: toIsoDate(date),
-      name: format(date, 'dd MMM', { locale: id }),
-      visitors: getDailyVisitors(timestamp),
-    });
-  }
-
-  return data;
-}
-
-function getWeekTimestamp(timestamp: number) {
-  const day = new Date(timestamp).getUTCDay();
-  const daysSinceMonday = (day + 6) % 7;
-
-  return timestamp - daysSinceMonday * DAY_IN_MS;
-}
-
-function getWeeklyData(startDate: string, endDate: string): VisitorDatum[] {
-  const weeklyData = new Map<number, number>();
-
-  for (
-    let timestamp = parseIsoDate(startDate);
-    timestamp <= parseIsoDate(endDate);
-    timestamp += DAY_IN_MS
-  ) {
-    const weekTimestamp = getWeekTimestamp(timestamp);
-    weeklyData.set(
-      weekTimestamp,
-      (weeklyData.get(weekTimestamp) ?? 0) + getDailyVisitors(timestamp),
-    );
-  }
-
-  return Array.from(weeklyData, ([timestamp, visitors]) => {
-    const from = new Date(timestamp);
-    const to = new Date(timestamp + 6 * DAY_IN_MS);
-
-    return {
-      key: toIsoDate(from),
-      name: `${format(from, 'dd MMM', { locale: id })}–${format(to, 'dd MMM', { locale: id })}`,
-      visitors,
-    };
-  });
-}
-
-function getMonthlyData(startDate: string, endDate: string): VisitorDatum[] {
-  const monthlyData = new Map<string, number>();
-
-  for (
-    let timestamp = parseIsoDate(startDate);
-    timestamp <= parseIsoDate(endDate);
-    timestamp += DAY_IN_MS
-  ) {
-    const date = new Date(timestamp);
-    const monthKey = format(date, 'yyyy-MM');
-    monthlyData.set(
-      monthKey,
-      (monthlyData.get(monthKey) ?? 0) + getDailyVisitors(timestamp),
-    );
-  }
-
-  return Array.from(monthlyData, ([monthKey, visitors]) => ({
-    key: monthKey,
-    name: format(parseISO(`${monthKey}-01`), 'MMM yyyy', { locale: id }),
-    visitors,
-  }));
 }
 
 function formatDateRange(startDate: string, endDate: string) {
@@ -223,18 +118,16 @@ function formatDateRange(startDate: string, endDate: string) {
 
 export default function VisitorOverviewChart() {
   const [view, setView] = useState<VisitorView>('daily');
-  const [endDate, setEndDate] = useState(DEFAULT_END_DATE);
-  const [startDate, setStartDate] = useState(DEFAULT_START_DATE);
+  const [endDate, setEndDate] = useState(INITIAL_RANGE.endDate);
+  const [startDate, setStartDate] = useState(INITIAL_RANGE.startDate);
   const [calendarMonth, setCalendarMonth] = useState(() =>
-    parseISO(DEFAULT_END_DATE),
+    parseISO(INITIAL_RANGE.endDate),
   );
 
-  const chartData = useMemo(() => {
-    if (view === 'weekly') return getWeeklyData(startDate, endDate);
-    if (view === 'monthly') return getMonthlyData(startDate, endDate);
-
-    return getDailyData(startDate, endDate);
-  }, [endDate, startDate, view]);
+  const chartData = useMemo(
+    () => getVisitorData(startDate, endDate, view),
+    [endDate, startDate, view],
+  );
 
   const totalVisitors = chartData.reduce(
     (total, item) => total + item.visitors,
@@ -242,14 +135,22 @@ export default function VisitorOverviewChart() {
   );
 
   function selectPreset(preset: DatePreset) {
-    const range = preset.range(parseISO(DEFAULT_END_DATE));
+    const range = preset.range(parseISO(visitorReferenceDate));
     setStartDate(toIsoDate(range.from));
     setEndDate(toIsoDate(range.to));
     setCalendarMonth(range.to);
   }
 
+  function selectView(nextView: VisitorView) {
+    const range = getDefaultVisitorRange(nextView);
+    setView(nextView);
+    setStartDate(range.startDate);
+    setEndDate(range.endDate);
+    setCalendarMonth(parseISO(range.endDate));
+  }
+
   const activePreset = datePresets.find((preset) => {
-    const range = preset.range(parseISO(DEFAULT_END_DATE));
+    const range = preset.range(parseISO(visitorReferenceDate));
     return (
       toIsoDate(range.from) === startDate && toIsoDate(range.to) === endDate
     );
@@ -325,6 +226,10 @@ export default function VisitorOverviewChart() {
                       from: parseISO(startDate),
                       to: parseISO(endDate),
                     }}
+                    disabled={{
+                      before: parseISO(visitorDateBounds.startDate),
+                      after: parseISO(visitorDateBounds.endDate),
+                    }}
                     onSelect={(range) => {
                       if (!range?.from) return;
                       const nextEnd = range.to ?? range.from;
@@ -355,7 +260,7 @@ export default function VisitorOverviewChart() {
                 type="button"
                 role="tab"
                 aria-selected={view === value}
-                onClick={() => setView(value)}
+                onClick={() => selectView(value)}
                 className={`interactive relative isolate h-8 rounded-md px-2.5 text-xs font-semibold transition-colors ${
                   view === value
                     ? 'text-white'
