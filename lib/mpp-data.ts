@@ -146,7 +146,9 @@ const scenarioSnapshots: Record<Scenario, ScenarioSnapshot> = {
     hourlyLoad: [32, 58, 84, 72, 60, 48, 66, 78, 54],
     serviceLoad: [
       { name: 'Perekaman KTP-el', wait: 18, queue: 14, load: 88 },
+      { name: 'Perubahan Kartu Keluarga', wait: 15, queue: 9, load: 68 },
       { name: 'Konsultasi perizinan', wait: 16, queue: 7, load: 71 },
+      { name: 'Izin Praktik Tenaga Kesehatan', wait: 12, queue: 4, load: 52 },
       { name: 'Pajak daerah', wait: 8, queue: 5, load: 43 },
       { name: 'BPJS Kesehatan', wait: 7, queue: 3, load: 31 },
     ],
@@ -177,8 +179,12 @@ const scenarioSnapshots: Record<Scenario, ScenarioSnapshot> = {
     ],
     hourlyLoad: [28, 51, 76, 68, 57, 43, 61, 70, 49],
     serviceLoad: [
-      { name: 'Perekaman KTP-el', wait: 16, queue: 12, load: 79 }, { name: 'Konsultasi perizinan', wait: 14, queue: 6, load: 63 },
-      { name: 'Pajak daerah', wait: 8, queue: 5, load: 42 }, { name: 'BPJS Kesehatan', wait: 7, queue: 3, load: 30 },
+      { name: 'Perekaman KTP-el', wait: 16, queue: 12, load: 79 },
+      { name: 'Perubahan Kartu Keluarga', wait: 14, queue: 8, load: 65 },
+      { name: 'Konsultasi perizinan', wait: 14, queue: 6, load: 63 },
+      { name: 'Izin Praktik Tenaga Kesehatan', wait: 11, queue: 4, load: 49 },
+      { name: 'Pajak daerah', wait: 8, queue: 5, load: 42 },
+      { name: 'BPJS Kesehatan', wait: 7, queue: 3, load: 30 },
     ],
     counterOverrides: { '04': { status: 'Memanggil', ticket: 'A-021', wait: 13 } },
     volumeData: [
@@ -207,8 +213,12 @@ const scenarioSnapshots: Record<Scenario, ScenarioSnapshot> = {
     ],
     hourlyLoad: [44, 79, 98, 96, 91, 72, 88, 94, 68],
     serviceLoad: [
-      { name: 'Perekaman KTP-el', wait: 43, queue: 29, load: 100 }, { name: 'Konsultasi perizinan', wait: 36, queue: 15, load: 93 },
-      { name: 'Pajak daerah', wait: 24, queue: 10, load: 78 }, { name: 'BPJS Kesehatan', wait: 19, queue: 6, load: 64 },
+      { name: 'Perekaman KTP-el', wait: 43, queue: 29, load: 100 },
+      { name: 'Perubahan Kartu Keluarga', wait: 39, queue: 18, load: 96 },
+      { name: 'Konsultasi perizinan', wait: 36, queue: 15, load: 93 },
+      { name: 'Izin Praktik Tenaga Kesehatan', wait: 28, queue: 9, load: 84 },
+      { name: 'Pajak daerah', wait: 24, queue: 10, load: 78 },
+      { name: 'BPJS Kesehatan', wait: 19, queue: 6, load: 64 },
     ],
     counterOverrides: { '04': { status: 'Melayani', ticket: 'A-031', wait: 34 }, '05': { status: 'Melayani', ticket: 'C-017', wait: 24 } },
     volumeData: [
@@ -237,8 +247,12 @@ const scenarioSnapshots: Record<Scenario, ScenarioSnapshot> = {
     ],
     hourlyLoad: [30, 55, 80, 69, 58, 44, 63, 74, 51],
     serviceLoad: [
-      { name: 'Perekaman KTP-el', wait: 14, queue: 11, load: 73 }, { name: 'Konsultasi perizinan', wait: 13, queue: 6, load: 59 },
-      { name: 'Pajak daerah', wait: 8, queue: 5, load: 41 }, { name: 'BPJS Kesehatan', wait: 8, queue: 4, load: 36 },
+      { name: 'Perekaman KTP-el', wait: 14, queue: 11, load: 73 },
+      { name: 'Perubahan Kartu Keluarga', wait: 12, queue: 7, load: 61 },
+      { name: 'Konsultasi perizinan', wait: 13, queue: 6, load: 59 },
+      { name: 'Izin Praktik Tenaga Kesehatan', wait: 10, queue: 3, load: 46 },
+      { name: 'Pajak daerah', wait: 8, queue: 5, load: 41 },
+      { name: 'BPJS Kesehatan', wait: 8, queue: 4, load: 36 },
     ],
     counterOverrides: { '04': { status: 'Memanggil', ticket: 'A-023', wait: 14 } },
     volumeData: [
@@ -267,8 +281,12 @@ const scenarioSnapshots: Record<Scenario, ScenarioSnapshot> = {
     ],
     hourlyLoad: [34, 60, 82, 74, 63, 48, 67, 76, 55],
     serviceLoad: [
-      { name: 'Perekaman KTP-el', wait: 19, queue: 16, load: 91 }, { name: 'Konsultasi perizinan', wait: 16, queue: 7, load: 69 },
-      { name: 'Pajak daerah', wait: 9, queue: 5, load: 44 }, { name: 'BPJS Kesehatan', wait: 7, queue: 3, load: 31 },
+      { name: 'Perekaman KTP-el', wait: 19, queue: 16, load: 91 },
+      { name: 'Perubahan Kartu Keluarga', wait: 17, queue: 10, load: 76 },
+      { name: 'Konsultasi perizinan', wait: 16, queue: 7, load: 69 },
+      { name: 'Izin Praktik Tenaga Kesehatan', wait: 12, queue: 4, load: 51 },
+      { name: 'Pajak daerah', wait: 9, queue: 5, load: 44 },
+      { name: 'BPJS Kesehatan', wait: 7, queue: 3, load: 31 },
     ],
     counterOverrides: { '04': { status: 'Pendampingan', ticket: 'P-002', wait: 9 } },
     volumeData: [
@@ -297,8 +315,12 @@ const scenarioSnapshots: Record<Scenario, ScenarioSnapshot> = {
     ],
     hourlyLoad: [31, 56, 86, 79, 73, 60, 82, 89, 67],
     serviceLoad: [
-      { name: 'Perekaman KTP-el', wait: 42, queue: 24, load: 100 }, { name: 'Konsultasi perizinan', wait: 17, queue: 7, load: 70 },
-      { name: 'Pajak daerah', wait: 10, queue: 5, load: 46 }, { name: 'BPJS Kesehatan', wait: 6, queue: 2, load: 26 },
+      { name: 'Perekaman KTP-el', wait: 42, queue: 24, load: 100 },
+      { name: 'Perubahan Kartu Keluarga', wait: 26, queue: 13, load: 82 },
+      { name: 'Konsultasi perizinan', wait: 17, queue: 7, load: 70 },
+      { name: 'Izin Praktik Tenaga Kesehatan', wait: 0, queue: 0, load: 0 },
+      { name: 'Pajak daerah', wait: 10, queue: 5, load: 46 },
+      { name: 'BPJS Kesehatan', wait: 6, queue: 2, load: 26 },
     ],
     counterOverrides: { '02': { status: 'Melayani', ticket: 'A-022', wait: 21 }, '04': { status: 'Gangguan', ticket: '-', wait: 0 } },
     volumeData: [
