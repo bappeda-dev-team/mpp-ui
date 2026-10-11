@@ -15,20 +15,20 @@ import {
   UserRoundCog,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/admin/ui/badge';
 import {
   Expandable,
   ExpandableCard,
   ExpandableContent,
   ExpandableTrigger,
-} from '@/components/ui/expandable';
+} from '@/components/admin/ui/expandable';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from '@/components/admin/ui/select';
 import {
   getScenarioData,
   parseScenario,

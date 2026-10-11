@@ -21,6 +21,8 @@
 /.agents/
 /.openai/
 /skills-lock.json
+/AGENTS.md
+/CLAUDE.md
 
 # misc
 .DS_Store

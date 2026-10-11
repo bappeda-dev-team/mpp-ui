@@ -6,7 +6,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from '@/components/ui/chart';
+} from '@/components/admin/ui/chart';
 
 const defaultVolumeData = [
   { time: '07.00', checkin: 18, selesai: 12 },
