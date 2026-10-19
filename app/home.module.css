@@ -351,6 +351,97 @@
   font-size: 12px;
   text-shadow: 0 1px 6px #162110;
 }
+.heroCards {
+  position: relative;
+  z-index: 1;
+  width: min(900px, 100%);
+  margin-top: 44px;
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+}
+.heroCard {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 42px 40px;
+  border: 1px solid #ffffffd9;
+  border-radius: 28px;
+  background: var(--home-floating-gradient);
+  color: var(--home-ink);
+  box-shadow:
+    0 24px 56px #ffffff40,
+    inset 0 1px 0 #ffffffbf;
+  backdrop-filter: blur(14px);
+  text-align: left;
+  min-height: 268px;
+}
+.heroCards .heroCard {
+  transition:
+    box-shadow 240ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+.heroCard:hover {
+  border-color: #9cc4ba;
+  background: linear-gradient(135deg, #fffffff7, var(--home-tint));
+  box-shadow:
+    0 24px 56px #ffffff50,
+    inset 0 1px 0 #ffffffd9;
+}
+.heroCardIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--home-gradient);
+  color: #fff;
+  box-shadow: 0 12px 26px #173e352e;
+}
+.heroCardIcon svg {
+  width: 28px;
+  height: 28px;
+}
+.heroCard p {
+  margin-top: 12px;
+  font-size: 30px;
+  font-weight: 550;
+  letter-spacing: -0.045em;
+  line-height: 1.25;
+}
+.heroCard small {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--home-muted);
+}
+.heroCardArrow {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-top: auto;
+  align-self: flex-end;
+  border: 1px solid var(--home-line);
+  border-radius: 50%;
+  background: var(--home-surface);
+  color: var(--home-accent);
+  box-shadow: inset 0 1px 0 var(--home-highlight);
+  transition:
+    transform 220ms ease,
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+}
+.heroCard:hover .heroCardArrow {
+  background: var(--home-gradient);
+  border-color: transparent;
+  color: #fff;
+  transform: translateX(5px);
+}
 .searchResults {
   position: absolute;
   inset: calc(100% + 12px) 0 auto;
@@ -1128,6 +1219,14 @@
   .quickInfo {
     padding-left: 20px;
   }
+  .heroCards {
+    flex-direction: column;
+    width: min(760px, 100%);
+    gap: 18px;
+  }
+  .heroCard {
+    min-height: 216px;
+  }
   .visitSection {
     gap: 50px;
   }
@@ -1265,6 +1364,34 @@
   }
   .heroCaption {
     display: none;
+  }
+  .heroCards {
+    gap: 14px;
+    margin-top: 32px;
+  }
+  .heroCard {
+    padding: 28px 22px;
+    min-height: 208px;
+    border-radius: 22px;
+    gap: 9px;
+  }
+  .heroCardIcon {
+    width: 50px;
+    height: 50px;
+  }
+  .heroCardIcon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .heroCard p {
+    font-size: 20px;
+  }
+  .heroCard small {
+    font-size: 13px;
+  }
+  .heroCardArrow {
+    width: 40px;
+    height: 40px;
   }
   .heroExplore {
     bottom: 33px;
@@ -1586,6 +1713,28 @@
   .heroNotice small {
     font-size: 10px;
   }
+}
+
+/* myko hero: photo dimmed 50% with light type outside the cards. */
+.heroDark .heroShade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+.heroDark {
+  color: #fff;
+}
+.heroDark .heroEyebrow,
+.heroDark h1 {
+  color: #fff;
+}
+.heroDark .heroContent > p {
+  color: #f1f5f3;
+}
+.heroDark .heroCaption {
+  color: #fff;
+  text-shadow: 0 1px 8px #0000008c;
 }
 
 :global(body):has(.home) {
