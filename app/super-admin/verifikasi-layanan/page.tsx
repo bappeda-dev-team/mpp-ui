@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useServiceTypes } from '@/hooks/use-service-types';
 import { masterOpds } from '@/lib/service-types';
+import { initialServices } from '@/lib/service-catalog';
 import { Check, X } from 'lucide-react';
 import { toast } from 'sonner';
 import Pagination from '@/components/pagination';
@@ -26,157 +27,9 @@ import {
   TableRow,
 } from '@/components/admin/ui/table';
 
-type VerificationItem = {
-  id: string;
-  serviceTypeId: string;
-  service: string;
-  description: string;
-
-  quota: number;
-  opensAt: string;
-  closesAt: string;
-  estimatedDuration: number;
-};
-
-const initialVerificationQueue: VerificationItem[] = [
-  {
-    id: 'LYN-001',
-    serviceTypeId: 'JL-001',
-    service: 'Perubahan Kartu Keluarga',
-    description:
-      'Perubahan elemen data atau susunan anggota pada Kartu Keluarga.',
-
-    quota: 60,
-    opensAt: '08.00',
-    closesAt: '15.00',
-    estimatedDuration: 20,
-  },
-  {
-    id: 'LYN-002',
-    serviceTypeId: 'JL-002',
-    service: 'Konsultasi NIB',
-    description: 'Pendampingan pendaftaran dan perubahan Nomor Induk Berusaha.',
-
-    quota: 40,
-    opensAt: '08.00',
-    closesAt: '14.30',
-    estimatedDuration: 25,
-  },
-  {
-    id: 'LYN-003',
-    serviceTypeId: 'JL-003',
-    service: 'Validasi PBB',
-    description: 'Validasi data objek dan subjek Pajak Bumi dan Bangunan.',
-
-    quota: 50,
-    opensAt: '08.00',
-    closesAt: '15.00',
-    estimatedDuration: 15,
-  },
-  {
-    id: 'LYN-004',
-    serviceTypeId: 'JL-001',
-    service: 'Perekaman KTP-el',
-    description:
-      'Perekaman biometrik dan data penduduk untuk penerbitan KTP-el.',
-
-    quota: 80,
-    opensAt: '08.00',
-    closesAt: '15.30',
-    estimatedDuration: 15,
-  },
-  {
-    id: 'LYN-005',
-    serviceTypeId: 'JL-004',
-    service: 'Persetujuan Bangunan Gedung',
-    description: 'Konsultasi persyaratan dan pemeriksaan awal dokumen PBG.',
-
-    quota: 25,
-    opensAt: '08.30',
-    closesAt: '14.00',
-    estimatedDuration: 30,
-  },
-  {
-    id: 'LYN-006',
-    serviceTypeId: 'JL-005',
-    service: 'Izin Praktik Tenaga Kesehatan',
-    description: 'Verifikasi berkas pengajuan izin praktik tenaga kesehatan.',
-
-    quota: 35,
-    opensAt: '08.00',
-    closesAt: '14.30',
-    estimatedDuration: 25,
-  },
-  {
-    id: 'LYN-007',
-    serviceTypeId: 'JL-006',
-    service: 'Perubahan Data Kepesertaan',
-    description: 'Perubahan identitas dan fasilitas kesehatan peserta JKN.',
-
-    quota: 70,
-    opensAt: '08.00',
-    closesAt: '15.00',
-    estimatedDuration: 20,
-  },
-  {
-    id: 'LYN-008',
-    serviceTypeId: 'JL-007',
-    service: 'Aktivasi Identitas Kependudukan Digital',
-    description:
-      'Pendampingan aktivasi aplikasi Identitas Kependudukan Digital.',
-
-    quota: 100,
-    opensAt: '08.00',
-    closesAt: '16.00',
-    estimatedDuration: 10,
-  },
-  {
-    id: 'LYN-009',
-    serviceTypeId: 'JL-001',
-    service: 'Akta Kelahiran',
-    description: 'Pemeriksaan dokumen dan pengajuan penerbitan akta kelahiran.',
-
-    quota: 45,
-    opensAt: '08.00',
-    closesAt: '15.00',
-    estimatedDuration: 20,
-  },
-  {
-    id: 'LYN-010',
-    serviceTypeId: 'JL-003',
-    service: 'Konsultasi Pajak Daerah',
-    description: 'Konsultasi kewajiban, tagihan, dan pembayaran pajak daerah.',
-
-    quota: 40,
-    opensAt: '08.00',
-    closesAt: '15.00',
-    estimatedDuration: 20,
-  },
-  {
-    id: 'LYN-011',
-    serviceTypeId: 'JL-002',
-    service: 'Izin Usaha',
-    description:
-      'Pemeriksaan awal dokumen dan klasifikasi pengajuan izin usaha.',
-
-    quota: 35,
-    opensAt: '08.00',
-    closesAt: '14.30',
-    estimatedDuration: 25,
-  },
-  {
-    id: 'LYN-012',
-    serviceTypeId: 'JL-005',
-    service: 'Rekomendasi Fasilitas Kesehatan',
-    description:
-      'Pemeriksaan berkas rekomendasi operasional fasilitas kesehatan.',
-
-    quota: 30,
-    opensAt: '08.00',
-    closesAt: '14.00',
-    estimatedDuration: 30,
-  },
-];
+const initialVerificationQueue = initialServices.map(
+  ({ serviceName, ...service }) => ({ ...service, service: serviceName }),
+);
 
 type Decision = 'approved' | 'rejected';
 

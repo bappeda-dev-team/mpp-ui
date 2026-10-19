@@ -3,6 +3,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import {
   initialServiceTypes,
+  mergeServiceTypeDefaults,
   validateServiceTypes,
   type ServiceType,
 } from '@/lib/service-types';
@@ -44,7 +45,9 @@ export function useServiceTypes() {
     if (snapshot === null) return initialServiceTypes;
     try {
       const parsed: unknown = JSON.parse(snapshot);
-      return validateServiceTypes(parsed) ? parsed : initialServiceTypes;
+      return validateServiceTypes(parsed)
+        ? mergeServiceTypeDefaults(parsed)
+        : initialServiceTypes;
     } catch {
       return initialServiceTypes;
     }
@@ -57,7 +60,8 @@ export function useServiceTypes() {
     if (latest !== null) {
       try {
         const parsed: unknown = JSON.parse(latest);
-        if (validateServiceTypes(parsed)) current = parsed;
+        if (validateServiceTypes(parsed))
+          current = mergeServiceTypeDefaults(parsed);
       } catch {
         // Recover using the current valid catalog.
       }

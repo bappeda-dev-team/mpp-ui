@@ -26,7 +26,7 @@ export const initialServiceTypes: ServiceType[] = [
     id: 'JL-001',
     opdId: 'OPD-001',
     code: 'ADM-001',
-    name: 'Administrasi Kependudukan',
+    name: 'Kependudukan',
   },
   {
     id: 'JL-002',
@@ -59,7 +59,33 @@ export const initialServiceTypes: ServiceType[] = [
     code: 'DIG-001',
     name: 'Pendampingan Digital',
   },
+  {
+    id: 'JL-008',
+    opdId: 'OPD-001',
+    code: 'CTS-001',
+    name: 'Catatan Sipil',
+  },
 ];
+
+export function mergeServiceTypeDefaults(items: ServiceType[]): ServiceType[] {
+  const existingCivilType = items.some((item) => item.id === 'JL-008');
+  const migrated = items.map((item) =>
+    item.id === 'JL-001' && item.name === 'Administrasi Kependudukan'
+      ? { ...item, name: 'Kependudukan' }
+      : !existingCivilType &&
+          item.opdId === 'OPD-001' &&
+          (item.name === 'Catatan Sipil' ||
+            (item.code === 'SPL-001' &&
+              item.name === 'Pelayanan Pencatatan Sipil'))
+        ? { ...item, id: 'JL-008', name: 'Catatan Sipil' }
+        : item,
+  );
+  // Keep saved additions and edits while introducing the new dummy category.
+  for (const item of initialServiceTypes) {
+    if (!migrated.some((saved) => saved.id === item.id)) migrated.push(item);
+  }
+  return migrated;
+}
 
 export function validateServiceTypes(value: unknown): value is ServiceType[] {
   if (!Array.isArray(value)) return false;
