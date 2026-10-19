@@ -22,6 +22,7 @@ import type { AdminWorkspace } from './sidebar-items';
 const SEGMENT_LABELS: Record<string, string> = {
   'data-master': 'Data Master',
   opd: 'Master OPD',
+  'jenis-layanan': 'Master Jenis Layanan',
   role: 'Master Role',
   pegawai: 'Master Pegawai',
   'verifikasi-admin-opd': 'Verifikasi Admin OPD',
@@ -36,6 +37,7 @@ const SEGMENT_ICONS: Record<string, LucideIcon> = {
   dashboard: LayoutDashboard,
   'data-master': Database,
   opd: Building2,
+  'jenis-layanan': ListTree,
   role: ShieldCheck,
   pegawai: Users,
   'verifikasi-admin-opd': UserCheck,

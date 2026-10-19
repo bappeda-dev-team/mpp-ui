@@ -35,6 +35,11 @@ export const SUPER_ADMIN_NAV_ITEMS: NavItem[] = [
         label: 'Master OPD',
       },
       {
+        href: '/super-admin/data-master/jenis-layanan',
+        icon: ListTree,
+        label: 'Master Jenis Layanan',
+      },
+      {
         href: '/super-admin/data-master/role',
         icon: ShieldCheck,
         label: 'Master Role',

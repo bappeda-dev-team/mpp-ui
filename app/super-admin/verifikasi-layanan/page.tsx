@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { useServiceTypes } from '@/hooks/use-service-types';
+import { masterOpds } from '@/lib/service-types';
 import { Check, X } from 'lucide-react';
 import { toast } from 'sonner';
 import Pagination from '@/components/pagination';
@@ -17,15 +19,19 @@ import {
   TdNumber,
   TdSelect,
 } from '@/components/table-primitives';
-import { Table, TableBody, TableHeader, TableRow } from '@/components/admin/ui/table';
+import {
+  Table,
+  TableBody,
+  TableHeader,
+  TableRow,
+} from '@/components/admin/ui/table';
 
 type VerificationItem = {
   id: string;
   serviceTypeId: string;
-  serviceType: string;
   service: string;
   description: string;
-  agency: string;
+
   quota: number;
   opensAt: string;
   closesAt: string;
@@ -36,11 +42,10 @@ const initialVerificationQueue: VerificationItem[] = [
   {
     id: 'LYN-001',
     serviceTypeId: 'JL-001',
-    serviceType: 'Administrasi Kependudukan',
     service: 'Perubahan Kartu Keluarga',
     description:
       'Perubahan elemen data atau susunan anggota pada Kartu Keluarga.',
-    agency: 'Disdukcapil',
+
     quota: 60,
     opensAt: '08.00',
     closesAt: '15.00',
@@ -49,10 +54,9 @@ const initialVerificationQueue: VerificationItem[] = [
   {
     id: 'LYN-002',
     serviceTypeId: 'JL-002',
-    serviceType: 'Perizinan Berusaha',
     service: 'Konsultasi NIB',
     description: 'Pendampingan pendaftaran dan perubahan Nomor Induk Berusaha.',
-    agency: 'DPMPTSP',
+
     quota: 40,
     opensAt: '08.00',
     closesAt: '14.30',
@@ -61,10 +65,9 @@ const initialVerificationQueue: VerificationItem[] = [
   {
     id: 'LYN-003',
     serviceTypeId: 'JL-003',
-    serviceType: 'Pajak Daerah',
     service: 'Validasi PBB',
     description: 'Validasi data objek dan subjek Pajak Bumi dan Bangunan.',
-    agency: 'Bapenda',
+
     quota: 50,
     opensAt: '08.00',
     closesAt: '15.00',
@@ -73,11 +76,10 @@ const initialVerificationQueue: VerificationItem[] = [
   {
     id: 'LYN-004',
     serviceTypeId: 'JL-001',
-    serviceType: 'Administrasi Kependudukan',
     service: 'Perekaman KTP-el',
     description:
       'Perekaman biometrik dan data penduduk untuk penerbitan KTP-el.',
-    agency: 'Disdukcapil',
+
     quota: 80,
     opensAt: '08.00',
     closesAt: '15.30',
@@ -86,10 +88,9 @@ const initialVerificationQueue: VerificationItem[] = [
   {
     id: 'LYN-005',
     serviceTypeId: 'JL-004',
-    serviceType: 'Perizinan Bangunan',
     service: 'Persetujuan Bangunan Gedung',
     description: 'Konsultasi persyaratan dan pemeriksaan awal dokumen PBG.',
-    agency: 'DPMPTSP',
+
     quota: 25,
     opensAt: '08.30',
     closesAt: '14.00',
@@ -98,10 +99,9 @@ const initialVerificationQueue: VerificationItem[] = [
   {
     id: 'LYN-006',
     serviceTypeId: 'JL-005',
-    serviceType: 'Perizinan Kesehatan',
     service: 'Izin Praktik Tenaga Kesehatan',
     description: 'Verifikasi berkas pengajuan izin praktik tenaga kesehatan.',
-    agency: 'Dinas Kesehatan',
+
     quota: 35,
     opensAt: '08.00',
     closesAt: '14.30',
@@ -110,10 +110,9 @@ const initialVerificationQueue: VerificationItem[] = [
   {
     id: 'LYN-007',
     serviceTypeId: 'JL-006',
-    serviceType: 'Jaminan Kesehatan',
     service: 'Perubahan Data Kepesertaan',
     description: 'Perubahan identitas dan fasilitas kesehatan peserta JKN.',
-    agency: 'BPJS Kesehatan',
+
     quota: 70,
     opensAt: '08.00',
     closesAt: '15.00',
@@ -122,11 +121,10 @@ const initialVerificationQueue: VerificationItem[] = [
   {
     id: 'LYN-008',
     serviceTypeId: 'JL-007',
-    serviceType: 'Pendampingan Digital',
     service: 'Aktivasi Identitas Kependudukan Digital',
     description:
       'Pendampingan aktivasi aplikasi Identitas Kependudukan Digital.',
-    agency: 'Helpdesk MPP',
+
     quota: 100,
     opensAt: '08.00',
     closesAt: '16.00',
@@ -135,10 +133,9 @@ const initialVerificationQueue: VerificationItem[] = [
   {
     id: 'LYN-009',
     serviceTypeId: 'JL-001',
-    serviceType: 'Administrasi Kependudukan',
     service: 'Akta Kelahiran',
     description: 'Pemeriksaan dokumen dan pengajuan penerbitan akta kelahiran.',
-    agency: 'Disdukcapil',
+
     quota: 45,
     opensAt: '08.00',
     closesAt: '15.00',
@@ -147,10 +144,9 @@ const initialVerificationQueue: VerificationItem[] = [
   {
     id: 'LYN-010',
     serviceTypeId: 'JL-003',
-    serviceType: 'Pajak Daerah',
     service: 'Konsultasi Pajak Daerah',
     description: 'Konsultasi kewajiban, tagihan, dan pembayaran pajak daerah.',
-    agency: 'Bapenda',
+
     quota: 40,
     opensAt: '08.00',
     closesAt: '15.00',
@@ -159,11 +155,10 @@ const initialVerificationQueue: VerificationItem[] = [
   {
     id: 'LYN-011',
     serviceTypeId: 'JL-002',
-    serviceType: 'Perizinan Berusaha',
     service: 'Izin Usaha',
     description:
       'Pemeriksaan awal dokumen dan klasifikasi pengajuan izin usaha.',
-    agency: 'DPMPTSP',
+
     quota: 35,
     opensAt: '08.00',
     closesAt: '14.30',
@@ -172,11 +167,10 @@ const initialVerificationQueue: VerificationItem[] = [
   {
     id: 'LYN-012',
     serviceTypeId: 'JL-005',
-    serviceType: 'Perizinan Kesehatan',
     service: 'Rekomendasi Fasilitas Kesehatan',
     description:
       'Pemeriksaan berkas rekomendasi operasional fasilitas kesehatan.',
-    agency: 'Dinas Kesehatan',
+
     quota: 30,
     opensAt: '08.00',
     closesAt: '14.00',
@@ -187,9 +181,21 @@ const initialVerificationQueue: VerificationItem[] = [
 type Decision = 'approved' | 'rejected';
 
 export default function VerificationPage() {
-  const [verificationQueue, setVerificationQueue] = useState(
+  const { serviceTypes } = useServiceTypes();
+  const [verificationRecords, setVerificationQueue] = useState(
     initialVerificationQueue,
   );
+  const verificationQueue = verificationRecords.map((item) => {
+    const serviceType = serviceTypes.find(
+      (type) => type.id === item.serviceTypeId,
+    );
+    return {
+      ...item,
+      serviceType: serviceType?.name ?? 'Jenis layanan tidak tersedia',
+      agency:
+        masterOpds.find((opd) => opd.id === serviceType?.opdId)?.name ?? '—',
+    };
+  });
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);

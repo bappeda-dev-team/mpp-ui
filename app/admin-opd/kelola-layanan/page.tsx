@@ -4,6 +4,8 @@ import { useMemo, useState, type SubmitEvent } from 'react';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
+import { useServiceTypes } from '@/hooks/use-service-types';
+import { initialServiceTypes, masterOpds } from '@/lib/service-types';
 import {
   SelectionActionPanel,
   SelectionCheckbox,
@@ -49,10 +51,7 @@ import { Textarea } from '@/components/admin/ui/textarea';
 type ServiceRecord = {
   id: string;
   serviceTypeId: string;
-  opdId: string;
-  serviceCode: string;
-  serviceType: string;
-  agency: string;
+
   serviceName: string;
   description: string;
   quota: number;
@@ -71,10 +70,7 @@ const initialServices: ServiceRecord[] = [
   {
     id: 'LYN-001',
     serviceTypeId: 'JL-001',
-    opdId: 'OPD-001',
-    serviceCode: 'ADM-001',
-    serviceType: 'Administrasi Kependudukan',
-    agency: 'Disdukcapil',
+
     serviceName: 'Perubahan Kartu Keluarga',
     description: 'Perubahan elemen data atau susunan anggota Kartu Keluarga.',
     quota: 60,
@@ -89,10 +85,7 @@ const initialServices: ServiceRecord[] = [
   {
     id: 'LYN-002',
     serviceTypeId: 'JL-002',
-    opdId: 'OPD-002',
-    serviceCode: 'IZN-001',
-    serviceType: 'Perizinan Berusaha',
-    agency: 'DPMPTSP',
+
     serviceName: 'Konsultasi NIB',
     description: 'Pendampingan pendaftaran dan perubahan Nomor Induk Berusaha.',
     quota: 40,
@@ -107,10 +100,7 @@ const initialServices: ServiceRecord[] = [
   {
     id: 'LYN-003',
     serviceTypeId: 'JL-003',
-    opdId: 'OPD-003',
-    serviceCode: 'PJK-001',
-    serviceType: 'Pajak Daerah',
-    agency: 'Bapenda',
+
     serviceName: 'Validasi PBB',
     description: 'Validasi data objek dan subjek Pajak Bumi dan Bangunan.',
     quota: 50,
@@ -125,10 +115,7 @@ const initialServices: ServiceRecord[] = [
   {
     id: 'LYN-004',
     serviceTypeId: 'JL-001',
-    opdId: 'OPD-001',
-    serviceCode: 'ADM-002',
-    serviceType: 'Administrasi Kependudukan',
-    agency: 'Disdukcapil',
+
     serviceName: 'Perekaman KTP-el',
     description: 'Perekaman biometrik dan data penduduk untuk KTP-el.',
     quota: 80,
@@ -143,10 +130,7 @@ const initialServices: ServiceRecord[] = [
   {
     id: 'LYN-005',
     serviceTypeId: 'JL-004',
-    opdId: 'OPD-002',
-    serviceCode: 'BGN-001',
-    serviceType: 'Perizinan Bangunan',
-    agency: 'DPMPTSP',
+
     serviceName: 'Persetujuan Bangunan Gedung',
     description: 'Konsultasi persyaratan dan pemeriksaan awal dokumen PBG.',
     quota: 25,
@@ -161,10 +145,7 @@ const initialServices: ServiceRecord[] = [
   {
     id: 'LYN-006',
     serviceTypeId: 'JL-005',
-    opdId: 'OPD-004',
-    serviceCode: 'KES-001',
-    serviceType: 'Perizinan Kesehatan',
-    agency: 'Dinas Kesehatan',
+
     serviceName: 'Izin Praktik Tenaga Kesehatan',
     description: 'Verifikasi berkas pengajuan izin praktik tenaga kesehatan.',
     quota: 35,
@@ -179,10 +160,7 @@ const initialServices: ServiceRecord[] = [
   {
     id: 'LYN-007',
     serviceTypeId: 'JL-006',
-    opdId: 'OPD-006',
-    serviceCode: 'JKN-001',
-    serviceType: 'Jaminan Kesehatan',
-    agency: 'BPJS Kesehatan',
+
     serviceName: 'Perubahan Data Kepesertaan',
     description: 'Perubahan identitas dan fasilitas kesehatan peserta JKN.',
     quota: 70,
@@ -197,10 +175,7 @@ const initialServices: ServiceRecord[] = [
   {
     id: 'LYN-008',
     serviceTypeId: 'JL-007',
-    opdId: 'OPD-000',
-    serviceCode: 'DIG-001',
-    serviceType: 'Pendampingan Digital',
-    agency: 'Helpdesk MPP',
+
     serviceName: 'Aktivasi Identitas Kependudukan Digital',
     description: 'Pendampingan aktivasi Identitas Kependudukan Digital.',
     quota: 100,
@@ -215,10 +190,7 @@ const initialServices: ServiceRecord[] = [
   {
     id: 'LYN-009',
     serviceTypeId: 'JL-001',
-    opdId: 'OPD-001',
-    serviceCode: 'ADM-003',
-    serviceType: 'Administrasi Kependudukan',
-    agency: 'Disdukcapil',
+
     serviceName: 'Akta Kelahiran',
     description: 'Pemeriksaan dokumen dan pengajuan akta kelahiran.',
     quota: 45,
@@ -233,10 +205,7 @@ const initialServices: ServiceRecord[] = [
   {
     id: 'LYN-010',
     serviceTypeId: 'JL-003',
-    opdId: 'OPD-003',
-    serviceCode: 'PJK-002',
-    serviceType: 'Pajak Daerah',
-    agency: 'Bapenda',
+
     serviceName: 'Konsultasi Pajak Daerah',
     description: 'Konsultasi tagihan dan pembayaran pajak daerah.',
     quota: 40,
@@ -251,10 +220,7 @@ const initialServices: ServiceRecord[] = [
   {
     id: 'LYN-011',
     serviceTypeId: 'JL-002',
-    opdId: 'OPD-002',
-    serviceCode: 'IZN-002',
-    serviceType: 'Perizinan Berusaha',
-    agency: 'DPMPTSP',
+
     serviceName: 'Izin Usaha',
     description: 'Pemeriksaan awal dokumen dan klasifikasi izin usaha.',
     quota: 35,
@@ -269,10 +235,7 @@ const initialServices: ServiceRecord[] = [
   {
     id: 'LYN-012',
     serviceTypeId: 'JL-005',
-    opdId: 'OPD-004',
-    serviceCode: 'KES-002',
-    serviceType: 'Perizinan Kesehatan',
-    agency: 'Dinas Kesehatan',
+
     serviceName: 'Rekomendasi Fasilitas Kesehatan',
     description: 'Pemeriksaan berkas rekomendasi fasilitas kesehatan.',
     quota: 30,
@@ -288,10 +251,7 @@ const initialServices: ServiceRecord[] = [
 
 const emptyDraft: ServiceDraft = {
   serviceTypeId: '',
-  opdId: CURRENT_ADMIN_OPD.id,
-  serviceCode: '',
-  serviceType: '',
-  agency: CURRENT_ADMIN_OPD.name,
+
   serviceName: '',
   description: '',
   quota: 0,
@@ -321,8 +281,40 @@ function Field({
 }
 
 export default function ManageServicesPage() {
-  const [services, setServices] = useState(() =>
-    initialServices.filter((service) => service.opdId === CURRENT_ADMIN_OPD.id),
+  const { serviceTypes } = useServiceTypes();
+  const availableServiceTypes = serviceTypes.filter(
+    (item) => item.opdId === CURRENT_ADMIN_OPD.id,
+  );
+  const [serviceRecords, setServiceRecords] = useState(() =>
+    initialServices.filter((service) =>
+      initialServiceTypes.some(
+        (item) =>
+          item.id === service.serviceTypeId &&
+          item.opdId === CURRENT_ADMIN_OPD.id,
+      ),
+    ),
+  );
+  const services = useMemo(
+    () =>
+      serviceRecords.flatMap((service) => {
+        const serviceType = serviceTypes.find(
+          (item) => item.id === service.serviceTypeId,
+        );
+        if (!serviceType || serviceType.opdId !== CURRENT_ADMIN_OPD.id)
+          return [];
+        return [
+          {
+            ...service,
+            opdId: serviceType.opdId,
+            serviceCode: serviceType.code,
+            serviceType: serviceType.name,
+            agency:
+              masterOpds.find((opd) => opd.id === serviceType.opdId)?.name ??
+              '',
+          },
+        ];
+      }),
+    [serviceRecords, serviceTypes],
   );
   const [query, setQuery] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -332,6 +324,9 @@ export default function ManageServicesPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<ServiceDraft>(emptyDraft);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const draftType = availableServiceTypes.find(
+    (item) => item.id === draft.serviceTypeId,
+  );
 
   const filteredServices = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -411,7 +406,9 @@ export default function ManageServicesPage() {
     const service = selectedServices[0];
     if (!service || selectedServices.length !== 1) return;
 
-    const { id: _id, scheduleId: _scheduleId, ...serviceDraft } = service;
+    const record = serviceRecords.find((item) => item.id === service.id);
+    if (!record) return;
+    const { id: _id, scheduleId: _scheduleId, ...serviceDraft } = record;
     setEditingId(service.id);
     setDraft(serviceDraft);
     setEditorOpen(true);
@@ -419,9 +416,13 @@ export default function ManageServicesPage() {
 
   function saveService(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!draftType) {
+      toast.error('Pilih jenis layanan dari master untuk OPD Anda.');
+      return;
+    }
 
     if (editingId) {
-      setServices((current) =>
+      setServiceRecords((current) =>
         current.map((service) =>
           service.id === editingId ? { ...service, ...draft } : service,
         ),
@@ -440,7 +441,7 @@ export default function ManageServicesPage() {
         ...services.map((service) => Number(service.id.replace('LYN-', ''))),
       ) + 1;
     const suffix = String(nextNumber).padStart(3, '0');
-    setServices((current) => [
+    setServiceRecords((current) => [
       ...current,
       {
         id: `LYN-${suffix}`,
@@ -460,7 +461,7 @@ export default function ManageServicesPage() {
     const selectedCount = selectedServices.length;
     const remainingCount = services.length - selectedCount;
     const nextPageCount = Math.max(1, Math.ceil(remainingCount / pageSize));
-    setServices((current) =>
+    setServiceRecords((current) =>
       current.filter((service) => !selectedIds.has(service.id)),
     );
     setSelectedIds(new Set());
@@ -481,7 +482,8 @@ export default function ManageServicesPage() {
             Kelola Layanan
           </h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Kelola jenis layanan, layanan, dan jadwal pelayanan OPD.
+            Kelola layanan dan jadwal pelayanan OPD berdasarkan master jenis
+            layanan.
           </p>
         </div>
         <button
@@ -664,59 +666,54 @@ export default function ManageServicesPage() {
                 {editingId ? 'Ubah Layanan' : 'Tambah Layanan'}
               </DialogTitle>
               <DialogDescription>
-                Lengkapi data jenis layanan, layanan, dan jadwal sesuai ERD.
+                Pilih jenis layanan dari master, lalu lengkapi detail dan jadwal
+                pelayanan.
               </DialogDescription>
             </DialogHeader>
 
             <div className="grid gap-4 py-5 sm:grid-cols-2">
-              <Field label="Kode layanan">
-                <Input
-                  required
-                  value={draft.serviceCode}
-                  onChange={(event) =>
-                    updateDraft('serviceCode', event.target.value)
-                  }
-                  placeholder="Contoh: ADM-001"
-                />
-              </Field>
-              <Field label="ID jenis layanan">
-                <Input
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="service-type">Jenis layanan</Label>
+                <select
+                  id="service-type"
                   required
                   value={draft.serviceTypeId}
                   onChange={(event) =>
                     updateDraft('serviceTypeId', event.target.value)
                   }
-                  placeholder="Contoh: JL-001"
-                />
-              </Field>
-              <Field label="Nama jenis layanan">
+                  className="h-8 w-full rounded-lg border border-input bg-white px-2.5 text-sm outline-none focus:border-ring focus:ring-3 focus:ring-ring/50"
+                >
+                  <option value="">Pilih jenis layanan</option>
+                  {availableServiceTypes.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name} — {item.code}
+                    </option>
+                  ))}
+                </select>
+                {availableServiceTypes.length === 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    Belum ada jenis layanan untuk OPD ini. Hubungi Super Admin
+                    untuk menambahkannya.
+                  </p>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="service-code">Kode layanan</Label>
                 <Input
-                  required
-                  value={draft.serviceType}
-                  onChange={(event) =>
-                    updateDraft('serviceType', event.target.value)
-                  }
-                />
-              </Field>
-              <Field label="ID OPD">
-                <Input
-                  required
+                  id="service-code"
                   readOnly
-                  value={draft.opdId}
-                  onChange={(event) => updateDraft('opdId', event.target.value)}
-                  placeholder="Contoh: OPD-001"
+                  value={draftType?.code ?? ''}
+                  placeholder="Mengikuti jenis layanan"
                 />
-              </Field>
-              <Field label="Nama OPD">
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="service-opd">OPD</Label>
                 <Input
-                  required
+                  id="service-opd"
                   readOnly
-                  value={draft.agency}
-                  onChange={(event) =>
-                    updateDraft('agency', event.target.value)
-                  }
+                  value={CURRENT_ADMIN_OPD.name}
                 />
-              </Field>
+              </div>
               <Field label="Nama layanan">
                 <Input
                   required
