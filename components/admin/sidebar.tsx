@@ -32,7 +32,7 @@ export default function Sidebar({
   const scenario = parseScenario(searchParams.get('scenario'));
   const navItems = getNavItems(workspace);
   const isAdminOpd = workspace === 'admin-opd';
-  const rootHref = isAdminOpd ? '/admin-opd' : '/admin';
+  const rootHref = isAdminOpd ? '/admin-opd' : '/super-admin';
   const workspaceLabel = isAdminOpd ? 'Admin OPD' : 'Super Admin';
   const organizationLabel = 'MPP Kab Ponorogo';
   const sidebarId = `${workspace}-sidebar`;

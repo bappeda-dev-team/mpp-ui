@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
 import {
   SelectionActionPanel,
   SelectionCheckbox,
@@ -187,10 +186,8 @@ const initialAccounts: AdminAccount[] = [
 
 type Decision = 'approved' | 'rejected';
 
-export default function AccountVerificationPage() {
-  const [accounts, setAccounts] = useState(() =>
-    initialAccounts.filter((account) => account.opdId === CURRENT_ADMIN_OPD.id),
-  );
+export default function AdminOpdVerificationPage() {
+  const [accounts, setAccounts] = useState(initialAccounts);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -267,7 +264,7 @@ export default function AccountVerificationPage() {
           Verifikasi Admin OPD
         </h1>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          Tinjau akun Admin OPD baru untuk {CURRENT_ADMIN_OPD.fullName}.
+          Tinjau akun Admin OPD baru dari seluruh OPD.
         </p>
       </header>
 

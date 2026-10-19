@@ -23,31 +23,36 @@ export type NavItem = {
 export type AdminWorkspace = 'super-admin' | 'admin-opd';
 
 export const SUPER_ADMIN_NAV_ITEMS: NavItem[] = [
-  { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/super-admin', icon: LayoutDashboard, label: 'Dashboard' },
   {
     href: 'data-master',
     icon: Database,
     label: 'Data Master',
     subItems: [
       {
-        href: '/admin/data-master/opd',
+        href: '/super-admin/data-master/opd',
         icon: Building2,
         label: 'Master OPD',
       },
       {
-        href: '/admin/data-master/role',
+        href: '/super-admin/data-master/role',
         icon: ShieldCheck,
         label: 'Master Role',
       },
       {
-        href: '/admin/data-master/pegawai',
+        href: '/super-admin/data-master/pegawai',
         icon: Users,
         label: 'Master Pegawai',
       },
     ],
   },
   {
-    href: '/admin/verifikasi-layanan',
+    href: '/super-admin/verifikasi-admin-opd',
+    icon: UserCheck,
+    label: 'Verifikasi Admin OPD',
+  },
+  {
+    href: '/super-admin/verifikasi-layanan',
     icon: ClipboardCheck,
     label: 'Verifikasi Layanan',
   },
@@ -71,11 +76,6 @@ export const ADMIN_OPD_NAV_ITEMS: NavItem[] = [
         label: 'Master Pegawai',
       },
     ],
-  },
-  {
-    href: '/admin-opd/verifikasi-akun',
-    icon: UserCheck,
-    label: 'Verifikasi Admin OPD',
   },
   {
     href: '/admin-opd/kelola-layanan',
@@ -108,7 +108,8 @@ export function getNavItems(workspace: AdminWorkspace): NavItem[] {
 export function isItemActive(item: NavItem, pathname: string): boolean {
   if (item.subItems)
     return item.subItems.some((child) => isItemActive(child, pathname));
-  const isWorkspaceRoot = item.href === '/admin' || item.href === '/admin-opd';
+  const isWorkspaceRoot =
+    item.href === '/super-admin' || item.href === '/admin-opd';
   return (
     pathname === item.href ||
     (!isWorkspaceRoot && pathname.startsWith(`${item.href}/`))
