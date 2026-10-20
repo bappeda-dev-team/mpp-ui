@@ -1,16 +1,26 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { ArrowLeft, ArrowRight, CheckCircle2, Printer } from "lucide-react"
+import { ArrowLeft, ArrowRight, CheckCircle2, Printer, Clock } from "lucide-react"
 import QRCode from "qrcode"
 
 import { Button } from "@/components/admin/ui/button"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/admin/ui/alert-dialog"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/admin/ui/card"
 import { Input } from "@/components/admin/ui/input"
 import { Label } from "@/components/admin/ui/label"
 import { Separator } from "@/components/admin/ui/separator"
 
-type Step = 1 | 2 | 3 | 4 | 5
+type Step = 1 | 2 | 3 | 4 | 5 | 6
 
 type OPD = {
   id: string
@@ -24,6 +34,8 @@ type JenisLayanan = {
   kode: string
   nama: string
   opdId: string
+  jamBuka?: string
+  jamTutup?: string
 }
 
 type Layanan = {
@@ -91,22 +103,22 @@ const DATA_OPD: OPD[] = [
 
 const DATA_JENIS_LAYANAN: JenisLayanan[] = [
   // DINKES
-  { id: "umum", kode: "UM", nama: "Layanan Umum", opdId: "dinkes" },
-  { id: "bpjs", kode: "BJ", nama: "Layanan BPJS", opdId: "dinkes" },
-  { id: "vaksin", kode: "VK", nama: "Layanan Vaksinasi", opdId: "dinkes" },
+  { id: "umum", kode: "UM", nama: "Layanan Umum", opdId: "dinkes", jamBuka: "08:00", jamTutup: "15:00" },
+  { id: "bpjs", kode: "BJ", nama: "Layanan BPJS", opdId: "dinkes", jamBuka: "08:00", jamTutup: "14:00" },
+  { id: "vaksin", kode: "VK", nama: "Layanan Vaksinasi", opdId: "dinkes", jamBuka: "08:30", jamTutup: "13:00" },
   // DISDUKCAPIL
-  { id: "pencatatan", kode: "PC", nama: "Pencatatan Sipil", opdId: "disdukcapil" },
-  { id: "penerbitan", kode: "PB", nama: "Penerbitan Dokumen", opdId: "disdukcapil" },
-  { id: "verifikasi", kode: "VF", nama: "Verifikasi & Legalisir", opdId: "disdukcapil" },
+  { id: "pencatatan", kode: "PC", nama: "Pencatatan Sipil", opdId: "disdukcapil", jamBuka: "08:00", jamTutup: "15:00" },
+  { id: "penerbitan", kode: "PB", nama: "Penerbitan Dokumen", opdId: "disdukcapil", jamBuka: "08:00", jamTutup: "15:00" },
+  { id: "verifikasi", kode: "VF", nama: "Verifikasi & Legalisir", opdId: "disdukcapil", jamBuka: "08:00", jamTutup: "14:30" },
   // PUPR
-  { id: "teknis", kode: "TK", nama: "Pelayanan Teknis", opdId: "pu" },
-  { id: "perijinan", kode: "PJ", nama: "Perizinan Teknis", opdId: "pu" },
+  { id: "teknis", kode: "TK", nama: "Pelayanan Teknis", opdId: "pu", jamBuka: "08:00", jamTutup: "15:00" },
+  { id: "perijinan", kode: "PJ", nama: "Perizinan Teknis", opdId: "pu", jamBuka: "08:00", jamTutup: "15:00" },
   // PERIZINAN
-  { id: "izin-usaha", kode: "IU", nama: "Izin Usaha", opdId: "perizinan" },
-  { id: "rekomendasi", kode: "RK", nama: "Rekomendasi", opdId: "perizinan" },
+  { id: "izin-usaha", kode: "IU", nama: "Izin Usaha", opdId: "perizinan", jamBuka: "08:00", jamTutup: "15:00" },
+  { id: "rekomendasi", kode: "RK", nama: "Rekomendasi", opdId: "perizinan", jamBuka: "08:00", jamTutup: "14:30" },
   // SOSIAL
-  { id: "bansos", kode: "BS", nama: "Bantuan Sosial", opdId: "sosial" },
-  { id: "rehabilitasi", kode: "RH", nama: "Rehabilitasi Sosial", opdId: "sosial" },
+  { id: "bansos", kode: "BS", nama: "Bantuan Sosial", opdId: "sosial", jamBuka: "08:00", jamTutup: "15:00" },
+  { id: "rehabilitasi", kode: "RH", nama: "Rehabilitasi Sosial", opdId: "sosial", jamBuka: "08:00", jamTutup: "14:00" },
 ]
 
 const DATA_LAYANAN: Layanan[] = [
@@ -189,6 +201,7 @@ export default function AntrianPage() {
   const [result, setResult] = useState<AntrianResult | null>(null)
   const [queueCounter, setQueueCounter] = useState<number>(1)
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>("")
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   const jenisList = useMemo(() => {
     if (!selectedOPD) return []
@@ -217,6 +230,7 @@ export default function AntrianPage() {
         (formData.jenisKelamin === "laki-laki" || formData.jenisKelamin === "perempuan")
       )
     }
+    if (step === 5) return true
     return false
   }, [step, selectedOPD, selectedJenis, selectedLayanan, formData])
 
@@ -225,6 +239,7 @@ export default function AntrianPage() {
     "Pilih Jenis Layanan",
     "Pilih Layanan",
     "Isi Data Pemohon",
+    "Rekapitulasi Isian",
     "Nomor Antrian Anda",
   ]
 
@@ -233,6 +248,7 @@ export default function AntrianPage() {
     "Pilih jenis pelayanan berdasarkan OPD terpilih",
     "Pilih layanan yang akan Anda ambil",
     "Isi Nama, Alamat, dan TTL untuk mendapatkan nomor antrian",
+    "Periksa kembali seluruh pilihan dan isian Anda",
     "Simpan atau cetak nomor antrian Anda",
   ]
 
@@ -257,8 +273,12 @@ export default function AntrianPage() {
       return
     }
     if (step === 5) {
-      setResult(null)
       goToStep(4)
+      return
+    }
+    if (step === 6) {
+      setResult(null)
+      goToStep(5)
       return
     }
   }
@@ -279,26 +299,36 @@ export default function AntrianPage() {
       return
     }
     if (step === 4) {
-      const now = new Date()
-      const { tanggal, waktu } = formatDateTime(now)
-      const nomorAntrian = generateNomorAntrian(queueCounter)
-      const kodeAntrian = `${selectedOPD!.kode}-${selectedJenis!.kode}-${selectedLayanan!.kode}-${nomorAntrian}`
-
-      setResult({
-        nomorAntrian,
-        kodeAntrian,
-        opd: selectedOPD!,
-        jenisLayanan: selectedJenis!,
-        layanan: selectedLayanan!,
-        tanggal,
-        waktu,
-        formData,
-      })
-
-      setQueueCounter((prev) => prev + 1)
       goToStep(5)
       return
     }
+    if (step === 5) {
+      setConfirmOpen(true)
+      return
+    }
+  }
+
+  function handleConfirmAntrian() {
+    if (!selectedOPD || !selectedJenis || !selectedLayanan) return
+
+    const now = new Date()
+    const { tanggal, waktu } = formatDateTime(now)
+    const nomorAntrian = generateNomorAntrian(queueCounter)
+    const kodeAntrian = `${selectedOPD.kode}-${selectedJenis.kode}-${selectedLayanan.kode}-${nomorAntrian}`
+
+    setResult({
+      nomorAntrian,
+      kodeAntrian,
+      opd: selectedOPD,
+      jenisLayanan: selectedJenis,
+      layanan: selectedLayanan,
+      tanggal,
+      waktu,
+      formData,
+    })
+
+    setQueueCounter((prev) => prev + 1)
+    goToStep(6)
   }
 
   function handleSelectOPD(opd: OPD) {
@@ -401,7 +431,7 @@ export default function AntrianPage() {
     setStep(1)
   }
 
-  const progressValue = ((step - 1) / 4) * 100
+  const progressValue = ((step - 1) / 5) * 100
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white print:bg-white">
@@ -430,14 +460,14 @@ export default function AntrianPage() {
               </Button>
             )}
 
-            {step < 5 && (
+            {step < 6 && (
               <Button
                 size="lg"
                 onClick={handleNext}
                 disabled={!canNext}
                 className="h-14 gap-2 px-6 text-lg font-medium shadow-sm transition hover:scale-[1.01] active:scale-[0.995] disabled:cursor-not-allowed disabled:opacity-50 sm:h-16 sm:px-8 sm:text-xl"
               >
-                {step === 4 ? "Dapatkan Nomor Antrian" : "Lanjut"}
+                {step === 5 ? "Dapatkan Nomor Antrian" : "Lanjut"}
                 <ArrowRight className="h-6 w-6 sm:h-7 sm:w-7" />
               </Button>
             )}
@@ -449,7 +479,7 @@ export default function AntrianPage() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-col">
               <span className="text-sm font-medium uppercase tracking-wide text-slate-500 sm:text-base">
-                Langkah {step} / 5
+                Langkah {step} / 6
               </span>
               <h2 className="text-2xl font-semibold text-slate-900 sm:text-3xl lg:text-4xl">
                 {stepTitles[step - 1]}
@@ -460,7 +490,7 @@ export default function AntrianPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              {[1, 2, 3, 4, 5].map((s) => {
+              {[1, 2, 3, 4, 5, 6].map((s) => {
                 const isActive = s === step
                 const isDone = s < step
                 return (
@@ -476,7 +506,7 @@ export default function AntrianPage() {
                     >
                       {isDone ? <CheckCircle2 className="h-6 w-6 sm:h-7 sm:w-7 lg:h-8 lg:w-8" /> : s}
                     </div>
-                    {s < 5 && (
+                    {s < 6 && (
                       <div
                         className={`hidden h-1 w-10 rounded-full sm:block md:w-14 lg:w-16 ${
                           s < step ? "bg-emerald-600" : "bg-slate-300"
@@ -612,13 +642,21 @@ export default function AntrianPage() {
                           {jenis.nama}
                         </CardTitle>
                       </CardHeader>
-                      <CardContent className="px-6 pb-6 sm:px-7 sm:pb-7 lg:px-8 lg:pb-8">
+                      <CardContent className="flex flex-col gap-4 px-6 pb-6 sm:px-7 sm:pb-7 lg:px-8 lg:pb-8">
                         <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-base sm:px-5 sm:py-4 sm:text-lg lg:text-xl">
                           <span className="font-medium text-slate-700">Kode Jenis</span>
                           <span className="font-semibold tracking-wide text-slate-900">
                             {jenis.kode}
                           </span>
                         </div>
+                        {(jenis.jamBuka || jenis.jamTutup) && (
+                          <div className="flex items-center justify-center gap-2 rounded-xl bg-blue-50 px-4 py-3 text-base sm:px-5 sm:py-4 sm:text-lg lg:text-xl">
+                            <Clock className="text-blue-900"/>
+                            <span className="font-semibold text-blue-900 text-sm">
+                              {jenis.jamBuka || "-"} - {jenis.jamTutup || "-"} WIB
+                            </span>
+                          </div>
+                        )}
                       </CardContent>
                     </Card>
                   )
@@ -901,8 +939,143 @@ export default function AntrianPage() {
             </section>
           )}
 
-          {/* STEP 5 - HASIL */}
-          {step === 5 && result && (
+          {/* STEP 5 - REKAP */}
+          {step === 5 && selectedOPD && selectedJenis && selectedLayanan && (
+            <section className="flex flex-1 flex-col items-center justify-center gap-8">
+              <Card className="w-full max-w-5xl border-slate-200 bg-white shadow-lg">
+                <CardHeader className="flex flex-col gap-6 px-6 py-8 sm:px-10 sm:py-10 lg:px-12 lg:py-12">
+                  <div className="flex flex-col gap-4">
+                    <CardDescription className="text-base uppercase tracking-wide text-slate-500 sm:text-lg">
+                      Rekapitulasi Isian
+                    </CardDescription>
+                    <CardTitle className="text-3xl leading-tight sm:text-4xl lg:text-5xl">
+                      Periksa Kembali Data Anda
+                    </CardTitle>
+                    <p className="text-lg text-slate-600 sm:text-xl">
+                      Pastikan seluruh pilihan dan isian sudah benar sebelum mengambil nomor antrian
+                    </p>
+                  </div>
+                </CardHeader>
+
+                <CardContent className="flex flex-col gap-8 px-6 pb-10 sm:px-10 sm:pb-12 lg:px-12 lg:pb-14">
+                  <div className="flex flex-col gap-5">
+                    <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-5 sm:px-6 sm:py-6">
+                      <span className="text-sm font-medium uppercase tracking-wide text-slate-500 sm:text-base lg:text-lg">
+                        OPD Dipilih
+                      </span>
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <span className="text-xl font-semibold text-slate-900 sm:text-2xl lg:text-3xl">
+                          {selectedOPD.nama}
+                        </span>
+                        <span className="rounded-full bg-slate-900 px-4 py-1.5 text-base font-semibold tracking-wide text-white shadow-sm sm:text-lg">
+                          {selectedOPD.kode}
+                        </span>
+                      </div>
+                      {selectedOPD.deskripsi && (
+                        <span className="text-base text-slate-600 sm:text-lg">
+                          {selectedOPD.deskripsi}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-5 sm:px-6 sm:py-6">
+                      <span className="text-sm font-medium uppercase tracking-wide text-slate-500 sm:text-base lg:text-lg">
+                        Jenis Layanan Dipilih
+                      </span>
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <span className="text-xl font-semibold text-slate-900 sm:text-2xl lg:text-3xl">
+                          {selectedJenis.nama}
+                        </span>
+                        <span className="rounded-full bg-slate-900 px-4 py-1.5 text-base font-semibold tracking-wide text-white shadow-sm sm:text-lg">
+                          {selectedJenis.kode}
+                        </span>
+                      </div>
+                      {(selectedJenis.jamBuka || selectedJenis.jamTutup) && (
+                        <span className="text-base text-slate-600 sm:text-lg">
+                          Jam layanan: {selectedJenis.jamBuka || "-"} - {selectedJenis.jamTutup || "-"} WIB
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-5 sm:px-6 sm:py-6">
+                      <span className="text-sm font-medium uppercase tracking-wide text-slate-500 sm:text-base lg:text-lg">
+                        Layanan Dipilih
+                      </span>
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <span className="text-xl font-semibold text-slate-900 sm:text-2xl lg:text-3xl">
+                          {selectedLayanan.nama}
+                        </span>
+                        <span className="rounded-full bg-slate-900 px-4 py-1.5 text-base font-semibold tracking-wide text-white shadow-sm sm:text-lg">
+                          {selectedLayanan.kode}
+                        </span>
+                      </div>
+                      {selectedLayanan.estimasiMenit !== undefined && (
+                        <span className="text-base text-slate-600 sm:text-lg">
+                          Estimasi waktu: ± {selectedLayanan.estimasiMenit} Menit
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm sm:px-6 sm:py-6">
+                      <span className="text-sm font-medium uppercase tracking-wide text-slate-500 sm:text-base lg:text-lg">
+                        Isian Formulir
+                      </span>
+                      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="flex flex-col gap-1">
+                          <span className="text-base text-slate-500 sm:text-lg">Nama Lengkap</span>
+                          <span className="text-lg font-semibold text-slate-900 sm:text-xl">
+                            {formData.nama}
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <span className="text-base text-slate-500 sm:text-lg">Jenis Kelamin</span>
+                          <span className="text-lg font-semibold text-slate-900 sm:text-xl">
+                            {formData.jenisKelamin === "laki-laki" ? "Laki-laki" : "Perempuan"}
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <span className="text-base text-slate-500 sm:text-lg">Tempat, Tanggal Lahir</span>
+                          <span className="text-lg font-semibold text-slate-900 sm:text-xl">
+                            {formData.tempatLahir},{" "}
+                            {new Date(formData.tanggalLahir).toLocaleDateString("id-ID", {
+                              day: "2-digit",
+                              month: "long",
+                              year: "numeric",
+                            })}
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <span className="text-base text-slate-500 sm:text-lg">Email</span>
+                          <span className="text-lg font-semibold text-slate-900 sm:text-xl">
+                            {formData.email}
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <span className="text-base text-slate-500 sm:text-lg">Nomor Telepon</span>
+                          <span className="text-lg font-semibold text-slate-900 sm:text-xl">
+                            {formData.noTelp}
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-1 sm:col-span-2">
+                          <span className="text-base text-slate-500 sm:text-lg">Alamat</span>
+                          <span className="text-lg font-semibold text-slate-900 sm:text-xl">
+                            {formData.alamat}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="text-base text-slate-600 sm:text-lg">
+                    Jika data sudah benar, lanjutkan untuk mengambil nomor antrian Anda.
+                  </p>
+                </CardContent>
+              </Card>
+            </section>
+          )}
+
+          {/* STEP 6 - HASIL */}
+          {step === 6 && result && (
             <section className="flex flex-1 flex-col items-center justify-center gap-8 print:flex-1 print:justify-start">
               <Card className="w-full max-w-5xl border-2 border-emerald-200 bg-white shadow-xl print:shadow-none">
                 <CardHeader className="flex flex-col items-center gap-6 px-6 py-10 text-center sm:px-10 sm:py-14 lg:px-14 lg:py-16 print:py-8">
@@ -1090,19 +1263,64 @@ export default function AntrianPage() {
                 Kembali
               </Button>
             )}
-            {step < 5 && (
+            {step < 6 && (
               <Button
                 size="lg"
                 onClick={handleNext}
                 disabled={!canNext}
                 className="h-12 gap-2 px-5 text-base font-medium sm:h-14 sm:px-6 sm:text-lg"
               >
-                {step === 4 ? "Dapatkan Nomor Antrian" : "Lanjut"}
+                {step === 5 ? "Dapatkan Nomor Antrian" : "Lanjut"}
                 <ArrowRight className="h-5 w-5 sm:h-6 sm:w-6" />
               </Button>
             )}
           </div>
         </footer>
+
+        {/* Modal konfirmasi sebelum mengambil nomor antrian */}
+        <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+          <AlertDialogContent className="sm:max-w-lg">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-xl sm:text-2xl">
+                Apakah data yang Anda isi sudah benar?
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-base sm:text-lg">
+                Periksa kembali pilihan OPD, jenis layanan, layanan, dan isian formulir Anda.
+                Jika sudah benar, nomor antrian akan diterbitkan.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+
+            {selectedOPD && selectedJenis && selectedLayanan && (
+              <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm sm:text-base">
+                <span className="font-medium text-slate-900">
+                  {selectedOPD.nama} • {selectedJenis.nama} • {selectedLayanan.nama}
+                </span>
+                <span className="text-slate-700">
+                  {formData.nama} • {formData.jenisKelamin === "laki-laki" ? "Laki-laki" : "Perempuan"} •{" "}
+                  {formData.noTelp}
+                </span>
+              </div>
+            )}
+
+            <AlertDialogFooter>
+              <AlertDialogCancel
+                className="h-12 gap-2 px-5 text-base font-medium sm:h-14 sm:px-6 sm:text-lg"
+                onClick={() => goToStep(4)}
+              >
+                Perbaiki Data
+              </AlertDialogCancel>
+              <AlertDialogAction
+                className="h-12 gap-2 px-5 text-base font-medium sm:h-14 sm:px-6 sm:text-lg"
+                onClick={() => {
+                  setConfirmOpen(false)
+                  handleConfirmAntrian()
+                }}
+              >
+                Sudah Benar
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </div>
   )
