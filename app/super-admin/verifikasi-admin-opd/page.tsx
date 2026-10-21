@@ -3,19 +3,13 @@
 import { useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { toast } from 'sonner';
-import {
-  SelectionActionPanel,
-  SelectionCheckbox,
-} from '@/components/admin/selection-controls';
 import Pagination from '@/components/pagination';
 import {
   EmptyState,
   Th,
   ThNumber,
-  ThSelect,
   Td,
   TdNumber,
-  TdSelect,
 } from '@/components/table-primitives';
 import {
   Table,
@@ -188,7 +182,6 @@ type Decision = 'approved' | 'rejected';
 
 export default function AdminOpdVerificationPage() {
   const [accounts, setAccounts] = useState(initialAccounts);
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const pageCount = Math.max(1, Math.ceil(accounts.length / pageSize));
@@ -197,64 +190,22 @@ export default function AdminOpdVerificationPage() {
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
   );
-  const selectedAccounts = accounts.filter((account) =>
-    selectedIds.has(account.id),
-  );
-  const allSelected =
-    accounts.length > 0 && selectedAccounts.length === accounts.length;
-  const someSelected = selectedAccounts.length > 1 && !allSelected;
-
-  function toggleAccount(id: string) {
-    setSelectedIds((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
-  function toggleAllAccounts() {
-    setSelectedIds(
-      allSelected ? new Set() : new Set(accounts.map((account) => account.id)),
-    );
-  }
-
-  function decideSelected(result: Decision) {
-    if (selectedAccounts.length === 0) return;
-
-    const selectedCount = selectedAccounts.length;
-    const firstName = selectedAccounts[0]?.name;
-    const remainingCount = accounts.length - selectedCount;
+  function decideAccount(account: AdminAccount, result: Decision) {
+    const remainingCount = accounts.length - 1;
     const nextPageCount = Math.max(1, Math.ceil(remainingCount / pageSize));
 
-    setAccounts((current) =>
-      current.filter((account) => !selectedIds.has(account.id)),
-    );
-    setSelectedIds(new Set());
+    setAccounts((current) => current.filter((item) => item.id !== account.id));
     setPage((current) => Math.min(current, nextPageCount));
 
     const verb = result === 'approved' ? 'disetujui' : 'ditolak';
-    const description =
-      selectedCount === 1
-        ? `Akun ${firstName} telah ${verb}.`
-        : `Keputusan diterapkan pada ${selectedCount} pengajuan akun.`;
+    const description = `Akun ${account.name} telah ${verb}.`;
 
     if (result === 'approved') {
-      toast.success(
-        selectedCount === 1
-          ? 'Akun Admin OPD disetujui'
-          : `${selectedCount} akun Admin OPD disetujui`,
-        { description },
-      );
+      toast.success('Akun Admin OPD disetujui', { description });
       return;
     }
 
-    toast.error(
-      selectedCount === 1
-        ? 'Akun Admin OPD ditolak'
-        : `${selectedCount} akun Admin OPD ditolak`,
-      { description },
-    );
+    toast.error('Akun Admin OPD ditolak', { description });
   }
 
   return (
@@ -272,44 +223,11 @@ export default function AdminOpdVerificationPage() {
         className="border-table-nav-border! overflow-hidden rounded-xl border bg-white"
         aria-label="Daftar akun Admin OPD yang menunggu verifikasi"
       >
-        <SelectionActionPanel
-          selectedCount={selectedAccounts.length}
-          itemLabel="akun"
-          onClear={() => setSelectedIds(new Set())}
-        >
-          <button
-            type="button"
-            onClick={() => decideSelected('rejected')}
-            className="interactive inline-flex h-8 items-center gap-1.5 rounded-md border border-red-200 bg-white px-3 text-xs font-semibold text-red-600 hover:bg-red-50"
-          >
-            <X size={13} aria-hidden="true" /> Tolak
-          </button>
-          <button
-            type="button"
-            onClick={() => decideSelected('approved')}
-            className="interactive inline-flex h-8 items-center gap-1.5 rounded-md border border-primary bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-[#1e514a]"
-          >
-            <Check size={13} aria-hidden="true" /> Setujui
-          </button>
-        </SelectionActionPanel>
-
         <Table className="min-w-300">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <ThSelect>
-                <SelectionCheckbox
-                  checked={allSelected}
-                  indeterminate={someSelected}
-                  disabled={accounts.length === 0}
-                  onChange={toggleAllAccounts}
-                  label={
-                    allSelected
-                      ? 'Batalkan pilihan semua akun'
-                      : 'Pilih semua akun'
-                  }
-                />
-              </ThSelect>
               <ThNumber>No.</ThNumber>
+              <Th className="w-48 min-w-48 text-center">Aksi</Th>
               <Th>ID pegawai</Th>
               <Th>Nama pegawai</Th>
               <Th>NIP</Th>
@@ -322,21 +240,28 @@ export default function AdminOpdVerificationPage() {
           <TableBody>
             {visibleAccounts.length === 0 && <EmptyState colSpan={9} />}
             {visibleAccounts.map((account, index) => (
-              <TableRow
-                key={account.id}
-                data-state={
-                  selectedIds.has(account.id) ? 'selected' : undefined
-                }
-                className="data-[state=selected]:bg-[#eff7f4]"
-              >
-                <TdSelect>
-                  <SelectionCheckbox
-                    checked={selectedIds.has(account.id)}
-                    onChange={() => toggleAccount(account.id)}
-                    label={`Pilih akun ${account.name}`}
-                  />
-                </TdSelect>
+              <TableRow key={account.id}>
                 <TdNumber>{(currentPage - 1) * pageSize + index + 1}</TdNumber>
+                <Td>
+                  <div className="flex items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => decideAccount(account, 'approved')}
+                      aria-label={`Setujui akun ${account.name}`}
+                      className="interactive inline-flex h-8 items-center gap-1.5 rounded-md border border-primary bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-[#1e514a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                      <Check size={13} aria-hidden="true" /> Setujui
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => decideAccount(account, 'rejected')}
+                      aria-label={`Tolak akun ${account.name}`}
+                      className="interactive inline-flex h-8 items-center gap-1.5 rounded-md border border-red-200 bg-white px-3 text-xs font-semibold text-red-600 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                    >
+                      <X size={13} aria-hidden="true" /> Tolak
+                    </button>
+                  </div>
+                </Td>
                 <Td mono className="font-semibold">
                   {account.id}
                 </Td>

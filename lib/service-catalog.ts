@@ -206,6 +206,160 @@ export const initialServiceStandards: ServiceStandard[] = [
     order: 2,
     requirements: 'Formulir permohonan akta kelahiran yang telah diisi',
   },
+  // Contoh standar untuk melengkapi data layanan demo; bukan ketentuan resmi.
+  {
+    id: 'STD-007',
+    serviceId: 'LYN-002',
+    procedure: 'Pemeriksaan data usaha dan identitas pemohon',
+    duration: 10,
+    order: 1,
+    requirements: 'KTP penanggung jawab\nNPWP bila tersedia\nData bidang usaha',
+  },
+  {
+    id: 'STD-008',
+    serviceId: 'LYN-002',
+    procedure: 'Pendampingan pendaftaran atau perubahan NIB',
+    duration: 15,
+    order: 2,
+    requirements: 'Data profil usaha\nAkses akun OSS bila sudah terdaftar',
+  },
+  {
+    id: 'STD-009',
+    serviceId: 'LYN-003',
+    procedure: 'Pencocokan identitas dan objek pajak',
+    duration: 5,
+    order: 1,
+    requirements: 'KTP pemohon\nNomor objek pajak\nSPPT PBB tahun berjalan',
+  },
+  {
+    id: 'STD-010',
+    serviceId: 'LYN-003',
+    procedure: 'Validasi data PBB dan penjelasan hasil',
+    duration: 10,
+    order: 2,
+    requirements:
+      'Dokumen pendukung perubahan objek atau subjek pajak bila ada',
+  },
+  {
+    id: 'STD-011',
+    serviceId: 'LYN-005',
+    procedure: 'Pemeriksaan awal dokumen rencana bangunan',
+    duration: 10,
+    order: 1,
+    requirements:
+      'Identitas pemohon\nData lokasi bangunan\nDokumen rencana bangunan',
+  },
+  {
+    id: 'STD-012',
+    serviceId: 'LYN-005',
+    procedure: 'Konsultasi persyaratan PBG',
+    duration: 20,
+    order: 2,
+    requirements:
+      'Ringkasan rencana teknis bangunan\nDokumen kepemilikan atau penguasaan lahan',
+  },
+  {
+    id: 'STD-013',
+    serviceId: 'LYN-006',
+    procedure: 'Pemeriksaan identitas dan dokumen tenaga kesehatan',
+    duration: 10,
+    order: 1,
+    requirements: 'KTP pemohon\nSTR aktif\nDokumen tempat praktik',
+  },
+  {
+    id: 'STD-014',
+    serviceId: 'LYN-006',
+    procedure: 'Verifikasi kelengkapan permohonan izin praktik',
+    duration: 15,
+    order: 2,
+    requirements:
+      'Surat rekomendasi organisasi profesi\nFormulir permohonan izin praktik',
+  },
+  {
+    id: 'STD-015',
+    serviceId: 'LYN-007',
+    procedure: 'Pemeriksaan identitas dan kepesertaan JKN',
+    duration: 5,
+    order: 1,
+    requirements: 'Kartu peserta JKN\nKTP dan Kartu Keluarga',
+  },
+  {
+    id: 'STD-016',
+    serviceId: 'LYN-007',
+    procedure: 'Verifikasi perubahan data peserta',
+    duration: 15,
+    order: 2,
+    requirements:
+      'Dokumen pendukung perubahan identitas atau fasilitas kesehatan',
+  },
+  {
+    id: 'STD-017',
+    serviceId: 'LYN-008',
+    procedure: 'Pemeriksaan identitas dan kesiapan perangkat',
+    duration: 3,
+    order: 1,
+    requirements: 'KTP-el pemohon\nPonsel yang akan digunakan',
+  },
+  {
+    id: 'STD-018',
+    serviceId: 'LYN-008',
+    procedure: 'Pendampingan aktivasi identitas digital',
+    duration: 7,
+    order: 2,
+    requirements: 'Akses aplikasi identitas digital\nAlamat email aktif',
+  },
+  {
+    id: 'STD-019',
+    serviceId: 'LYN-010',
+    procedure: 'Pemeriksaan nomor dan data pajak daerah',
+    duration: 5,
+    order: 1,
+    requirements:
+      'Nomor wajib pajak daerah atau nomor objek pajak\nIdentitas pemohon',
+  },
+  {
+    id: 'STD-020',
+    serviceId: 'LYN-010',
+    procedure: 'Konsultasi tagihan dan cara pembayaran',
+    duration: 15,
+    order: 2,
+    requirements: 'Dokumen tagihan atau bukti pembayaran bila ada',
+  },
+  {
+    id: 'STD-021',
+    serviceId: 'LYN-011',
+    procedure: 'Pemeriksaan profil dan dokumen usaha',
+    duration: 10,
+    order: 1,
+    requirements:
+      'KTP penanggung jawab\nData bidang usaha\nDokumen pendirian usaha bila ada',
+  },
+  {
+    id: 'STD-022',
+    serviceId: 'LYN-011',
+    procedure: 'Klasifikasi izin dan arahan pengajuan',
+    duration: 15,
+    order: 2,
+    requirements: 'Ringkasan kegiatan usaha\nAlamat lokasi usaha',
+  },
+  {
+    id: 'STD-023',
+    serviceId: 'LYN-012',
+    procedure: 'Pemeriksaan identitas dan profil fasilitas kesehatan',
+    duration: 10,
+    order: 1,
+    requirements:
+      'KTP penanggung jawab\nProfil fasilitas kesehatan\nAlamat fasilitas',
+  },
+  {
+    id: 'STD-024',
+    serviceId: 'LYN-012',
+    procedure: 'Verifikasi berkas rekomendasi fasilitas kesehatan',
+    duration: 20,
+    order: 2,
+    requirements:
+      'Dokumen operasional fasilitas kesehatan\nFormulir permohonan rekomendasi',
+  },
 ];
 
 export const initialServiceSchedules: ServiceSchedule[] = [
