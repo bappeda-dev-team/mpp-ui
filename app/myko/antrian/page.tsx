@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { ArrowLeft, ArrowRight, CheckCircle2, Printer, Clock } from "lucide-react"
+import { ArrowLeft, ArrowRight, CheckCircle2, Printer, Clock, Star } from "lucide-react"
 import QRCode from "qrcode"
 
 import { Button } from "@/components/admin/ui/button"
@@ -19,8 +19,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/admin/ui/input"
 import { Label } from "@/components/admin/ui/label"
 import { Separator } from "@/components/admin/ui/separator"
+import { Textarea } from "@/components/admin/ui/textarea"
 
-type Step = 1 | 2 | 3 | 4 | 5 | 6
+type Step = 1 | 2 | 3 | 4 | 5 | 6 | 7
 
 type OPD = {
   id: string
@@ -52,6 +53,7 @@ type FormData = {
   alamat: string
   tempatLahir: string
   tanggalLahir: string
+  tanggalKehadiran: string
   email: string
   noTelp: string
   jenisKelamin: "laki-laki" | "perempuan" | ""
@@ -194,6 +196,7 @@ export default function AntrianPage() {
     alamat: "",
     tempatLahir: "",
     tanggalLahir: "",
+    tanggalKehadiran: "",
     email: "",
     noTelp: "",
     jenisKelamin: "",
@@ -202,6 +205,10 @@ export default function AntrianPage() {
   const [queueCounter, setQueueCounter] = useState<number>(1)
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>("")
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [rating, setRating] = useState(0)
+  const [hoveredRating, setHoveredRating] = useState(0)
+  const [saran, setSaran] = useState("")
+  const [ratingSubmitted, setRatingSubmitted] = useState(false)
 
   const jenisList = useMemo(() => {
     if (!selectedOPD) return []
@@ -225,6 +232,7 @@ export default function AntrianPage() {
         formData.alamat.trim() !== "" &&
         formData.tempatLahir.trim() !== "" &&
         formData.tanggalLahir !== "" &&
+        formData.tanggalKehadiran !== "" &&
         formData.email.trim() !== "" &&
         formData.noTelp.trim() !== "" &&
         (formData.jenisKelamin === "laki-laki" || formData.jenisKelamin === "perempuan")
@@ -241,6 +249,7 @@ export default function AntrianPage() {
     "Isi Data Pemohon",
     "Rekapitulasi Isian",
     "Nomor Antrian Anda",
+    "Rating & Saran",
   ]
 
   const stepDescriptions = [
@@ -250,6 +259,7 @@ export default function AntrianPage() {
     "Isi Nama, Alamat, dan TTL untuk mendapatkan nomor antrian",
     "Periksa kembali seluruh pilihan dan isian Anda",
     "Simpan atau cetak nomor antrian Anda",
+    "Beri penilaian dan saran untuk peningkatan layanan",
   ]
 
   function goToStep(nextStep: Step) {
@@ -277,8 +287,11 @@ export default function AntrianPage() {
       return
     }
     if (step === 6) {
-      setResult(null)
-      goToStep(5)
+      goToStep(7)
+      return
+    }
+    if (step === 7) {
+      goToStep(6)
       return
     }
   }
@@ -341,10 +354,12 @@ export default function AntrianPage() {
       alamat: "",
       tempatLahir: "",
       tanggalLahir: "",
+      tanggalKehadiran: "",
       email: "",
       noTelp: "",
       jenisKelamin: "",
     })
+    goToStep(2)
   }
 
   function handleSelectJenis(jenis: JenisLayanan) {
@@ -356,10 +371,12 @@ export default function AntrianPage() {
       alamat: "",
       tempatLahir: "",
       tanggalLahir: "",
+      tanggalKehadiran: "",
       email: "",
       noTelp: "",
       jenisKelamin: "",
     })
+    goToStep(3)
   }
 
   function handleSelectLayanan(layanan: Layanan) {
@@ -370,10 +387,12 @@ export default function AntrianPage() {
       alamat: "",
       tempatLahir: "",
       tanggalLahir: "",
+      tanggalKehadiran: "",
       email: "",
       noTelp: "",
       jenisKelamin: "",
     })
+    goToStep(4)
   }
 
   function handleInputChange(field: keyof FormData, value: string) {
@@ -398,7 +417,7 @@ export default function AntrianPage() {
       }
 
       try {
-        const qrText = `ANTRIAN|OPD:${result.opd.kode}|JENIS:${result.jenisLayanan.kode}|LAYANAN:${result.layanan.kode}|NOMOR:${result.nomorAntrian}|KODE:${result.kodeAntrian}|TANGGAL:${result.tanggal}|WAKTU:${result.waktu}`
+        const qrText = `ANTRIAN|OPD:${result.opd.kode}|JENIS:${result.jenisLayanan.kode}|LAYANAN:${result.layanan.kode}|NOMOR:${result.nomorAntrian}|KODE:${result.kodeAntrian}|TANGGAL:${result.tanggal}|WAKTU:${result.waktu}|KEHADIRAN:${result.formData.tanggalKehadiran}`
         const dataUrl = await QRCode.toDataURL(qrText, {
           width: 256,
           margin: 1,
@@ -422,19 +441,24 @@ export default function AntrianPage() {
       alamat: "",
       tempatLahir: "",
       tanggalLahir: "",
+      tanggalKehadiran: "",
       email: "",
       noTelp: "",
       jenisKelamin: "",
     })
     setResult(null)
     setQrCodeDataUrl("")
+    setRating(0)
+    setHoveredRating(0)
+    setSaran("")
+    setRatingSubmitted(false)
     setStep(1)
   }
 
-  const progressValue = ((step - 1) / 5) * 100
+  const progressValue = ((step - 1) / 6) * 100
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white print:bg-white">
+    <div className="min-h-screen bg-linear-to-b from-slate-50 to-white print:bg-white">
       <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-6 py-8 sm:px-8 lg:px-10 print:max-w-none print:px-6 print:py-4">
         {/* Header */}
         <header className="mb-8 flex flex-col gap-6 md:flex-row md:items-center md:justify-between print:hidden">
@@ -460,7 +484,7 @@ export default function AntrianPage() {
               </Button>
             )}
 
-            {step < 6 && (
+            {step < 7 && step !== 6 && step !== 1 && step !== 2 && step !== 3 && (
               <Button
                 size="lg"
                 onClick={handleNext}
@@ -479,7 +503,7 @@ export default function AntrianPage() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-col">
               <span className="text-sm font-medium uppercase tracking-wide text-slate-500 sm:text-base">
-                Langkah {step} / 6
+                Langkah {step} / 7
               </span>
               <h2 className="text-2xl font-semibold text-slate-900 sm:text-3xl lg:text-4xl">
                 {stepTitles[step - 1]}
@@ -490,7 +514,7 @@ export default function AntrianPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              {[1, 2, 3, 4, 5, 6].map((s) => {
+              {[1, 2, 3, 4, 5, 6, 7].map((s) => {
                 const isActive = s === step
                 const isDone = s < step
                 return (
@@ -506,7 +530,7 @@ export default function AntrianPage() {
                     >
                       {isDone ? <CheckCircle2 className="h-6 w-6 sm:h-7 sm:w-7 lg:h-8 lg:w-8" /> : s}
                     </div>
-                    {s < 6 && (
+                    {s < 7 && (
                       <div
                         className={`hidden h-1 w-10 rounded-full sm:block md:w-14 lg:w-16 ${
                           s < step ? "bg-emerald-600" : "bg-slate-300"
@@ -872,6 +896,20 @@ export default function AntrianPage() {
                           className="h-14 text-lg shadow-sm sm:h-16 sm:text-xl"
                         />
                       </div>
+
+                      <div className="flex flex-col gap-3">
+                        <Label htmlFor="tanggalKehadiran" className="text-lg font-medium text-slate-900 sm:text-xl">
+                          Tanggal Kehadiran
+                        </Label>
+                        <Input
+                          id="tanggalKehadiran"
+                          type="date"
+                          value={formData.tanggalKehadiran}
+                          onChange={(e) => handleInputChange("tanggalKehadiran", e.target.value)}
+                          min={new Date().toISOString().split("T")[0]}
+                          className="h-14 text-lg shadow-sm sm:h-16 sm:text-xl"
+                        />
+                      </div>
                     </div>
 
                     <div className="flex flex-col gap-3">
@@ -1056,6 +1094,17 @@ export default function AntrianPage() {
                             {formData.noTelp}
                           </span>
                         </div>
+                        <div className="flex flex-col gap-1">
+                          <span className="text-base text-slate-500 sm:text-lg">Tanggal Kehadiran</span>
+                          <span className="text-lg font-semibold text-green-600 sm:text-xl">
+                            {new Date(formData.tanggalKehadiran).toLocaleDateString("id-ID", {
+                              weekday: "long",
+                              day: "2-digit",
+                              month: "long",
+                              year: "numeric",
+                            })}
+                          </span>
+                        </div>
                         <div className="flex flex-col gap-1 sm:col-span-2">
                           <span className="text-base text-slate-500 sm:text-lg">Alamat</span>
                           <span className="text-lg font-semibold text-slate-900 sm:text-xl">
@@ -1095,7 +1144,7 @@ export default function AntrianPage() {
                     </p> */}
                   </div>
 
-                  <div className="flex w-full flex-col items-center gap-8 rounded-3xl border border-emerald-100 bg-gradient-to-b from-emerald-50 to-white px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
+                  <div className="flex w-full flex-col items-center gap-8 rounded-3xl border border-emerald-100 bg-linear-to-b from-emerald-50 to-white px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
                     <div className="flex flex-col items-center gap-6">
                       {/* <span className="text-base font-medium uppercase tracking-wide text-slate-600 sm:text-lg lg:text-xl">
                         Nomor Antrian Anda
@@ -1193,15 +1242,38 @@ export default function AntrianPage() {
                           <span>
                             <span className="font-medium text-slate-900">No. Telepon:</span> {result.formData.noTelp}
                           </span>
+                          <span>
+                            <span className="font-medium text-slate-900">Tanggal Kehadiran:</span>{" "}
+                            {new Date(result.formData.tanggalKehadiran).toLocaleDateString("id-ID", {
+                              weekday: "long",
+                              day: "2-digit",
+                              month: "long",
+                              year: "numeric",
+                            })}
+                          </span>
                         </div>
                       </div>
 
                       <div className="flex flex-col gap-2 rounded-2xl bg-white px-5 py-5 shadow-sm ring-1 ring-slate-200 sm:px-6 sm:py-6">
                         <span className="text-sm font-medium uppercase tracking-wide text-slate-500 sm:text-base lg:text-lg">
-                          Tanggal
+                          Tanggal Pengambilan
                         </span>
                         <span className="text-lg font-medium text-slate-900 sm:text-xl lg:text-2xl">
                           {result.tanggal}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-col gap-2 rounded-2xl bg-white px-5 py-5 shadow-sm ring-1 ring-green-500 sm:px-6 sm:py-6">
+                        <span className="text-sm font-medium uppercase tracking-wide text-slate-500 sm:text-base lg:text-lg">
+                          Tanggal Kehadiran
+                        </span>
+                        <span className="text-lg font-medium text-slate-900 sm:text-xl lg:text-2xl">
+                          {new Date(result.formData.tanggalKehadiran).toLocaleDateString("id-ID", {
+                            weekday: "long",
+                            day: "2-digit",
+                            month: "long",
+                            year: "numeric",
+                          })}
                         </span>
                       </div>
 
@@ -1235,12 +1307,126 @@ export default function AntrianPage() {
 
                   <Button
                     size="lg"
-                    onClick={handleBuatBaru}
+                    onClick={() => goToStep(7)}
                     className="h-14 gap-2 px-6 text-lg font-medium shadow-sm transition hover:scale-[1.01] active:scale-[0.995] sm:h-16 sm:px-8 sm:text-xl"
                   >
-                    Ambil Antrian Baru
+                    Selesai
+                    <ArrowRight className="h-6 w-6 sm:h-7 sm:w-7" />
                   </Button>
                 </CardContent>
+              </Card>
+            </section>
+          )}
+
+          {/* STEP 7 - RATING & SARAN */}
+          {step === 7 && (
+            <section className="flex flex-1 flex-col items-center justify-center gap-8">
+              <Card className="w-full max-w-4xl border-slate-200 bg-white shadow-lg">
+                <CardHeader className="flex flex-col items-center gap-6 px-6 py-10 text-center sm:px-10 sm:py-12 lg:px-12 lg:py-14">
+                  {ratingSubmitted ? (
+                    <>
+                      <div className="flex h-24 w-24 items-center justify-center rounded-full bg-emerald-100 shadow-sm sm:h-28 sm:w-28 lg:h-32 lg:w-32">
+                        <CheckCircle2 className="h-14 w-14 text-emerald-600 sm:h-16 sm:w-16 lg:h-20 lg:w-20" />
+                      </div>
+                      <div className="flex flex-col items-center gap-3">
+                        <CardDescription className="text-lg uppercase tracking-[0.2em] text-emerald-700 sm:text-xl">
+                          Terima Kasih
+                        </CardDescription>
+                        <CardTitle className="text-3xl leading-tight sm:text-4xl lg:text-5xl">
+                          Penilaian Anda Telah Kami Terima
+                        </CardTitle>
+                        <p className="max-w-2xl text-lg text-slate-600 sm:text-xl">
+                          Masukan Anda sangat berarti bagi peningkatan kualitas layanan kami.
+                        </p>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex flex-col items-center gap-4">
+                        <CardDescription className="text-base uppercase tracking-wide text-slate-500 sm:text-lg">
+                          Rating & Saran
+                        </CardDescription>
+                        <CardTitle className="text-3xl leading-tight sm:text-4xl lg:text-5xl">
+                          Beri Penilaian Layanan
+                        </CardTitle>
+                        <p className="max-w-2xl text-lg text-slate-600 sm:text-xl">
+                          Bagaimana pengalaman Anda dalam mengambil nomor antrian hari ini?
+                        </p>
+                      </div>
+
+                      <div className="flex flex-col items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50 px-8 py-8 sm:px-10 sm:py-10">
+                        <span className="text-lg font-medium text-slate-900 sm:text-xl">
+                          Klik Bintang untuk Memberi Rating
+                        </span>
+                        <div className="flex items-center gap-3">
+                          {[1, 2, 3, 4, 5].map((star) => {
+                            const isFilled = star <= (hoveredRating || rating)
+                            return (
+                              <button
+                                key={star}
+                                type="button"
+                                onClick={() => setRating(star)}
+                                onMouseEnter={() => setHoveredRating(star)}
+                                onMouseLeave={() => setHoveredRating(0)}
+                                className="transition-transform duration-150 hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-full p-1"
+                                aria-label={`Beri rating ${star} bintang`}
+                              >
+                                <Star
+                                  className={`h-12 w-12 transition-colors duration-150 sm:h-14 sm:w-14 lg:h-16 lg:w-16 ${
+                                    isFilled
+                                      ? "fill-amber-400 text-amber-400"
+                                      : "fill-slate-200 text-slate-200"
+                                  }`}
+                                />
+                              </button>
+                            )
+                          })}
+                        </div>
+                        <span className="text-lg font-semibold text-slate-900 sm:text-xl">
+                          {rating > 0 ? `${rating} dari 5 bintang` : "Belum ada rating dipilih"}
+                        </span>
+                      </div>
+
+                      <div className="flex w-full max-w-2xl flex-col gap-3 text-left">
+                        <Label htmlFor="saran" className="text-lg font-medium text-slate-900 sm:text-xl">
+                          Saran & Masukan
+                        </Label>
+                        <Textarea
+                          id="saran"
+                          value={saran}
+                          onChange={(e) => setSaran(e.target.value)}
+                          placeholder="Tuliskan saran atau masukan Anda untuk peningkatan layanan..."
+                          className="min-h-32 text-base shadow-sm sm:min-h-36 sm:text-lg"
+                        />
+                        <span className="text-sm text-slate-500 sm:text-base">
+                          Opsional — saran dan masukan Anda bersifat rahasia dan hanya digunakan untuk perbaikan layanan
+                        </span>
+                      </div>
+
+                      <Button
+                        size="lg"
+                        onClick={() => setRatingSubmitted(true)}
+                        disabled={rating === 0}
+                        className="h-14 gap-2 px-8 text-lg font-medium shadow-sm transition hover:scale-[1.01] active:scale-[0.995] disabled:cursor-not-allowed disabled:opacity-50 sm:h-16 sm:px-10 sm:text-xl"
+                      >
+                        Kirim Penilaian
+                        <ArrowRight className="h-6 w-6 sm:h-7 sm:w-7" />
+                      </Button>
+                    </>
+                  )}
+                </CardHeader>
+
+                {ratingSubmitted && (
+                  <CardContent className="flex flex-wrap items-center justify-center gap-4 px-6 pb-10 sm:px-10 sm:pb-12 lg:px-14 lg:pb-14">
+                    <Button
+                      size="lg"
+                      onClick={handleBuatBaru}
+                      className="h-14 gap-2 px-8 text-lg font-medium shadow-sm transition hover:scale-[1.01] active:scale-[0.995] sm:h-16 sm:px-10 sm:text-xl"
+                    >
+                      Ambil Antrian Baru
+                    </Button>
+                  </CardContent>
+                )}
               </Card>
             </section>
           )}
@@ -1263,7 +1449,7 @@ export default function AntrianPage() {
                 Kembali
               </Button>
             )}
-            {step < 6 && (
+            {step < 7 && step !== 6 && step !== 1 && step !== 2 && step !== 3 && (
               <Button
                 size="lg"
                 onClick={handleNext}
