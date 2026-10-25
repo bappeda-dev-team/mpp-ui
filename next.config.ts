@@ -9,7 +9,12 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/admin/verifikasi-akun',
-        destination: '/admin-opd/verifikasi-akun',
+        destination: '/super-admin/verifikasi-admin-opd',
+        permanent: true,
+      },
+      {
+        source: '/admin-opd/verifikasi-akun',
+        destination: '/super-admin/verifikasi-admin-opd',
         permanent: true,
       },
       {
@@ -30,6 +35,11 @@ const nextConfig: NextConfig = {
       {
         source: '/admin/rating-masukan',
         destination: '/admin-opd/rating-masukan',
+        permanent: true,
+      },
+      {
+        source: '/admin/:path*',
+        destination: '/super-admin/:path*',
         permanent: true,
       },
     ];

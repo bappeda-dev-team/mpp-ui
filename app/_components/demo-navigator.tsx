@@ -103,13 +103,13 @@ const modeGroups = [
           pathname.startsWith('/supervisor'),
       },
       {
-        id: 'admin',
+        id: 'super-admin',
         label: 'Super Admin',
-        href: '/admin',
+        href: '/super-admin',
         icon: ShieldCheck,
         note: 'Kelola sistem lintas OPD',
         matches: (pathname: string) =>
-          pathname === '/admin' || pathname.startsWith('/admin/'),
+          pathname === '/super-admin' || pathname.startsWith('/super-admin/'),
       },
     ],
   },
