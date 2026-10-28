@@ -1,4 +1,3 @@
-import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -29,8 +28,6 @@ import {
   scenarioHref,
 } from '@/lib/mpp-data';
 import styles from './home.module.css';
-
-export const metadata: Metadata = { icons: { icon: '/favicon.svg' } };
 
 export default async function Home({
   searchParams,
