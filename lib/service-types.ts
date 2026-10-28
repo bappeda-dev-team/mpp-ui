@@ -1,4 +1,4 @@
-import { agencies } from '@/lib/mpp-data';
+import { agencies } from './mpp-data.ts';
 
 export type ServiceType = {
   id: string;
@@ -67,7 +67,10 @@ export const initialServiceTypes: ServiceType[] = [
   },
 ];
 
-export function mergeServiceTypeDefaults(items: ServiceType[]): ServiceType[] {
+export function mergeServiceTypeDefaults(
+  items: ServiceType[],
+  deletedDefaultIds: readonly string[] = [],
+): ServiceType[] {
   const existingCivilType = items.some((item) => item.id === 'JL-008');
   const migrated = items.map((item) =>
     item.id === 'JL-001' && item.name === 'Administrasi Kependudukan'
@@ -82,7 +85,11 @@ export function mergeServiceTypeDefaults(items: ServiceType[]): ServiceType[] {
   );
   // Keep saved additions and edits while introducing the new dummy category.
   for (const item of initialServiceTypes) {
-    if (!migrated.some((saved) => saved.id === item.id)) migrated.push(item);
+    if (
+      !deletedDefaultIds.includes(item.id) &&
+      !migrated.some((saved) => saved.id === item.id)
+    )
+      migrated.push(item);
   }
   return migrated;
 }

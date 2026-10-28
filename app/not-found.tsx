@@ -5,9 +5,9 @@ import { ArrowRight, Landmark, MapPin, Search } from 'lucide-react';
 import styles from './not-found.module.css';
 
 export const metadata: Metadata = {
-  title: 'Halaman tidak ditemukan | MPP Kabupaten Wakanda',
+  title: 'Halaman tidak ditemukan | MPP Kabupaten Ponorogo',
   description:
-    'Halaman yang Anda tuju tidak tersedia di Portal MPP Kabupaten Wakanda.',
+    'Halaman yang Anda tuju tidak tersedia di Portal MPP Kabupaten Ponorogo.',
 };
 
 export default function NotFound() {

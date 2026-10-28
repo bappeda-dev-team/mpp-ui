@@ -7,7 +7,6 @@ import {
   CalendarDays,
   Check,
   ClipboardList,
-  Clock3,
   FileText,
   Info,
   ShieldCheck,
@@ -16,18 +15,15 @@ import {
 import { toast } from 'sonner';
 import { useServiceTypes } from '@/hooks/use-service-types';
 import { masterOpds } from '@/lib/service-types';
-import {
-  initialServiceSchedules,
-  initialServiceStandards,
-} from '@/lib/service-catalog';
 import { useVerificationQueue } from './verification-queue-provider';
+import StandardProcedureContent from '@/components/admin/standard-procedure-content';
 
 const listHref = '/super-admin/verifikasi-layanan';
 
 export default function ServiceReview({ serviceId }: { serviceId: string }) {
   const router = useRouter();
   const { serviceTypes } = useServiceTypes();
-  const { pendingServices, decideService } = useVerificationQueue();
+  const { catalog, pendingServices, decideService } = useVerificationQueue();
   const service = pendingServices.find((item) => item.id === serviceId);
 
   if (!service) {
@@ -55,16 +51,21 @@ export default function ServiceReview({ serviceId }: { serviceId: string }) {
   );
   const agency =
     masterOpds.find((item) => item.id === serviceType?.opdId)?.name ?? '—';
-  const standards = initialServiceStandards
-    .filter((item) => item.serviceId === service.id)
-    .sort((a, b) => a.order - b.order);
-  const schedules = initialServiceSchedules.filter(
+  const standards = catalog.standards.filter(
+    (item) => item.serviceId === service.id,
+  );
+  const schedules = catalog.schedules.filter(
     (item) => item.serviceId === service.id,
   );
   const { id: serviceCode, serviceName } = service;
 
   function decide(result: 'approved' | 'rejected') {
-    decideService(serviceCode);
+    try {
+      decideService(serviceCode, result);
+    } catch {
+      toast.error('Keputusan belum tersimpan. Coba lagi.');
+      return;
+    }
     router.replace(listHref);
 
     const description = `${serviceName} telah ${result === 'approved' ? 'disetujui' : 'ditolak'}.`;
@@ -155,7 +156,7 @@ export default function ServiceReview({ serviceId }: { serviceId: string }) {
             <ClipboardList size={19} aria-hidden="true" /> Standar layanan
           </h2>
           <p className="mt-1 text-sm text-[#40534b]">
-            Prosedur, durasi, dan persyaratan setiap tahap.
+            Standar prosedur layanan yang diajukan.
           </p>
         </div>
         {standards.length === 0 ? (
@@ -167,43 +168,15 @@ export default function ServiceReview({ serviceId }: { serviceId: string }) {
                   Standar layanan belum tersedia
                 </p>
                 <p className="mt-1 text-sm leading-6">
-                  Data prosedur, durasi, dan persyaratan belum tersedia untuk
-                  pengajuan ini.
+                  Standar prosedur belum tersedia untuk pengajuan ini.
                 </p>
               </div>
             </div>
           </div>
         ) : (
-          <ol className="divide-y divide-border">
-            {standards.map((standard) => (
-              <li
-                key={standard.id}
-                className="grid gap-4 px-5 py-5 sm:grid-cols-[2rem_minmax(0,1fr)] sm:px-6"
-              >
-                <span
-                  className="flex size-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
-                  aria-label={`Tahap ${standard.order}`}
-                >
-                  {standard.order}
-                </span>
-                <div>
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h3 className="font-semibold">{standard.procedure}</h3>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e5f1eb] px-2.5 py-1 text-xs font-bold text-[#245748]">
-                      <Clock3 size={13} aria-hidden="true" />{' '}
-                      {standard.duration} menit
-                    </span>
-                  </div>
-                  <p className="mt-3 text-xs font-bold text-[#40534b]">
-                    Persyaratan
-                  </p>
-                  <p className="mt-1 whitespace-pre-line text-[15px] leading-7 text-[#23372f]">
-                    {standard.requirements}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div className="px-5 py-5 sm:px-6">
+            <StandardProcedureContent value={standards[0].procedure} />
+          </div>
         )}
       </section>
 

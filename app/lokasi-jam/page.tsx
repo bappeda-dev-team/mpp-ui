@@ -17,9 +17,9 @@ import homeStyles from '../home.module.css';
 import styles from '../information.module.css';
 
 export const metadata: Metadata = {
-  title: 'Lokasi & Jam | MPP Kabupaten Wakanda',
+  title: 'Lokasi & Jam | MPP Kabupaten Ponorogo',
   description:
-    'Informasi lokasi, zona gedung, jam pelayanan, akses, dan titik bantuan MPP Kabupaten Wakanda.',
+    'Informasi lokasi, zona gedung, jam pelayanan, akses, dan titik bantuan MPP Kabupaten Ponorogo.',
 };
 
 const arrivalDetails = [

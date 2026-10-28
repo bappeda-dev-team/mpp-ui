@@ -6,9 +6,10 @@ import AppToaster from '@/components/app-toaster';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'MPP Kabupaten Wakanda | Demo Pelayanan Publik',
+  title: 'MPP Kabupaten Ponorogo',
   description:
-    'Prototype read-only alur pelayanan dan antrean Mal Pelayanan Publik Kabupaten Wakanda.',
+    'Portal pelayanan dan antrean Mal Pelayanan Publik Kabupaten Ponorogo.',
+  icons: { icon: '/logo_ponorogo.png' },
 };
 
 export default function RootLayout({
