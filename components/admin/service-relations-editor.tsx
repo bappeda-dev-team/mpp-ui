@@ -2,21 +2,16 @@
 
 import { Plus, Trash2 } from 'lucide-react';
 import { Input } from '@/components/admin/ui/input';
+import StandardProcedureEditor from '@/components/admin/standard-procedure-editor';
+import { emptyProcedure } from '@/lib/standard-procedure';
 import { Label } from '@/components/admin/ui/label';
-import { Textarea } from '@/components/admin/ui/textarea';
 import type { ServiceStandard, ServiceSchedule } from '@/lib/service-catalog';
 
 export type StandardDraft = Omit<ServiceStandard, 'serviceId'>;
 export type ScheduleDraft = Omit<ServiceSchedule, 'serviceId'>;
 
-export function newStandardDraft(order: number): StandardDraft {
-  return {
-    id: `STD-${crypto.randomUUID()}`,
-    procedure: '',
-    duration: 0,
-    order,
-    requirements: '',
-  };
+export function newStandardDraft(): StandardDraft {
+  return { id: `STD-${crypto.randomUUID()}`, procedure: emptyProcedure };
 }
 
 export function newScheduleDraft(): ScheduleDraft {
@@ -60,91 +55,21 @@ export default function ServiceRelationsEditor({
           Standar layanan
         </legend>
         <p className="text-sm text-muted-foreground">
-          Atur tahapan pelayanan, durasi, dan persyaratan pemohon.
+          Satu standar prosedur untuk layanan ini. Tebalkan judul prosedur,
+          kemudian tulis persyaratannya sebagai poin-poin.
         </p>
-        {standards.map((item, index) => (
-          <div key={item.id} className="space-y-3 border-b border-border pb-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold">Tahap {index + 1}</h3>
-              <button
-                type="button"
-                disabled={standards.length <= 1}
-                aria-label={`Hapus tahap ${index + 1}`}
-                onClick={() =>
-                  onStandardsChange(
-                    standards
-                      .filter((row) => row.id !== item.id)
-                      .map((row, rowIndex) => ({
-                        ...row,
-                        order: rowIndex + 1,
-                      })),
-                  )
-                }
-                className="interactive inline-flex h-8 items-center gap-1 text-xs text-red-600 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <Trash2 size={13} aria-hidden="true" /> Hapus
-              </button>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
-              <div className="space-y-1.5">
-                <Label htmlFor={`${item.id}-procedure`}>
-                  Prosedur tahap {index + 1}
-                </Label>
-                <Input
-                  id={`${item.id}-procedure`}
-                  required
-                  value={item.procedure}
-                  onChange={(event) =>
-                    updateStandard(item.id, { procedure: event.target.value })
-                  }
-                  placeholder="Contoh: Pemeriksaan berkas"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor={`${item.id}-duration`}>Durasi (menit)</Label>
-                <Input
-                  id={`${item.id}-duration`}
-                  type="number"
-                  required
-                  min={1}
-                  step={1}
-                  value={item.duration || ''}
-                  onChange={(event) =>
-                    updateStandard(item.id, {
-                      duration: Number(event.target.value),
-                    })
-                  }
-                />
-              </div>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor={`${item.id}-requirements`}>
-                Persyaratan tahap {index + 1}
-              </Label>
-              <Textarea
-                id={`${item.id}-requirements`}
-                required
-                value={item.requirements}
-                onChange={(event) =>
-                  updateStandard(item.id, { requirements: event.target.value })
-                }
-                placeholder={'Surat pengantar RT/RW\nFotokopi Kartu Keluarga'}
-              />
-            </div>
+        {standards[0] && (
+          <div className="space-y-1.5">
+            <Label>Standar prosedur</Label>
+            <StandardProcedureEditor
+              key={standards[0].id}
+              value={standards[0].procedure}
+              onChange={(procedure) =>
+                updateStandard(standards[0].id, { procedure })
+              }
+            />
           </div>
-        ))}
-        <button
-          type="button"
-          onClick={() =>
-            onStandardsChange([
-              ...standards,
-              newStandardDraft(standards.length + 1),
-            ])
-          }
-          className={addClass}
-        >
-          <Plus size={13} aria-hidden="true" /> Tambah Tahap
-        </button>
+        )}
       </fieldset>
 
       <fieldset className="space-y-4 border-t border-border pt-4">
