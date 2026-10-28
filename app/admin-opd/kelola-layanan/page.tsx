@@ -5,13 +5,12 @@ import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
 import { useServiceTypes } from '@/hooks/use-service-types';
+import { useServiceCatalog } from '@/hooks/use-service-catalog';
 import { masterOpds } from '@/lib/service-types';
-import {
-  initialServiceCatalog,
-  saveCatalogService,
-  removeCatalogServices,
-  type ServiceRecord,
-} from '@/lib/service-catalog';
+import type { ServiceRecord } from '@/lib/service-catalog';
+import { validateServiceForm } from '@/lib/service-form';
+import { procedureText } from '@/lib/standard-procedure';
+import StandardProcedureContent from '@/components/admin/standard-procedure-content';
 import ServiceRelationsEditor, {
   newStandardDraft,
   newScheduleDraft,
@@ -101,7 +100,11 @@ export default function ManageServicesPage() {
   const availableServiceTypes = serviceTypes.filter(
     (item) => item.opdId === CURRENT_ADMIN_OPD.id,
   );
-  const [catalog, setCatalog] = useState(initialServiceCatalog);
+  const {
+    catalog,
+    saveService: saveCatalogRecord,
+    removeServices,
+  } = useServiceCatalog();
   const serviceRecords = catalog.services;
   const services = useMemo(
     () =>
@@ -114,9 +117,9 @@ export default function ManageServicesPage() {
         return [
           {
             ...service,
-            standards: catalog.standards
-              .filter((item) => item.serviceId === service.id)
-              .sort((a, b) => a.order - b.order),
+            standards: catalog.standards.filter(
+              (item) => item.serviceId === service.id,
+            ),
             schedules: catalog.schedules.filter(
               (item) => item.serviceId === service.id,
             ),
@@ -164,10 +167,7 @@ export default function ManageServicesPage() {
         service.opensAt,
         service.closesAt,
         service.estimatedDuration,
-        ...service.standards.flatMap((item) => [
-          item.procedure,
-          item.requirements,
-        ]),
+        ...service.standards.map((item) => procedureText(item.procedure)),
         ...service.schedules.flatMap((item) => [item.days, item.hours]),
       ].some((value) => String(value).toLowerCase().includes(normalizedQuery)),
     );
@@ -218,7 +218,7 @@ export default function ManageServicesPage() {
     setEditingId(null);
     setDraft({
       ...emptyDraft,
-      standards: [newStandardDraft(1)],
+      standards: [newStandardDraft()],
       schedules: [newScheduleDraft()],
     });
     setEditorOpen(true);
@@ -236,7 +236,7 @@ export default function ManageServicesPage() {
       ...serviceDraft,
       standards: service.standards.length
         ? service.standards.map(({ serviceId: _serviceId, ...item }) => item)
-        : [newStandardDraft(1)],
+        : [newStandardDraft()],
       schedules: service.schedules.length
         ? service.schedules.map(({ serviceId: _serviceId, ...item }) => item)
         : [newScheduleDraft()],
@@ -251,29 +251,13 @@ export default function ManageServicesPage() {
       return;
     }
 
-    if (
-      !draft.serviceName.trim() ||
-      !draft.description.trim() ||
-      draft.standards.length === 0 ||
-      draft.schedules.length === 0 ||
-      draft.standards.some(
-        (item) =>
-          !item.procedure.trim() ||
-          !item.requirements.trim() ||
-          !Number.isInteger(item.duration) ||
-          item.duration < 1,
-      ) ||
-      draft.schedules.some((item) => !item.days.trim() || !item.hours.trim())
-    ) {
-      toast.error('Lengkapi detail, standar, dan jadwal layanan.');
+    const validationError = validateServiceForm(draft);
+    if (validationError) {
+      toast.error(validationError);
       return;
     }
-    const nextNumber =
-      Math.max(
-        0,
-        ...serviceRecords.map((item) => Number(item.id.replace('LYN-', ''))),
-      ) + 1;
-    const id = editingId ?? 'LYN-' + String(nextNumber).padStart(3, '0');
+    const id =
+      editingId ?? `LYN-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const { standards, schedules, ...serviceDraft } = draft;
     const service = {
       ...serviceDraft,
@@ -281,25 +265,22 @@ export default function ManageServicesPage() {
       serviceName: draft.serviceName.trim(),
       description: draft.description.trim(),
     };
-    setCatalog((current) =>
-      saveCatalogService(
-        current,
+    try {
+      saveCatalogRecord(
         service,
-        standards.map((item, index) => ({
-          ...item,
-          serviceId: id,
-          order: index + 1,
-          procedure: item.procedure.trim(),
-          requirements: item.requirements.trim(),
-        })),
+        standards.map((item) => ({ ...item, serviceId: id })),
         schedules.map((item) => ({
           ...item,
           serviceId: id,
           days: item.days.trim(),
           hours: item.hours.trim(),
         })),
-      ),
-    );
+        'admin-opd',
+      );
+    } catch {
+      toast.error('Layanan belum tersimpan. Coba lagi.');
+      return;
+    }
     setSelectedIds(new Set());
     setQuery('');
     setPage(1);
@@ -319,7 +300,12 @@ export default function ManageServicesPage() {
     const selectedCount = selectedServices.length;
     const remainingCount = services.length - selectedCount;
     const nextPageCount = Math.max(1, Math.ceil(remainingCount / pageSize));
-    setCatalog((current) => removeCatalogServices(current, selectedIds));
+    try {
+      removeServices(selectedIds);
+    } catch {
+      toast.error('Layanan belum terhapus. Coba lagi.');
+      return;
+    }
     setSelectedIds(new Set());
     setPage((current) => Math.min(current, nextPageCount));
     setDeleteDialogOpen(false);
@@ -499,7 +485,7 @@ export default function ManageServicesPage() {
                     className="interactive text-left text-sm font-semibold text-primary underline underline-offset-4"
                     aria-label={'Lihat standar ' + service.serviceName}
                   >
-                    {service.standards.length} tahap · Lihat detail
+                    Standar layanan · Lihat detail
                   </button>
                 </Td>
                 <Td className="min-w-52 space-y-2">
@@ -637,10 +623,12 @@ export default function ManageServicesPage() {
                 <Input
                   id="service-opens"
                   required
-                  type="time"
-                  value={draft.opensAt.replace('.', ':')}
+                  inputMode="numeric"
+                  maxLength={5}
+                  placeholder="09.00"
+                  value={draft.opensAt}
                   onChange={(event) =>
-                    updateDraft('opensAt', event.target.value.replace(':', '.'))
+                    updateDraft('opensAt', event.target.value)
                   }
                 />
               </Field>
@@ -648,13 +636,12 @@ export default function ManageServicesPage() {
                 <Input
                   id="service-closes"
                   required
-                  type="time"
-                  value={draft.closesAt.replace('.', ':')}
+                  inputMode="numeric"
+                  maxLength={5}
+                  placeholder="12.00"
+                  value={draft.closesAt}
                   onChange={(event) =>
-                    updateDraft(
-                      'closesAt',
-                      event.target.value.replace(':', '.'),
-                    )
+                    updateDraft('closesAt', event.target.value)
                   }
                 />
               </Field>
@@ -708,18 +695,9 @@ export default function ManageServicesPage() {
             {detailService?.standards.map((standard) => (
               <div
                 key={standard.id}
-                className="space-y-2 border-b border-border pb-3"
+                className="rounded-lg border border-border bg-white p-4"
               >
-                <h4 className="font-semibold">
-                  {standard.order}. {standard.procedure}
-                </h4>
-                <p className="text-xs text-muted-foreground">
-                  Durasi: {standard.duration} menit
-                </p>
-                <p className="text-xs font-semibold">Persyaratan</p>
-                <p className="whitespace-pre-line text-sm leading-6">
-                  {standard.requirements}
-                </p>
+                <StandardProcedureContent value={standard.procedure} />
               </div>
             ))}
           </section>

@@ -1,7 +1,9 @@
 'use client';
 
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState, type SubmitEvent } from 'react';
-import { Pencil, Plus, Search } from 'lucide-react';
+import { ArrowUpRight, Pencil, Plus, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { useServiceTypes } from '@/hooks/use-service-types';
 import { masterOpds, type ServiceType } from '@/lib/service-types';
@@ -35,8 +37,10 @@ const selectClass =
   'h-8 w-full rounded-lg border border-input bg-white px-2.5 text-sm outline-none focus:border-ring focus:ring-3 focus:ring-ring/50 disabled:bg-muted disabled:text-muted-foreground';
 
 export default function MasterServiceTypesPage() {
+  const router = useRouter();
   const { serviceTypes, saveServiceType } = useServiceTypes();
   const [query, setQuery] = useState('');
+  const [opdFilter, setOpdFilter] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -44,14 +48,16 @@ export default function MasterServiceTypesPage() {
   const [draft, setDraft] = useState(emptyDraft);
   const [error, setError] = useState('');
   const normalizedQuery = query.trim().toLowerCase();
-  const filtered = serviceTypes.filter((item) =>
-    [
-      item.id,
-      item.code,
-      item.name,
-      item.opdId,
-      masterOpds.find((opd) => opd.id === item.opdId)?.name ?? '',
-    ].some((value) => value.toLowerCase().includes(normalizedQuery)),
+  const filtered = serviceTypes.filter(
+    (item) =>
+      (!opdFilter || item.opdId === opdFilter) &&
+      [
+        item.id,
+        item.code,
+        item.name,
+        item.opdId,
+        masterOpds.find((opd) => opd.id === item.opdId)?.name ?? '',
+      ].some((value) => value.toLowerCase().includes(normalizedQuery)),
   );
   const currentPage = Math.min(
     page,
@@ -154,8 +160,8 @@ export default function MasterServiceTypesPage() {
         className="border-table-nav-border! overflow-hidden rounded-xl border bg-white"
         aria-label="Daftar jenis layanan"
       >
-        <div className="border-b border-border bg-[#f7f8fa] px-4 py-3">
-          <div className="relative sm:max-w-md">
+        <div className="flex flex-wrap gap-3 border-b border-border bg-[#f7f8fa] px-4 py-3">
+          <div className="relative min-w-56 flex-1 sm:max-w-md">
             <Search
               size={15}
               className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
@@ -173,6 +179,22 @@ export default function MasterServiceTypesPage() {
               className="h-9 w-full rounded-lg border border-border bg-white pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
+          <select
+            value={opdFilter}
+            onChange={(event) => {
+              setOpdFilter(event.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter OPD"
+            className="h-9 min-w-44 rounded-lg border border-border bg-white px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+          >
+            <option value="">Semua OPD</option>
+            {masterOpds.map((opd) => (
+              <option key={opd.id} value={opd.id}>
+                {opd.name}
+              </option>
+            ))}
+          </select>
         </div>
         <Table>
           <TableHeader>
@@ -188,7 +210,15 @@ export default function MasterServiceTypesPage() {
           <TableBody>
             {visible.length === 0 && <EmptyState colSpan={6} />}
             {visible.map((item, index) => (
-              <TableRow key={item.id}>
+              <TableRow
+                key={item.id}
+                onClick={() =>
+                  router.push(
+                    `/super-admin/data-master/jenis-layanan/${item.id}`,
+                  )
+                }
+                className="cursor-pointer hover:bg-[#eff7f4] focus-within:bg-[#eff7f4]"
+              >
                 <TdNumber>{(currentPage - 1) * pageSize + index + 1}</TdNumber>
                 <Td mono>{item.id}</Td>
                 <Td className="min-w-40">
@@ -201,10 +231,21 @@ export default function MasterServiceTypesPage() {
                 </Td>
                 <Td mono>{item.code}</Td>
                 <Td className="min-w-52 font-medium">{item.name}</Td>
-                <Td>
+                <Td className="whitespace-nowrap">
+                  <Link
+                    href={`/super-admin/data-master/jenis-layanan/${item.id}`}
+                    onClick={(event) => event.stopPropagation()}
+                    aria-label={`Lihat detail jenis layanan ${item.name}`}
+                    className="interactive mr-2 inline-flex h-8 items-center gap-1.5 rounded-md border border-primary/30 bg-white px-3 text-xs font-semibold text-primary hover:bg-[#edf5f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    Detail <ArrowUpRight size={13} aria-hidden="true" />
+                  </Link>
                   <button
                     type="button"
-                    onClick={() => openEditor(item)}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      openEditor(item);
+                    }}
                     aria-label={`Ubah ${item.name}`}
                     className="interactive inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-semibold text-primary hover:bg-muted"
                   >

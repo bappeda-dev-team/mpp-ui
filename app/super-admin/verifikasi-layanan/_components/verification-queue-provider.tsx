@@ -8,11 +8,14 @@ import {
   type ReactNode,
   type SetStateAction,
 } from 'react';
-import { initialServices, type ServiceRecord } from '@/lib/service-catalog';
+import { useServiceCatalog } from '@/hooks/use-service-catalog';
+import type { ServiceRecord } from '@/lib/service-catalog';
+import type { ManagedServiceCatalog } from '@/lib/managed-service-catalog';
 
 type VerificationQueueContextValue = {
+  catalog: ManagedServiceCatalog;
   pendingServices: ServiceRecord[];
-  decideService: (serviceId: string) => void;
+  decideService: (serviceId: string, result: 'approved' | 'rejected') => void;
   page: number;
   setPage: Dispatch<SetStateAction<number>>;
   pageSize: number;
@@ -27,14 +30,15 @@ export function VerificationQueueProvider({
 }: {
   children: ReactNode;
 }) {
-  const [pendingServices, setPendingServices] = useState(initialServices);
+  const { catalog, decideService: updateDecision } = useServiceCatalog();
+  const pendingServices = catalog.services.filter(
+    (service) => catalog.statuses[service.id] === 'pending',
+  );
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  function decideService(serviceId: string) {
-    setPendingServices((current) =>
-      current.filter((service) => service.id !== serviceId),
-    );
+  function decideService(serviceId: string, result: 'approved' | 'rejected') {
+    updateDecision(serviceId, result);
     const nextPageCount = Math.max(
       1,
       Math.ceil((pendingServices.length - 1) / pageSize),
@@ -45,6 +49,7 @@ export function VerificationQueueProvider({
   return (
     <VerificationQueueContext.Provider
       value={{
+        catalog,
         pendingServices,
         decideService,
         page,
