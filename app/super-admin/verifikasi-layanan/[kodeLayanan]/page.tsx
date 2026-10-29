@@ -1,4 +1,3 @@
-import { notFound } from 'next/navigation';
 import { initialServices } from '@/lib/service-catalog';
 import ServiceReview from '../_components/service-review';
 
@@ -12,8 +11,5 @@ export default async function ServiceReviewPage({
   params: Promise<{ kodeLayanan: string }>;
 }) {
   const { kodeLayanan } = await params;
-  if (!initialServices.some((service) => service.id === kodeLayanan))
-    notFound();
-
   return <ServiceReview serviceId={kodeLayanan} />;
 }

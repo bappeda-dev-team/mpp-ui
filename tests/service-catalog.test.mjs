@@ -5,6 +5,7 @@ import {
   saveCatalogService,
   removeCatalogServices,
 } from '../lib/service-catalog.ts';
+import { parseProcedure, procedureText } from '../lib/standard-procedure.ts';
 
 test('dummy Dukcapil menghubungkan jenis, standar, dan beberapa jadwal ke layanan', () => {
   const catalog = initialServiceCatalog;
@@ -22,7 +23,14 @@ test('dummy Dukcapil menghubungkan jenis, standar, dan beberapa jadwal ke layana
   for (const service of [ktp, kk, birth]) {
     assert.equal(
       catalog.standards.filter((item) => item.serviceId === service.id).length,
-      2,
+      1,
+    );
+    assert.match(
+      procedureText(
+        catalog.standards.find((item) => item.serviceId === service.id)
+          .procedure,
+      ),
+      /Persyaratan:/,
     );
     assert.ok(
       catalog.schedules.some(
@@ -35,6 +43,14 @@ test('dummy Dukcapil menghubungkan jenis, standar, dan beberapa jadwal ke layana
     catalog.schedules.filter((item) => item.serviceId === ktp.id).length,
     2,
   );
+  const ktpStandard = catalog.standards.find(
+    (item) => item.serviceId === ktp.id,
+  );
+  const ktpNodes = parseProcedure(ktpStandard.procedure);
+  assert.equal(ktpNodes[0].children[0].bold, true);
+  assert.equal(ktpNodes[1].children[0].text, 'Persyaratan:');
+  assert.equal(ktpNodes[2].type, 'ul');
+  assert.equal(ktpNodes[2].children.length, 2);
   const ids = new Set(catalog.services.map((item) => item.id));
   for (const item of [...catalog.standards, ...catalog.schedules])
     assert.ok(ids.has(item.serviceId));
@@ -43,6 +59,33 @@ test('dummy Dukcapil menghubungkan jenis, standar, dan beberapa jadwal ke layana
       (item) => !('scheduleId' in item) && !('requirements' in item),
     ),
   );
+});
+
+test('format poin lama dibaca sebagai judul tebal dan persyaratan terpisah', () => {
+  const oldProcedure = JSON.stringify([
+    {
+      type: 'ul',
+      children: [
+        {
+          type: 'li',
+          children: [
+            {
+              type: 'lic',
+              children: [
+                {
+                  text: 'Pemeriksaan berkas (5 menit) — Persyaratan: KTP, Kartu Keluarga',
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+  const nodes = parseProcedure(oldProcedure);
+  assert.equal(nodes[0].children[0].bold, true);
+  assert.equal(nodes[2].type, 'ul');
+  assert.equal(nodes[2].children.length, 2);
 });
 
 test('menyimpan layanan mengganti hanya standar dan jadwal layanan terkait', () => {
@@ -87,6 +130,9 @@ test('menyimpan layanan mengganti hanya standar dan jadwal layanan terkait', () 
       [{ ...standard, serviceId: 'INVALID' }],
       [schedule],
     ),
+  );
+  assert.throws(() =>
+    saveCatalogService(original, service, [standard, standard], [schedule]),
   );
   const added = saveCatalogService(
     original,

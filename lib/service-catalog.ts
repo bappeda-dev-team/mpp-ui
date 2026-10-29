@@ -1,3 +1,5 @@
+import { stagesToProcedure } from './standard-procedure.ts';
+
 export type ServiceRecord = {
   id: string;
   serviceTypeId: string;
@@ -13,9 +15,6 @@ export type ServiceStandard = {
   id: string;
   serviceId: string;
   procedure: string;
-  duration: number;
-  order: number;
-  requirements: string;
 };
 
 export type ServiceSchedule = {
@@ -154,7 +153,13 @@ export const initialServices: ServiceRecord[] = [
   },
 ];
 
-export const initialServiceStandards: ServiceStandard[] = [
+type LegacyStandardStage = ServiceStandard & {
+  duration: number;
+  order: number;
+  requirements: string;
+};
+
+const initialStandardStages: LegacyStandardStage[] = [
   {
     id: 'STD-001',
     serviceId: 'LYN-001',
@@ -362,6 +367,19 @@ export const initialServiceStandards: ServiceStandard[] = [
   },
 ];
 
+export const initialServiceStandards: ServiceStandard[] = initialServices.map(
+  (service) => {
+    const stages = initialStandardStages
+      .filter((stage) => stage.serviceId === service.id)
+      .sort((a, b) => a.order - b.order);
+    return {
+      id: stages[0]?.id ?? `STD-${service.id}`,
+      serviceId: service.id,
+      procedure: stagesToProcedure(stages),
+    };
+  },
+);
+
 export const initialServiceSchedules: ServiceSchedule[] = [
   {
     id: 'JDL-001',
@@ -455,6 +473,10 @@ export function saveCatalogService(
   standards: ServiceStandard[],
   schedules: ServiceSchedule[],
 ): ServiceCatalog {
+  if (standards.length !== 1)
+    throw new Error(
+      'Setiap layanan harus memiliki tepat satu standar layanan.',
+    );
   if (
     standards.some((item) => item.serviceId !== service.id) ||
     schedules.some((item) => item.serviceId !== service.id)

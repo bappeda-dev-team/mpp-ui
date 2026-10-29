@@ -18,9 +18,9 @@ import homeStyles from '../home.module.css';
 import styles from '../information.module.css';
 
 export const metadata: Metadata = {
-  title: 'Panduan Kunjungan | MPP Kabupaten Wakanda',
+  title: 'Panduan Kunjungan | MPP Kabupaten Ponorogo',
   description:
-    'Panduan menyiapkan dokumen, mengambil antrean, dan mendapatkan bantuan saat berkunjung ke MPP Kabupaten Wakanda.',
+    'Panduan menyiapkan dokumen, mengambil antrean, dan mendapatkan bantuan saat berkunjung ke MPP Kabupaten Ponorogo.',
 };
 
 const steps = [
