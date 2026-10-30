@@ -75,9 +75,9 @@ export default function StepHasil({
                         <p className="text-xl font-semibold sm:text-2xl">{result.layanan.nama}</p>
                       </div>
                     </div>
-                    <span className="tabular w-fit rounded-xl bg-emerald-400/15 px-4 py-2 text-2xl font-semibold tracking-tight text-emerald-300 sm:text-3xl">
+                    {/* <span className="tabular w-fit rounded-xl bg-emerald-400/15 px-4 py-2 text-2xl font-semibold tracking-tight text-emerald-300 sm:text-3xl">
                       {result.nomorAntrian}
-                    </span>
+                    </span> */}
                   </div>
                   <div className="grid grid-cols-1 gap-4 px-5 py-5 sm:grid-cols-2 sm:px-6">
                     <div className="flex flex-col gap-1">

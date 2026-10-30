@@ -4,6 +4,7 @@ import { useRef } from "react";
 import styles from '@/app/home.module.css';
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
+import AuthEntry from "./_components/auth-entry";
 
 const PageMyko = () => {
 
@@ -49,54 +50,7 @@ const PageMyko = () => {
                     Siapkan dokumen dari rumah, datang dengan tenang.
                 </p>
             </div>
-            <div className={styles.heroCards}>
-                {/* <motion.a
-                    className={styles.heroCard}
-                    href="#panduan"
-                    initial={reduce ? false : { x: '-60%', opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                    whileHover={reduce ? undefined : { y: -6 }}
-                >
-                    <span className={styles.heroCardIcon} aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                        </svg>
-                    </span>
-                    <p>Panduan &amp; Tata Cara</p>
-                    <small>Langkah dan persyaratan layanan</small>
-                    <span className={styles.heroCardArrow} aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M5 12h14" />
-                            <path d="m13 6 6 6-6 6" />
-                        </svg>
-                    </span>
-                </motion.a> */}
-                <motion.a
-                    className={styles.heroCard}
-                    href="/myko/antrian"
-                    initial={reduce ? false : { x: '60%', opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                    whileHover={reduce ? undefined : { y: -6 }}
-                >
-                    <span className={styles.heroCardIcon} aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="3" y="4" width="18" height="16" rx="3" />
-                            <path d="M8 2v4M16 2v4M3 10h18" />
-                        </svg>
-                    </span>
-                    <p>Ambil Nomer Antrian</p>
-                    <small>Pesan nomor sebelum datang</small>
-                    <span className={styles.heroCardArrow} aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M5 12h14" />
-                            <path d="m13 6 6 6-6 6" />
-                        </svg>
-                    </span>
-                </motion.a>
-            </div>
+            <AuthEntry />
             <span className={styles.heroCaption}>
                 Intan Gandini. Sihmponi. Simpati. REOG. Ponorogo Hebat.
             </span>

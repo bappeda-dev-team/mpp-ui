@@ -1,10 +1,12 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { ArrowLeft, ArrowRight, X } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { ArrowLeft, ArrowRight, LogIn, LogOut, UserRound, X } from "lucide-react"
 import QRCode from "qrcode"
 
 import { Button } from "@/components/admin/ui/button"
+import { clearAccount, useAccount } from "@/app/myko/_lib/auth-session"
 
 import { DATA_LAYANAN, DATA_OPD, DATA_JENIS_LAYANAN } from "./comp/data"
 import type {
@@ -15,6 +17,7 @@ import type {
   OPD,
   PilihanLayanan,
   Step,
+  UserAccount,
 } from "./comp/types"
 import {
   formatDateTime,
@@ -42,7 +45,22 @@ const emptyForm: FormData = {
   jenisKelamin: "",
 }
 
+function formDataFromAccount(account: UserAccount): FormData {
+  return {
+    nama: account.nama,
+    alamat: account.alamat,
+    tempatLahir: account.tempatLahir,
+    tanggalLahir: account.tanggalLahir,
+    tanggalKehadiran: "",
+    email: account.email,
+    noTelp: account.noTelp,
+    jenisKelamin: account.jenisKelamin,
+  }
+}
+
 export default function AntrianPage() {
+  const router = useRouter()
+  const account = useAccount()
   const [step, setStep] = useState<Step>(1)
   const [selectedOPD, setSelectedOPD] = useState<OPD | null>(null)
   const [selectedJenis, setSelectedJenis] = useState<JenisLayanan | null>(null)
@@ -76,6 +94,7 @@ export default function AntrianPage() {
     if (step === 2) return !!selectedJenis
     if (step === 3) return !!selectedLayanan
     if (step === 4) {
+      if (account) return formData.tanggalKehadiran !== ""
       return (
         formData.nama.trim() !== "" &&
         formData.alamat.trim() !== "" &&
@@ -89,7 +108,18 @@ export default function AntrianPage() {
     }
     if (step === 5) return pilihan.length > 0
     return false
-  }, [step, selectedOPD, selectedJenis, selectedLayanan, formData, pilihan])
+  }, [step, selectedOPD, selectedJenis, selectedLayanan, formData, pilihan, account])
+
+  const effectiveFormData = useMemo(
+    () =>
+      account
+        ? {
+            ...formDataFromAccount(account),
+            tanggalKehadiran: formData.tanggalKehadiran,
+          }
+        : formData,
+    [account, formData],
+  )
 
   const stepTitles = [
     "Pilih OPD",
@@ -214,7 +244,7 @@ export default function AntrianPage() {
         layanan: item.layanan,
         tanggal,
         waktu,
-        formData,
+        formData: effectiveFormData,
       }
     })
 
@@ -302,7 +332,7 @@ export default function AntrianPage() {
     void generateQr()
   }, [results, visitCode])
 
-  function handleBuatBaru() {
+  function resetQueue() {
     setSelectedOPD(null)
     setSelectedJenis(null)
     setSelectedLayanan(null)
@@ -316,6 +346,15 @@ export default function AntrianPage() {
     setSaran("")
     setRatingSubmitted(false)
     setStep(1)
+  }
+
+  function handleBuatBaru() {
+    resetQueue()
+  }
+
+  function handleResetEntry() {
+    clearAccount()
+    router.push("/myko")
   }
 
   const progressValue = ((step - 1) / 6) * 100
@@ -339,6 +378,39 @@ export default function AntrianPage() {
             <p className="text-lg text-slate-600 sm:text-xl">
               Ikuti langkah berikut untuk mendapatkan nomor antrian Anda
             </p>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              {account ? (
+                <>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-sm font-medium text-primary">
+                    <UserRound className="h-4 w-4" />
+                    {account.nama}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleResetEntry}
+                    className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition hover:text-slate-900"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Keluar
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-600">
+                    <UserRound className="h-4 w-4" />
+                    Mode Tamu
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleResetEntry}
+                    className="inline-flex items-center gap-1 text-sm font-medium text-primary transition hover:text-primary/80"
+                  >
+                    <LogIn className="h-4 w-4" />
+                    Masuk / Daftar
+                  </button>
+                </>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-start gap-3 md:justify-end">
@@ -388,10 +460,12 @@ export default function AntrianPage() {
                 Langkah {step} / 7
               </span>
               <h2 className="text-2xl font-semibold text-slate-900 sm:text-3xl lg:text-4xl">
-                {stepTitles[step - 1]}
+                {step === 4 && account ? "Konfirmasi Data Pemohon" : stepTitles[step - 1]}
               </h2>
               <p className="mt-1 text-base text-slate-600 sm:text-lg">
-                {stepDescriptions[step - 1]}
+                {step === 4 && account
+                  ? "Data diri sudah terisi dari akun Anda. Pilih tanggal kehadiran untuk melanjutkan"
+                  : stepDescriptions[step - 1]}
               </p>
             </div>
 
@@ -454,6 +528,7 @@ export default function AntrianPage() {
               selectedJenis={selectedJenis}
               selectedLayanan={selectedLayanan}
               formData={formData}
+              account={account}
               onChange={handleInputChange}
               onJenisKelaminChange={handleJenisKelaminChange}
             />
@@ -461,7 +536,7 @@ export default function AntrianPage() {
           {step === 5 && (
             <StepRekap
               pilihan={pilihan}
-              formData={formData}
+              formData={effectiveFormData}
               onRemove={handleRemovePilihan}
               onTambahLayanan={handleTambahLayananLain}
             />
@@ -534,7 +609,7 @@ export default function AntrianPage() {
           open={confirmOpen}
           onOpenChange={setConfirmOpen}
           pilihan={pilihan}
-          formData={formData}
+          formData={effectiveFormData}
           onCancel={() => setConfirmOpen(false)}
           onConfirm={() => {
             setConfirmOpen(false)

@@ -36,6 +36,16 @@ export type FormData = {
   jenisKelamin: "laki-laki" | "perempuan" | ""
 }
 
+export type UserAccount = {
+  nama: string
+  alamat: string
+  tempatLahir: string
+  tanggalLahir: string
+  email: string
+  noTelp: string
+  jenisKelamin: "laki-laki" | "perempuan"
+}
+
 export type PilihanLayanan = {
   id: string
   opd: OPD
