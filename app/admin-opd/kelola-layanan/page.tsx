@@ -157,10 +157,8 @@ export default function ManageServicesPage() {
       [
         service.id,
         service.serviceTypeId,
-        service.opdId,
         service.serviceCode,
         service.serviceType,
-        service.agency,
         service.serviceName,
         service.description,
         service.quota,
@@ -356,7 +354,7 @@ export default function ManageServicesPage() {
                 setSelectedIds(new Set());
                 setPage(1);
               }}
-              placeholder="Cari layanan, jenis layanan, atau OPD"
+              placeholder="Cari layanan atau jenis layanan"
               className="h-9 w-full rounded-lg border border-border bg-white pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
               aria-label="Cari layanan"
             />
@@ -395,7 +393,7 @@ export default function ManageServicesPage() {
           </button>
         </SelectionActionPanel>
 
-        <Table className="min-w-512.5">
+        <Table className="min-w-468.5">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <ThSelect>
@@ -415,7 +413,6 @@ export default function ManageServicesPage() {
               <Th>ID layanan</Th>
               <Th>Kode layanan</Th>
               <Th>Jenis layanan</Th>
-              <Th>OPD</Th>
               <Th>Nama layanan</Th>
               <Th>Deskripsi</Th>
               <Th className="text-center">Kuota</Th>
@@ -427,7 +424,7 @@ export default function ManageServicesPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {visibleServices.length === 0 && <EmptyState colSpan={14} />}
+            {visibleServices.length === 0 && <EmptyState colSpan={13} />}
             {visibleServices.map((service, index) => (
               <TableRow
                 key={service.id}
@@ -454,12 +451,6 @@ export default function ManageServicesPage() {
                   </span>
                   <span className="mt-0.5 block font-mono text-xs text-muted-foreground">
                     {service.serviceTypeId}
-                  </span>
-                </Td>
-                <Td className="min-w-44">
-                  <span className="block font-medium">{service.agency}</span>
-                  <span className="mt-0.5 block font-mono text-xs text-muted-foreground">
-                    {service.opdId}
                   </span>
                 </Td>
                 <Td className="min-w-64 font-medium">{service.serviceName}</Td>
