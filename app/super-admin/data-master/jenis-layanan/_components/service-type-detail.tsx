@@ -616,7 +616,10 @@ export default function ServiceTypeDetail({
                                     </div>
                                     <div className="rounded-lg border border-primary/15 bg-white p-4 text-foreground">
                                       <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-primary uppercase">
-                                        <FileText size={15} aria-hidden="true" />
+                                        <FileText
+                                          size={15}
+                                          aria-hidden="true"
+                                        />
                                         Deskripsi
                                       </p>
                                       <p className="mt-1 text-sm leading-6">
@@ -626,7 +629,10 @@ export default function ServiceTypeDetail({
                                     <dl className="grid overflow-hidden rounded-lg border border-primary/15 bg-white text-sm text-foreground sm:grid-cols-2 lg:grid-cols-4">
                                       <div className="min-w-0 p-4">
                                         <dt className="flex items-center gap-2 text-muted-foreground">
-                                          <UsersRound size={16} aria-hidden="true" />
+                                          <UsersRound
+                                            size={16}
+                                            aria-hidden="true"
+                                          />
                                           Kuota
                                         </dt>
                                         <dd className="mt-1 font-semibold text-primary">
@@ -635,7 +641,10 @@ export default function ServiceTypeDetail({
                                       </div>
                                       <div className="min-w-0 border-t border-border p-4 sm:border-t-0 sm:border-l">
                                         <dt className="flex items-center gap-2 text-muted-foreground">
-                                          <Clock3 size={16} aria-hidden="true" />
+                                          <Clock3
+                                            size={16}
+                                            aria-hidden="true"
+                                          />
                                           Jam aktif
                                         </dt>
                                         <dd className="mt-1 font-semibold">
@@ -644,7 +653,10 @@ export default function ServiceTypeDetail({
                                       </div>
                                       <div className="min-w-0 border-t border-border p-4 lg:border-t-0 lg:border-l">
                                         <dt className="flex items-center gap-2 text-muted-foreground">
-                                          <Clock3 size={16} aria-hidden="true" />
+                                          <Clock3
+                                            size={16}
+                                            aria-hidden="true"
+                                          />
                                           Jam tutup
                                         </dt>
                                         <dd className="mt-1 font-semibold">
@@ -666,7 +678,10 @@ export default function ServiceTypeDetail({
                                         aria-label={`Standar ${service.serviceName}`}
                                       >
                                         <h4 className="flex items-center gap-2 font-semibold text-primary-foreground">
-                                          <ClipboardList size={17} aria-hidden="true" />
+                                          <ClipboardList
+                                            size={17}
+                                            aria-hidden="true"
+                                          />
                                           Standar layanan
                                         </h4>
                                         {standards.length === 0 ? (
@@ -748,51 +763,89 @@ export default function ServiceTypeDetail({
       </section>
 
       <Dialog open={typeEditorOpen} onOpenChange={setTypeEditorOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-xl [&_[data-slot=dialog-close]]:top-4 [&_[data-slot=dialog-close]]:right-4 [&_[data-slot=dialog-close]]:size-9 [&_[data-slot=dialog-close]]:rounded-lg">
           <form onSubmit={submitType}>
-            <DialogHeader>
-              <DialogTitle>Ubah Jenis Layanan</DialogTitle>
-              <DialogDescription>
+            <DialogHeader className="border-b border-border px-5 py-5 pr-16 sm:px-7 sm:py-6 sm:pr-20">
+              <DialogTitle className="text-xl leading-tight font-semibold tracking-[-0.02em]">
+                Ubah Jenis Layanan
+              </DialogTitle>
+              <DialogDescription className="leading-6">
                 Ubah kode atau nama jenis layanan untuk {agency?.name}.
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4 py-5">
-              <Field label="OPD" htmlFor="type-opd">
-                <Input id="type-opd" readOnly value={agency?.name ?? ''} />
-              </Field>
-              <Field label="Kode layanan" htmlFor="type-code">
-                <Input
-                  id="type-code"
-                  required
-                  maxLength={30}
-                  value={typeCode}
-                  onChange={(event) => setTypeCode(event.target.value)}
-                />
-              </Field>
-              <Field label="Nama jenis layanan" htmlFor="type-name">
-                <Input
-                  id="type-name"
-                  required
-                  maxLength={150}
-                  value={typeName}
-                  onChange={(event) => setTypeName(event.target.value)}
-                />
-              </Field>
+            <div className="px-5 py-6 sm:px-7 sm:py-7">
+              <section aria-labelledby="service-type-information-heading">
+                <div className="mb-5 flex items-start gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
+                  >
+                    1
+                  </span>
+                  <div>
+                    <h3
+                      id="service-type-information-heading"
+                      className="font-semibold leading-7"
+                    >
+                      Informasi jenis layanan
+                    </h3>
+                    <p className="text-sm leading-5 text-muted-foreground">
+                      Perbarui kode dan nama yang digunakan pada master layanan.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <Field label="OPD" htmlFor="type-opd">
+                    <Input
+                      id="type-opd"
+                      readOnly
+                      tabIndex={-1}
+                      className="h-10 cursor-default bg-muted/50 px-3 text-foreground/80"
+                      value={agency?.name ?? ''}
+                    />
+                  </Field>
+                  <Field label="Kode layanan" htmlFor="type-code">
+                    <Input
+                      id="type-code"
+                      required
+                      maxLength={30}
+                      className="h-10 bg-white px-3 font-mono"
+                      value={typeCode}
+                      onChange={(event) => setTypeCode(event.target.value)}
+                    />
+                  </Field>
+                  <Field label="Nama jenis layanan" htmlFor="type-name">
+                    <Input
+                      id="type-name"
+                      required
+                      maxLength={150}
+                      className="h-10 bg-white px-3"
+                      value={typeName}
+                      onChange={(event) => setTypeName(event.target.value)}
+                    />
+                  </Field>
+                </div>
+              </section>
+
               {typeError && (
-                <p role="alert" className="text-sm text-destructive">
+                <p
+                  role="alert"
+                  className="mt-5 rounded-lg border border-destructive/25 bg-red-50 px-4 py-3 text-sm font-medium text-destructive"
+                >
                   {typeError}
                 </p>
               )}
             </div>
-            <DialogFooter>
+            <DialogFooter className="mx-0 mb-0 rounded-none px-5 py-4 sm:px-7">
               <button
                 type="button"
                 onClick={() => setTypeEditorOpen(false)}
-                className={outlineButton}
+                className={`${outlineButton} h-10 px-4`}
               >
                 Batal
               </button>
-              <button type="submit" className={primaryButton}>
+              <button type="submit" className={`${primaryButton} h-10 px-5`}>
                 Simpan perubahan
               </button>
             </DialogFooter>
@@ -801,127 +854,183 @@ export default function ServiceTypeDetail({
       </Dialog>
 
       <Dialog open={serviceEditorOpen} onOpenChange={setServiceEditorOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
-          <form onSubmit={submitService}>
-            <DialogHeader>
-              <DialogTitle>
+        <DialogContent className="max-h-[92dvh] gap-0 overflow-hidden p-0 sm:max-w-4xl [&_[data-slot=dialog-close]]:top-4 [&_[data-slot=dialog-close]]:right-4 [&_[data-slot=dialog-close]]:size-9 [&_[data-slot=dialog-close]]:rounded-lg">
+          <form
+            onSubmit={submitService}
+            className="flex max-h-[92dvh] min-h-0 flex-col"
+          >
+            <DialogHeader className="shrink-0 border-b border-border px-5 py-5 pr-16 sm:px-7 sm:py-6 sm:pr-20">
+              <DialogTitle className="text-xl leading-tight font-semibold tracking-[-0.02em]">
                 {editingServiceId ? 'Ubah Layanan' : 'Tambah Layanan'}
               </DialogTitle>
-              <DialogDescription>
-                {serviceType.name} · {agency?.name}. Lengkapi rincian, standar,
-                dan jadwal.
+              <DialogDescription className="max-w-2xl leading-6">
+                {serviceType.name} untuk {agency?.name}. Lengkapi informasi,
+                standar, dan jadwal pelayanan.
               </DialogDescription>
             </DialogHeader>
             {serviceDraft && (
               <>
-                <div className="grid gap-4 py-5 sm:grid-cols-2">
-                  <Field label="Nama layanan" htmlFor="master-service-name">
-                    <Input
-                      id="master-service-name"
-                      required
-                      value={serviceDraft.serviceName}
-                      onChange={(event) =>
-                        updateServiceDraft('serviceName', event.target.value)
-                      }
-                    />
-                  </Field>
-                  <Field label="Kuota" htmlFor="master-service-quota">
-                    <Input
-                      id="master-service-quota"
-                      required
-                      type="number"
-                      min={1}
-                      step={1}
-                      value={serviceDraft.quota || ''}
-                      onChange={(event) =>
-                        updateServiceDraft('quota', Number(event.target.value))
-                      }
-                    />
-                  </Field>
-                  <Field
-                    label="Deskripsi"
-                    htmlFor="master-service-description"
-                    className="sm:col-span-2"
-                  >
-                    <Textarea
-                      id="master-service-description"
-                      required
-                      value={serviceDraft.description}
-                      onChange={(event) =>
-                        updateServiceDraft('description', event.target.value)
-                      }
-                    />
-                  </Field>
-                  <Field
-                    label="Estimasi durasi (menit)"
-                    htmlFor="master-service-duration"
-                  >
-                    <Input
-                      id="master-service-duration"
-                      required
-                      type="number"
-                      min={1}
-                      step={1}
-                      value={serviceDraft.estimatedDuration || ''}
-                      onChange={(event) =>
-                        updateServiceDraft(
-                          'estimatedDuration',
-                          Number(event.target.value),
-                        )
-                      }
-                    />
-                  </Field>
-                  <Field label="Jam aktif" htmlFor="master-service-opens">
-                    <Input
-                      id="master-service-opens"
-                      required
-                      inputMode="numeric"
-                      maxLength={5}
-                      placeholder="09.00"
-                      value={serviceDraft.opensAt}
-                      onChange={(event) =>
-                        updateServiceDraft('opensAt', event.target.value)
-                      }
-                    />
-                  </Field>
-                  <Field label="Jam tutup" htmlFor="master-service-closes">
-                    <Input
-                      id="master-service-closes"
-                      required
-                      inputMode="numeric"
-                      maxLength={5}
-                      placeholder="12.00"
-                      value={serviceDraft.closesAt}
-                      onChange={(event) =>
-                        updateServiceDraft('closesAt', event.target.value)
-                      }
-                    />
-                  </Field>
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-7 sm:py-7">
+                  <section aria-labelledby="service-information-heading">
+                    <div className="mb-5 flex items-start gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
+                      >
+                        1
+                      </span>
+                      <div>
+                        <h3
+                          id="service-information-heading"
+                          className="font-semibold leading-7"
+                        >
+                          Informasi layanan
+                        </h3>
+                        <p className="text-sm leading-5 text-muted-foreground">
+                          Isi identitas, kapasitas, dan waktu operasional.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                      <Field label="Nama layanan" htmlFor="master-service-name">
+                        <Input
+                          id="master-service-name"
+                          required
+                          className="h-10 bg-white px-3"
+                          value={serviceDraft.serviceName}
+                          onChange={(event) =>
+                            updateServiceDraft(
+                              'serviceName',
+                              event.target.value,
+                            )
+                          }
+                        />
+                      </Field>
+                      <Field label="Kuota" htmlFor="master-service-quota">
+                        <Input
+                          id="master-service-quota"
+                          required
+                          type="number"
+                          min={1}
+                          step={1}
+                          className="h-10 bg-white px-3"
+                          value={serviceDraft.quota || ''}
+                          onChange={(event) =>
+                            updateServiceDraft(
+                              'quota',
+                              Number(event.target.value),
+                            )
+                          }
+                        />
+                      </Field>
+                      <Field
+                        label="Deskripsi"
+                        htmlFor="master-service-description"
+                        className="sm:col-span-2"
+                      >
+                        <Textarea
+                          id="master-service-description"
+                          required
+                          className="min-h-24 bg-white px-3 py-2.5 leading-6"
+                          value={serviceDraft.description}
+                          onChange={(event) =>
+                            updateServiceDraft(
+                              'description',
+                              event.target.value,
+                            )
+                          }
+                        />
+                      </Field>
+                      <Field
+                        label="Estimasi durasi (menit)"
+                        htmlFor="master-service-duration"
+                      >
+                        <Input
+                          id="master-service-duration"
+                          required
+                          type="number"
+                          min={1}
+                          step={1}
+                          className="h-10 bg-white px-3"
+                          value={serviceDraft.estimatedDuration || ''}
+                          onChange={(event) =>
+                            updateServiceDraft(
+                              'estimatedDuration',
+                              Number(event.target.value),
+                            )
+                          }
+                        />
+                      </Field>
+                      <div className="grid grid-cols-2 gap-3">
+                        <Field label="Jam aktif" htmlFor="master-service-opens">
+                          <Input
+                            id="master-service-opens"
+                            required
+                            inputMode="numeric"
+                            maxLength={5}
+                            placeholder="09.00"
+                            className="h-10 bg-white px-3 tabular"
+                            value={serviceDraft.opensAt}
+                            onChange={(event) =>
+                              updateServiceDraft('opensAt', event.target.value)
+                            }
+                          />
+                        </Field>
+                        <Field
+                          label="Jam tutup"
+                          htmlFor="master-service-closes"
+                        >
+                          <Input
+                            id="master-service-closes"
+                            required
+                            inputMode="numeric"
+                            maxLength={5}
+                            placeholder="12.00"
+                            className="h-10 bg-white px-3 tabular"
+                            value={serviceDraft.closesAt}
+                            onChange={(event) =>
+                              updateServiceDraft('closesAt', event.target.value)
+                            }
+                          />
+                        </Field>
+                      </div>
+                    </div>
+                  </section>
+
+                  <ServiceRelationsEditor
+                    variant="numbered"
+                    standards={serviceDraft.standards}
+                    schedules={serviceDraft.schedules}
+                    onStandardsChange={(value) =>
+                      updateServiceDraft('standards', value)
+                    }
+                    onSchedulesChange={(value) =>
+                      updateServiceDraft('schedules', value)
+                    }
+                  />
+
+                  {serviceError && (
+                    <p
+                      role="alert"
+                      className="mt-5 rounded-lg border border-destructive/25 bg-red-50 px-4 py-3 text-sm font-medium text-destructive"
+                    >
+                      {serviceError}
+                    </p>
+                  )}
                 </div>
-                <ServiceRelationsEditor
-                  standards={serviceDraft.standards}
-                  schedules={serviceDraft.schedules}
-                  onStandardsChange={(value) =>
-                    updateServiceDraft('standards', value)
-                  }
-                  onSchedulesChange={(value) =>
-                    updateServiceDraft('schedules', value)
-                  }
-                />
-                {serviceError && (
-                  <p role="alert" className="mb-4 text-sm text-destructive">
-                    {serviceError}
-                  </p>
-                )}
-                <DialogFooter>
+                <DialogFooter className="mx-0 mb-0 shrink-0 rounded-none px-5 py-4 sm:px-7">
                   <button
                     type="button"
                     onClick={() => setServiceEditorOpen(false)}
-                    className={outlineButton}
+                    className={`${outlineButton} h-10 px-4`}
                   >
                     Batal
                   </button>
-                  <button type="submit" className={primaryButton}>
+                  <button
+                    type="submit"
+                    className={`${primaryButton} h-10 px-5`}
+                  >
                     {editingServiceId ? 'Simpan perubahan' : 'Tambah layanan'}
                   </button>
                 </DialogFooter>
