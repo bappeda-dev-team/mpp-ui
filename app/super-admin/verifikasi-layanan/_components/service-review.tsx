@@ -125,7 +125,7 @@ export default function ServiceReview({ serviceId }: { serviceId: string }) {
                 'Jenis layanan',
                 serviceType?.name ?? 'Jenis layanan tidak tersedia',
               ],
-              ['OPD', agency],
+              ['IPP', agency],
               ['Kuota', `${service.quota} pemohon`],
               ['Jam aktif', service.opensAt],
               ['Jam tutup', service.closesAt],

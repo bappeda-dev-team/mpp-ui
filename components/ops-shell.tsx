@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 
 const opsNav = [
   { href: '/operator', label: 'Operator', icon: UserRoundCog },
-  { href: '/admin-opd', label: 'Admin OPD', icon: Building2 },
+  { href: '/admin-opd', label: 'Admin IPP', icon: Building2 },
   { href: '/super-admin', label: 'Super Admin', icon: ShieldCheck },
   { href: '/display', label: 'Display publik', icon: BarChart3 },
 ];

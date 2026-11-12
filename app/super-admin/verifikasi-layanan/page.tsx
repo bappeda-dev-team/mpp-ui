@@ -51,7 +51,7 @@ export default function VerificationPage() {
           Verifikasi Layanan
         </h1>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          Tinjau pengajuan layanan dari Admin OPD sebelum dipublikasikan.
+          Tinjau pengajuan layanan dari Admin IPP sebelum dipublikasikan.
         </p>
       </header>
 
@@ -69,7 +69,7 @@ export default function VerificationPage() {
               <Th>Jenis layanan</Th>
               <Th>Nama layanan</Th>
               <Th>Deskripsi</Th>
-              <Th className="min-w-52">OPD</Th>
+              <Th className="min-w-52">IPP</Th>
               <Th className="text-center">Kuota</Th>
               <Th className="text-center">Jam aktif</Th>
               <Th className="text-center">Jam tutup</Th>

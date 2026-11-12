@@ -37,10 +37,10 @@ const initialAccounts: AdminAccount[] = [
     name: 'Nadia Puspita',
     nip: '198806152014022002',
     email: 'nadia.puspita@mpp.go.id',
-    opdId: 'OPD-001',
+    opdId: 'IPP-001',
     agency: 'Disdukcapil',
     roleId: 'ROL-002',
-    role: 'Admin OPD',
+    role: 'Admin IPP',
     shiftId: 'SHF-001',
     shift: 'Shift Pagi',
   },
@@ -49,10 +49,10 @@ const initialAccounts: AdminAccount[] = [
     name: 'Rizky Pratama',
     nip: '199104082020121003',
     email: 'rizky.pratama@mpp.go.id',
-    opdId: 'OPD-002',
+    opdId: 'IPP-002',
     agency: 'DPMPTSP',
     roleId: 'ROL-002',
-    role: 'Admin OPD',
+    role: 'Admin IPP',
     shiftId: 'SHF-001',
     shift: 'Shift Pagi',
   },
@@ -61,10 +61,10 @@ const initialAccounts: AdminAccount[] = [
     name: 'Ayu Lestari',
     nip: '199309172019032004',
     email: 'ayu.lestari@mpp.go.id',
-    opdId: 'OPD-003',
+    opdId: 'IPP-003',
     agency: 'Bapenda',
     roleId: 'ROL-002',
-    role: 'Admin OPD',
+    role: 'Admin IPP',
     shiftId: 'SHF-002',
     shift: 'Shift Siang',
   },
@@ -73,10 +73,10 @@ const initialAccounts: AdminAccount[] = [
     name: 'Dimas Saputra',
     nip: '198912102017031005',
     email: 'dimas.saputra@mpp.go.id',
-    opdId: 'OPD-004',
+    opdId: 'IPP-004',
     agency: 'Dinas Kesehatan',
     roleId: 'ROL-002',
-    role: 'Admin OPD',
+    role: 'Admin IPP',
     shiftId: 'SHF-001',
     shift: 'Shift Pagi',
   },
@@ -85,10 +85,10 @@ const initialAccounts: AdminAccount[] = [
     name: 'Fajar Nugroho',
     nip: '199207232018021006',
     email: 'fajar.nugroho@mpp.go.id',
-    opdId: 'OPD-005',
+    opdId: 'IPP-005',
     agency: 'Dinas Sosial',
     roleId: 'ROL-002',
-    role: 'Admin OPD',
+    role: 'Admin IPP',
     shiftId: 'SHF-002',
     shift: 'Shift Siang',
   },
@@ -97,10 +97,10 @@ const initialAccounts: AdminAccount[] = [
     name: 'Putri Amelia',
     nip: '199506142022012007',
     email: 'putri.amelia@mpp.go.id',
-    opdId: 'OPD-006',
+    opdId: 'IPP-006',
     agency: 'BPJS Kesehatan',
     roleId: 'ROL-002',
-    role: 'Admin OPD',
+    role: 'Admin IPP',
     shiftId: 'SHF-001',
     shift: 'Shift Pagi',
   },
@@ -109,10 +109,10 @@ const initialAccounts: AdminAccount[] = [
     name: 'Arief Wibowo',
     nip: '198711052015011008',
     email: 'arief.wibowo@mpp.go.id',
-    opdId: 'OPD-007',
+    opdId: 'IPP-007',
     agency: 'Kantor Imigrasi',
     roleId: 'ROL-002',
-    role: 'Admin OPD',
+    role: 'Admin IPP',
     shiftId: 'SHF-001',
     shift: 'Shift Pagi',
   },
@@ -121,10 +121,10 @@ const initialAccounts: AdminAccount[] = [
     name: 'Sari Wulandari',
     nip: '199008292016022009',
     email: 'sari.wulandari@mpp.go.id',
-    opdId: 'OPD-008',
+    opdId: 'IPP-008',
     agency: 'Kantor Pertanahan',
     roleId: 'ROL-002',
-    role: 'Admin OPD',
+    role: 'Admin IPP',
     shiftId: 'SHF-002',
     shift: 'Shift Siang',
   },
@@ -133,10 +133,10 @@ const initialAccounts: AdminAccount[] = [
     name: 'Bima Mahendra',
     nip: '199401192021031010',
     email: 'bima.mahendra@mpp.go.id',
-    opdId: 'OPD-009',
+    opdId: 'IPP-009',
     agency: 'Samsat',
     roleId: 'ROL-002',
-    role: 'Admin OPD',
+    role: 'Admin IPP',
     shiftId: 'SHF-001',
     shift: 'Shift Pagi',
   },
@@ -145,10 +145,10 @@ const initialAccounts: AdminAccount[] = [
     name: 'Niken Larasati',
     nip: '199612032023022011',
     email: 'niken.larasati@mpp.go.id',
-    opdId: 'OPD-010',
+    opdId: 'IPP-010',
     agency: 'Kementerian Agama',
     roleId: 'ROL-002',
-    role: 'Admin OPD',
+    role: 'Admin IPP',
     shiftId: 'SHF-002',
     shift: 'Shift Siang',
   },
@@ -157,10 +157,10 @@ const initialAccounts: AdminAccount[] = [
     name: 'Reza Firmansyah',
     nip: '199110112018011012',
     email: 'reza.firmansyah@mpp.go.id',
-    opdId: 'OPD-011',
+    opdId: 'IPP-011',
     agency: 'PLN',
     roleId: 'ROL-002',
-    role: 'Admin OPD',
+    role: 'Admin IPP',
     shiftId: 'SHF-001',
     shift: 'Shift Pagi',
   },
@@ -169,10 +169,10 @@ const initialAccounts: AdminAccount[] = [
     name: 'Tania Maharani',
     nip: '199707252024012013',
     email: 'tania.maharani@mpp.go.id',
-    opdId: 'OPD-012',
+    opdId: 'IPP-012',
     agency: 'PDAM',
     roleId: 'ROL-002',
-    role: 'Admin OPD',
+    role: 'Admin IPP',
     shiftId: 'SHF-002',
     shift: 'Shift Siang',
   },
@@ -201,27 +201,27 @@ export default function AdminOpdVerificationPage() {
     const description = `Akun ${account.name} telah ${verb}.`;
 
     if (result === 'approved') {
-      toast.success('Akun Admin OPD disetujui', { description });
+      toast.success('Akun Admin IPP disetujui', { description });
       return;
     }
 
-    toast.error('Akun Admin OPD ditolak', { description });
+    toast.error('Akun Admin IPP ditolak', { description });
   }
 
   return (
     <div className="space-y-7">
       <header>
         <h1 className="text-3xl font-semibold tracking-[-0.035em]">
-          Verifikasi Admin OPD
+          Verifikasi Admin IPP
         </h1>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          Tinjau akun Admin OPD baru dari seluruh OPD.
+          Tinjau akun Admin IPP baru dari seluruh IPP.
         </p>
       </header>
 
       <section
         className="border-table-nav-border! overflow-hidden rounded-xl border bg-white"
-        aria-label="Daftar akun Admin OPD yang menunggu verifikasi"
+        aria-label="Daftar akun Admin IPP yang menunggu verifikasi"
       >
         <Table className="min-w-300">
           <TableHeader>
@@ -232,7 +232,7 @@ export default function AdminOpdVerificationPage() {
               <Th>Nama pegawai</Th>
               <Th>NIP</Th>
               <Th>Email</Th>
-              <Th>OPD</Th>
+              <Th>IPP</Th>
               <Th>Role</Th>
               <Th>Shift</Th>
             </TableRow>

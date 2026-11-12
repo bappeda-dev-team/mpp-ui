@@ -151,7 +151,7 @@ export default function CustomerReviewsPage() {
               <Th>ID ulasan</Th>
               <Th>No. antrean</Th>
               <Th>Nama pelanggan</Th>
-              <Th>OPD</Th>
+              <Th>IPP</Th>
               <Th>Layanan</Th>
               <Th>Loket</Th>
               <Th>Rating</Th>
