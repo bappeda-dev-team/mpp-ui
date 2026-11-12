@@ -42,6 +42,8 @@ import {
 import { useServiceTypes } from '@/hooks/use-service-types';
 import { useServiceCatalog } from '@/hooks/use-service-catalog';
 import { masterOpds } from '@/lib/service-types';
+import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
+import type { AdminWorkspace } from '@/components/admin/sidebar-items';
 import { validateServiceForm } from '@/lib/service-form';
 import StandardProcedureContent from '@/components/admin/standard-procedure-content';
 import type { ServiceRecord } from '@/lib/service-catalog';
@@ -78,7 +80,6 @@ type ServiceDraft = Omit<ServiceRecord, 'id'> & {
   schedules: ScheduleDraft[];
 };
 
-const listHref = '/super-admin/data-master/jenis-layanan';
 const outlineButton =
   'interactive inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-border bg-white px-3 text-sm font-semibold text-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 const dangerButton =
@@ -107,10 +108,13 @@ function Field({
 
 export default function ServiceTypeDetail({
   serviceTypeId,
+  workspace,
 }: {
   serviceTypeId: string;
+  workspace: AdminWorkspace;
 }) {
   const router = useRouter();
+  const listHref = `/${workspace}/data-master/jenis-layanan`;
   const hydrated = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -120,7 +124,11 @@ export default function ServiceTypeDetail({
     useServiceTypes();
   const { catalog, saveService, removeServices } = useServiceCatalog();
   const shouldReduceMotion = useReducedMotion();
-  const serviceType = serviceTypes.find((item) => item.id === serviceTypeId);
+  const serviceType = serviceTypes.find(
+    (item) =>
+      item.id === serviceTypeId &&
+      (workspace === 'super-admin' || item.opdId === CURRENT_ADMIN_OPD.id),
+  );
   const agency = masterOpds.find((item) => item.id === serviceType?.opdId);
   const services = catalog.services.filter(
     (service) => service.serviceTypeId === serviceTypeId,
@@ -328,7 +336,7 @@ export default function ServiceTypeDetail({
           days: item.days.trim(),
           hours: item.hours.trim(),
         })),
-        'super-admin',
+        workspace,
       );
     } catch {
       setServiceError('Layanan belum tersimpan. Periksa data dan coba lagi.');
@@ -386,7 +394,7 @@ export default function ServiceTypeDetail({
               <span className="font-mono font-semibold text-foreground">
                 {serviceType.id}
               </span>{' '}
-              · {serviceType.code} · {agency?.name ?? 'OPD tidak tersedia'} ·{' '}
+              · {serviceType.code} · {agency?.name ?? 'IPP tidak tersedia'} ·{' '}
               {services.length} layanan
             </p>
           </div>
@@ -763,7 +771,7 @@ export default function ServiceTypeDetail({
       </section>
 
       <Dialog open={typeEditorOpen} onOpenChange={setTypeEditorOpen}>
-        <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-xl [&_[data-slot=dialog-close]]:top-4 [&_[data-slot=dialog-close]]:right-4 [&_[data-slot=dialog-close]]:size-9 [&_[data-slot=dialog-close]]:rounded-lg">
+        <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-xl **:data-[slot=dialog-close]:top-4 **:data-[slot=dialog-close]:right-4 **:data-[slot=dialog-close]:size-9 **:data-[slot=dialog-close]:rounded-lg">
           <form onSubmit={submitType}>
             <DialogHeader className="border-b border-border px-5 py-5 pr-16 sm:px-7 sm:py-6 sm:pr-20">
               <DialogTitle className="text-xl leading-tight font-semibold tracking-[-0.02em]">
@@ -796,7 +804,7 @@ export default function ServiceTypeDetail({
                 </div>
 
                 <div className="space-y-4">
-                  <Field label="OPD" htmlFor="type-opd">
+                  <Field label="IPP" htmlFor="type-opd">
                     <Input
                       id="type-opd"
                       readOnly
@@ -854,7 +862,7 @@ export default function ServiceTypeDetail({
       </Dialog>
 
       <Dialog open={serviceEditorOpen} onOpenChange={setServiceEditorOpen}>
-        <DialogContent className="max-h-[92dvh] gap-0 overflow-hidden p-0 sm:max-w-4xl [&_[data-slot=dialog-close]]:top-4 [&_[data-slot=dialog-close]]:right-4 [&_[data-slot=dialog-close]]:size-9 [&_[data-slot=dialog-close]]:rounded-lg">
+        <DialogContent className="max-h-[92dvh] gap-0 overflow-hidden p-0 sm:max-w-4xl **:data-[slot=dialog-close]:top-4 **:data-[slot=dialog-close]:right-4 **:data-[slot=dialog-close]:size-9 **:data-[slot=dialog-close]:rounded-lg">
           <form
             onSubmit={submitService}
             className="flex max-h-[92dvh] min-h-0 flex-col"

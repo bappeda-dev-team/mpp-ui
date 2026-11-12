@@ -41,8 +41,9 @@ export default function MasterPegawaiPage() {
   return (
     <MasterDataView
       title="Master Pegawai"
-      description="Daftar identitas, role, dan OPD pegawai yang mengoperasikan sistem MPP."
-      columns={['Nama pegawai', 'NIP', 'Email', 'OPD', 'Role']}
+      description="Daftar identitas, role, dan IPP pegawai yang mengoperasikan sistem MPP."
+      columns={['Nama pegawai', 'NIP', 'Email', 'IPP', 'Role']}
+      searchPlaceholder="Cari nama, NIP, email, IPP, atau role"
       rows={[
         {
           id: 'admin-mpp',
@@ -61,7 +62,7 @@ export default function MasterPegawaiPage() {
             '198806152014022002',
             'nadia.puspita@mpp.go.id',
             'Disdukcapil',
-            'Admin OPD',
+            'Admin IPP',
           ],
         },
         ...counters.map((counter) => ({

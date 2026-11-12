@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useState, type SubmitEvent } from 'react';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -245,7 +246,7 @@ export default function ManageServicesPage() {
   function saveService(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draftType) {
-      toast.error('Pilih jenis layanan dari master untuk OPD Anda.');
+      toast.error('Pilih jenis layanan dari master untuk IPP Anda.');
       return;
     }
 
@@ -322,7 +323,7 @@ export default function ManageServicesPage() {
             Kelola Layanan
           </h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Kelola layanan, standar, dan jadwal pelayanan OPD berdasarkan master
+            Kelola layanan, standar, dan jadwal pelayanan IPP berdasarkan master
             jenis layanan.
           </p>
         </div>
@@ -540,8 +541,14 @@ export default function ManageServicesPage() {
                 </select>
                 {availableServiceTypes.length === 0 && (
                   <p className="text-xs text-muted-foreground">
-                    Belum ada jenis layanan untuk OPD ini. Hubungi Super Admin
-                    untuk menambahkannya.
+                    Belum ada jenis layanan untuk IPP ini.{' '}
+                    <Link
+                      href="/admin-opd/data-master/jenis-layanan"
+                      className="font-semibold text-primary underline-offset-2 hover:underline"
+                    >
+                      Tambah di Master Jenis Layanan
+                    </Link>
+                    .
                   </p>
                 )}
               </div>
@@ -555,7 +562,7 @@ export default function ManageServicesPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="service-opd">OPD</Label>
+                <Label htmlFor="service-opd">IPP</Label>
                 <Input
                   id="service-opd"
                   readOnly
