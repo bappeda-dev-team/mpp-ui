@@ -43,7 +43,7 @@ export default async function AdminOpdPage({
       label: 'Waktu tunggu',
       value: String(averageWait),
       suffix: 'mnt',
-      note: 'rata-rata layanan OPD',
+      note: 'rata-rata layanan IPP',
     },
     {
       label: 'Loket aktif',
@@ -83,7 +83,7 @@ export default async function AdminOpdPage({
 
       <section
         className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-        aria-label="Ringkasan operasional OPD"
+        aria-label="Ringkasan operasional IPP"
       >
         {metrics.map((metric) => (
           <article
@@ -95,7 +95,7 @@ export default async function AdminOpdPage({
             }}
           >
             <span
-              className="pointer-events-none absolute inset-0 opacity-[0.11] [background-image:radial-gradient(rgba(255,255,255,0.9)_0.7px,transparent_0.8px)] [background-size:9px_9px]"
+              className="pointer-events-none absolute inset-0 opacity-[0.11] bg-[radial-gradient(rgba(255,255,255,0.9)_0.7px,transparent_0.8px)] bg-size-[9px_9px]"
               aria-hidden="true"
             />
             <span

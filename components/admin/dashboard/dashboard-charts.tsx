@@ -255,12 +255,12 @@ export function VisitorsByOpdChart({
 }) {
   return (
     <ChartPanel
-      title="Pengunjung per OPD"
+      title="Pengunjung per IPP"
       description="Perbandingan volume pengunjung antar-instansi."
     >
       <HorizontalVisitorsChart
         data={data}
-        ariaLabel="Grafik pengunjung per OPD"
+        ariaLabel="Grafik pengunjung per IPP"
       />
     </ChartPanel>
   );
@@ -325,7 +325,7 @@ export function OpdRatingChart({
 
   return (
     <ChartPanel
-      title="Rating kualitas pelayanan per OPD"
+      title="Rating kualitas pelayanan per IPP"
       description="Distribusi seluruh review berdasarkan rating 1 sampai 5 bintang."
       className="h-full"
     >
@@ -335,7 +335,7 @@ export function OpdRatingChart({
         <div className="flex h-full flex-col justify-center gap-4">
           <div
             className="relative h-64 w-full"
-            aria-label="Diagram distribusi rating pelayanan seluruh OPD"
+            aria-label="Diagram distribusi rating pelayanan seluruh IPP"
           >
             <ResponsiveContainer
               width="100%"

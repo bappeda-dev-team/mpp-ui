@@ -10,7 +10,12 @@ import {
   ThNum,
   Td,
 } from '@/components/table-primitives';
-import { Table, TableBody, TableHeader, TableRow } from '@/components/admin/ui/table';
+import {
+  Table,
+  TableBody,
+  TableHeader,
+  TableRow,
+} from '@/components/admin/ui/table';
 import {
   type DashboardCounterView,
   type DashboardFeedbackView,
@@ -142,7 +147,7 @@ export function QueueTable({ rows }: { rows: DashboardQueueRow[] }) {
               <ThNum className="w-16">No.</ThNum>
               <Th>Nomor</Th>
               <Th>Pengunjung</Th>
-              <Th>OPD</Th>
+              <Th>IPP</Th>
               <Th>Layanan</Th>
               <Th>Loket</Th>
               <Th className="text-center">Daftar</Th>
@@ -228,7 +233,7 @@ export function CounterStatusTable({
               <ThNum className="w-16">No.</ThNum>
               <Th>Loket</Th>
               <Th>Operator</Th>
-              <Th>OPD</Th>
+              <Th>IPP</Th>
               <Th>Layanan</Th>
               <Th className="text-center">Antrean aktif</Th>
               <Th className="text-right">Status</Th>
@@ -244,7 +249,7 @@ export function CounterStatusTable({
                 <Td className="font-medium">{counter.label}</Td>
                 <Td>{counter.operator}</Td>
                 <Td>{getOpdName(counter.opdId)}</Td>
-                <Td>Seluruh layanan OPD</Td>
+                <Td>Seluruh layanan IPP</Td>
                 <Td mono className="text-center">
                   {counter.activeTicket}
                 </Td>
@@ -287,7 +292,7 @@ export function FeedbackTable({ rows }: { rows: DashboardFeedbackView[] }) {
               <Th>Nomor antrean</Th>
               <Th className="text-center">Rating</Th>
               <Th>Pengunjung</Th>
-              <Th>OPD</Th>
+              <Th>IPP</Th>
               <Th>Layanan</Th>
               <Th>Loket</Th>
               <Th>Masukan</Th>

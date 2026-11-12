@@ -16,16 +16,16 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import styles from './shell.module.css';
+
 import type { AdminWorkspace } from './sidebar-items';
 
 const SEGMENT_LABELS: Record<string, string> = {
   'data-master': 'Data Master',
-  opd: 'Master OPD',
+  opd: 'Master IPP',
   'jenis-layanan': 'Master Jenis Layanan',
   role: 'Master Role',
   pegawai: 'Master Pegawai',
-  'verifikasi-admin-opd': 'Verifikasi Admin OPD',
+  'verifikasi-admin-opd': 'Verifikasi Admin IPP',
   'verifikasi-layanan': 'Verifikasi Layanan',
   'kelola-layanan': 'Kelola Layanan',
   'registrasi-loket': 'Registrasi Loket',
@@ -79,22 +79,42 @@ export default function Breadcrumb({
   const Icon = SEGMENT_ICONS[rootSegment] ?? LayoutDashboard;
 
   return (
-    <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
-      <Icon className={styles.breadcrumbIcon} size={15} aria-hidden="true" />
+    <nav
+      aria-label="Breadcrumb"
+      className={
+        'tw-admin-breadcrumb flex items-center gap-2 text-[0.8rem] text-[#65706d] min-w-0 max-[767px]:gap-[0.4rem] max-[767px]:text-[0.75rem]'
+      }
+    >
+      <Icon
+        className={'tw-admin-breadcrumbIcon shrink-0'}
+        size={15}
+        aria-hidden="true"
+      />
       {segments.map((segment, index) => {
         const isLast = index === segments.length - 1;
 
         return (
-          <span key={`${segment}-${index}`} className={styles.breadcrumbItem}>
+          <span
+            key={`${segment}-${index}`}
+            className={
+              'tw-admin-breadcrumbItem flex items-center gap-2 min-w-0 whitespace-nowrap max-[767px]:not-last:hidden'
+            }
+          >
             {index > 0 && (
               <ChevronRight
-                className={styles.breadcrumbSeparator}
+                className={
+                  'tw-admin-breadcrumbSeparator shrink-0 opacity-[0.45] max-[767px]:[.tw-admin-breadcrumbItem:last-child_&]:hidden'
+                }
                 size={12}
                 aria-hidden="true"
               />
             )}
             <span
-              className={isLast ? styles.breadcrumbCurrent : undefined}
+              className={
+                isLast
+                  ? 'tw-admin-breadcrumbCurrent font-semibold text-[#173e35]'
+                  : undefined
+              }
               aria-current={isLast ? 'page' : undefined}
             >
               {formatSegment(segment)}
