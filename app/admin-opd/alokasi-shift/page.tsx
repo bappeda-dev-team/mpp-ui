@@ -1,7 +1,15 @@
 'use client';
 
 import { useMemo, useState, type SubmitEvent } from 'react';
-import { ChevronsUpDown, Plus, Search, UserPlus, X } from 'lucide-react';
+import {
+  CalendarDays,
+  ChevronRight,
+  ChevronsUpDown,
+  Plus,
+  Search,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
 import Pagination from '@/components/pagination';
@@ -212,21 +220,6 @@ const emptyDraft: ShiftDraft = {
   employeeNames: '',
   agency: CURRENT_ADMIN_OPD.name,
 };
-
-function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label>{label}</Label>
-      {children}
-    </div>
-  );
-}
 
 function getAllocationCount(employeeIds: string) {
   return employeeIds
@@ -510,68 +503,138 @@ export default function ShiftAllocationPage() {
       </section>
 
       <Dialog open={editorOpen} onOpenChange={setEditorOpen}>
-        <DialogContent className="sm:max-w-2xl">
-          <form onSubmit={requestCreateShift}>
-            <DialogHeader>
-              <DialogTitle>Tambah Shift</DialogTitle>
-              <DialogDescription>
-                Buat jadwal shift terlebih dahulu. Pegawai dapat dialokasikan
-                dari tabel setelah shift disimpan.
+        <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-hidden p-0 sm:max-w-lg **:data-[slot=dialog-close]:top-4 **:data-[slot=dialog-close]:right-4">
+          <form
+            onSubmit={requestCreateShift}
+            className="flex max-h-[calc(100dvh-2rem)] flex-col"
+          >
+            <DialogHeader className="shrink-0 items-center border-b border-border px-6 pt-8 pb-6 text-center sm:px-8">
+              <span className="mb-2 grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
+                <CalendarDays className="size-6" aria-hidden="true" />
+              </span>
+              <DialogTitle className="text-xl leading-tight font-semibold tracking-tight">
+                Tambah Shift
+              </DialogTitle>
+              <DialogDescription className="max-w-sm leading-6">
+                Atur detail dan jam kerja untuk shift baru.
               </DialogDescription>
             </DialogHeader>
-            <div className="grid gap-4 py-5 sm:grid-cols-2">
-              <Field label="Nama shift">
-                <Input
-                  required
-                  value={draft.name}
-                  onChange={(event) => updateDraft('name', event.target.value)}
-                />
-              </Field>
-              <Field label="Hari">
-                <Input
-                  required
-                  value={draft.days}
-                  onChange={(event) => updateDraft('days', event.target.value)}
-                  placeholder="Contoh: Senin - Jumat"
-                />
-              </Field>
-              <Field label="Jam mulai">
-                <Input
-                  required
-                  type="time"
-                  value={draft.startsAt.replace('.', ':')}
-                  onChange={(event) =>
-                    updateDraft(
-                      'startsAt',
-                      event.target.value.replace(':', '.'),
-                    )
-                  }
-                />
-              </Field>
-              <Field label="Jam selesai">
-                <Input
-                  required
-                  type="time"
-                  value={draft.endsAt.replace('.', ':')}
-                  onChange={(event) =>
-                    updateDraft('endsAt', event.target.value.replace(':', '.'))
-                  }
-                />
-              </Field>
+
+            <div className="space-y-7 overflow-y-auto px-6 py-6 sm:px-8">
+              <section
+                aria-labelledby="shift-details-heading"
+                className="space-y-4"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                    1
+                  </span>
+                  <h3
+                    id="shift-details-heading"
+                    className="text-sm font-semibold text-foreground"
+                  >
+                    Detail shift
+                  </h3>
+                </div>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="new-shift-name">Nama shift</Label>
+                    <Input
+                      id="new-shift-name"
+                      required
+                      className="h-11 rounded-xl px-3.5"
+                      placeholder="Contoh: Shift Pagi Dukcapil"
+                      value={draft.name}
+                      onChange={(event) =>
+                        updateDraft('name', event.target.value)
+                      }
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="new-shift-days">Hari</Label>
+                    <Input
+                      id="new-shift-days"
+                      required
+                      className="h-11 rounded-xl px-3.5"
+                      placeholder="Contoh: Senin–Jumat"
+                      value={draft.days}
+                      onChange={(event) =>
+                        updateDraft('days', event.target.value)
+                      }
+                    />
+                  </div>
+                </div>
+              </section>
+
+              <section
+                aria-labelledby="shift-hours-heading"
+                className="space-y-4 border-t border-border pt-6"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                    2
+                  </span>
+                  <h3
+                    id="shift-hours-heading"
+                    className="text-sm font-semibold text-foreground"
+                  >
+                    Waktu kerja
+                  </h3>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="new-shift-start">Jam mulai</Label>
+                    <Input
+                      id="new-shift-start"
+                      required
+                      type="time"
+                      className="h-11 rounded-xl px-3.5"
+                      value={draft.startsAt.replace('.', ':')}
+                      onChange={(event) =>
+                        updateDraft(
+                          'startsAt',
+                          event.target.value.replace(':', '.'),
+                        )
+                      }
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="new-shift-end">Jam selesai</Label>
+                    <Input
+                      id="new-shift-end"
+                      required
+                      type="time"
+                      className="h-11 rounded-xl px-3.5"
+                      value={draft.endsAt.replace('.', ':')}
+                      onChange={(event) =>
+                        updateDraft(
+                          'endsAt',
+                          event.target.value.replace(':', '.'),
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+                <p className="text-xs leading-5 text-muted-foreground">
+                  Pegawai dapat dialokasikan setelah shift disimpan.
+                </p>
+              </section>
             </div>
-            <DialogFooter>
+
+            <DialogFooter className="mx-0 mb-0 shrink-0 rounded-none px-6 py-5 sm:flex-col-reverse sm:justify-start sm:px-8">
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
-                className="interactive h-9 rounded-lg border border-border bg-white px-4 text-sm font-semibold"
+                className="interactive h-9 w-full rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="interactive h-9 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-[#1e514a]"
+                className="interactive flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-[#1e514a]"
               >
                 Tinjau dan Simpan
+                <ChevronRight className="size-4" aria-hidden="true" />
               </button>
             </DialogFooter>
           </form>
@@ -584,7 +647,7 @@ export default function ShiftAllocationPage() {
           if (!open) setAllocationShiftId(null);
         }}
       >
-        <DialogContent className="max-h-[92dvh] gap-0 overflow-hidden p-0 sm:max-w-2xl [&_[data-slot=dialog-close]]:top-4 [&_[data-slot=dialog-close]]:right-4 [&_[data-slot=dialog-close]]:size-9 [&_[data-slot=dialog-close]]:rounded-lg">
+        <DialogContent className="max-h-[92dvh] gap-0 overflow-hidden p-0 sm:max-w-2xl **:data-[slot=dialog-close]:top-4 **:data-[slot=dialog-close]:right-4 **:data-[slot=dialog-close]:size-9 **:data-[slot=dialog-close]:rounded-lg">
           {allocationShift && (
             <form
               onSubmit={requestAllocation}
@@ -699,7 +762,7 @@ export default function ShiftAllocationPage() {
                     <PopoverContent
                       align="start"
                       sideOffset={6}
-                      className="w-[var(--anchor-width)] gap-0 overflow-hidden p-0"
+                      className="w-(--anchor-width) gap-0 overflow-hidden p-0"
                     >
                       <Command
                         filter={(value, search) =>

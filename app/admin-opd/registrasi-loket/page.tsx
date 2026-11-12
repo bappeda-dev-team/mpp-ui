@@ -1,7 +1,18 @@
 'use client';
 
 import { useMemo, useState, type SubmitEvent } from 'react';
-import { Plus, Search } from 'lucide-react';
+import {
+  Building2,
+  Hash,
+  IdCard,
+  Monitor,
+  Plus,
+  Search,
+  UserRound,
+  Wifi,
+  WifiOff,
+  type LucideIcon,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
 import CrudSelectionActions from '@/components/admin/crud-selection-actions';
@@ -31,7 +42,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/admin/ui/dialog';
@@ -179,17 +189,59 @@ const emptyDraft: CounterDraft = {
 };
 
 function Field({
+  id,
   label,
+  icon: Icon,
   children,
 }: {
+  id: string;
   label: string;
+  icon: LucideIcon;
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
-      <Label>{label}</Label>
-      {children}
+    <div className="space-y-2">
+      <Label htmlFor={id} className="text-sm font-medium text-[#24473d]">
+        {label}
+      </Label>
+      <div className="relative">
+        <Icon
+          size={18}
+          className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#729087]"
+          aria-hidden="true"
+        />
+        {children}
+      </div>
     </div>
+  );
+}
+
+function FormSection({
+  number,
+  title,
+  description,
+  children,
+}: {
+  number: number;
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="space-y-4">
+      <div className="flex items-start gap-3">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#2b695b] text-xs font-semibold text-white">
+          {number}
+        </span>
+        <div>
+          <h3 className="text-sm font-semibold text-[#173e35]">{title}</h3>
+          <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
+            {description}
+          </p>
+        </div>
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -378,7 +430,7 @@ export default function CounterRegistrationPage() {
                 setSelectedIds(new Set());
                 setPage(1);
               }}
-              placeholder="Cari loket, operator, atau OPD"
+              placeholder="Cari loket, operator, atau IPP"
               className="h-9 w-full rounded-lg border border-border bg-white pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
               aria-label="Cari registrasi loket"
             />
@@ -421,7 +473,7 @@ export default function CounterRegistrationPage() {
               <Th>Nomor loket</Th>
               <Th>Nama loket</Th>
               <Th>Pegawai bertugas</Th>
-              <Th>OPD</Th>
+              <Th>IPP</Th>
               <Th className="text-center">Status loket</Th>
             </TableRow>
           </TableHeader>
@@ -488,91 +540,185 @@ export default function CounterRegistrationPage() {
       </section>
 
       <Dialog open={editorOpen} onOpenChange={setEditorOpen}>
-        <DialogContent className="sm:max-w-xl">
-          <form onSubmit={saveCounter}>
-            <DialogHeader>
-              <DialogTitle>
+        <DialogContent className="h-[min(90vh,780px)] gap-0 overflow-hidden p-0 sm:max-w-2xl">
+          <form onSubmit={saveCounter} className="flex h-full min-h-0 flex-col">
+            <DialogHeader className="border-b border-[#e4ece8] px-6 pt-6 pb-5 pr-12 sm:px-7 sm:pt-7 sm:pb-6">
+              <DialogTitle className="text-xl font-semibold tracking-[-0.03em] text-[#173e35] sm:text-2xl">
                 {editingId ? 'Ubah Loket' : 'Registrasi Loket'}
               </DialogTitle>
-              <DialogDescription>
+              <DialogDescription className="leading-6">
                 Lengkapi identitas loket dan pegawai yang bertugas.
               </DialogDescription>
             </DialogHeader>
-            <div className="grid gap-4 py-5 sm:grid-cols-2">
-              <Field label="Nomor loket">
-                <Input
-                  required
-                  value={draft.number}
-                  onChange={(event) =>
-                    updateDraft('number', event.target.value)
-                  }
-                  placeholder="Contoh: 01"
-                />
-              </Field>
-              <Field label="Nama loket">
-                <Input
-                  required
-                  value={draft.name}
-                  onChange={(event) => updateDraft('name', event.target.value)}
-                />
-              </Field>
-              <Field label="ID pegawai">
-                <Input
-                  required
-                  value={draft.employeeId}
-                  onChange={(event) =>
-                    updateDraft('employeeId', event.target.value)
-                  }
-                  placeholder="Contoh: PGW-003"
-                />
-              </Field>
-              <Field label="Nama pegawai">
-                <Input
-                  required
-                  value={draft.operatorName}
-                  onChange={(event) =>
-                    updateDraft('operatorName', event.target.value)
-                  }
-                />
-              </Field>
-              <Field label="OPD">
-                <Input
-                  required
-                  readOnly
-                  value={draft.agency}
-                  onChange={(event) =>
-                    updateDraft('agency', event.target.value)
-                  }
-                />
-              </Field>
-              <Field label="Status loket">
-                <select
-                  value={draft.status}
-                  onChange={(event) =>
-                    updateDraft('status', event.target.value as CounterStatus)
-                  }
-                  className="h-8 w-full rounded-lg border border-input bg-white px-2.5 text-sm outline-none focus:border-ring focus:ring-3 focus:ring-ring/50"
-                >
-                  <option value="Online">Online</option>
-                  <option value="Offline">Offline</option>
-                </select>
-              </Field>
+
+            <div className="min-h-0 flex-1 space-y-7 overflow-y-auto px-6 py-6 sm:px-7">
+              <FormSection
+                number={1}
+                title="Identitas loket"
+                description="Tentukan nomor dan nama yang tampil di daftar loket."
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field id="counter-number" label="Nomor loket" icon={Hash}>
+                    <Input
+                      id="counter-number"
+                      required
+                      value={draft.number}
+                      onChange={(event) =>
+                        updateDraft('number', event.target.value)
+                      }
+                      placeholder="Contoh: 01"
+                      className="h-11 rounded-xl border-[#d8e4df] bg-white pl-10"
+                    />
+                  </Field>
+                  <Field id="counter-name" label="Nama loket" icon={Monitor}>
+                    <Input
+                      id="counter-name"
+                      required
+                      value={draft.name}
+                      onChange={(event) =>
+                        updateDraft('name', event.target.value)
+                      }
+                      placeholder="Contoh: Loket Dukcapil A"
+                      className="h-11 rounded-xl border-[#d8e4df] bg-white pl-10"
+                    />
+                  </Field>
+                </div>
+              </FormSection>
+
+              <div className="border-t border-[#e4ece8]" aria-hidden="true" />
+
+              <FormSection
+                number={2}
+                title="Pegawai bertugas"
+                description="Isi identitas pegawai yang akan mengoperasikan loket."
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field
+                    id="counter-employee-id"
+                    label="ID pegawai"
+                    icon={IdCard}
+                  >
+                    <Input
+                      id="counter-employee-id"
+                      required
+                      value={draft.employeeId}
+                      onChange={(event) =>
+                        updateDraft('employeeId', event.target.value)
+                      }
+                      placeholder="Contoh: PGW-003"
+                      className="h-11 rounded-xl border-[#d8e4df] bg-white pl-10"
+                    />
+                  </Field>
+                  <Field
+                    id="counter-operator"
+                    label="Nama pegawai"
+                    icon={UserRound}
+                  >
+                    <Input
+                      id="counter-operator"
+                      required
+                      value={draft.operatorName}
+                      onChange={(event) =>
+                        updateDraft('operatorName', event.target.value)
+                      }
+                      placeholder="Nama lengkap pegawai"
+                      className="h-11 rounded-xl border-[#d8e4df] bg-white pl-10"
+                    />
+                  </Field>
+                </div>
+              </FormSection>
+
+              <div className="border-t border-[#e4ece8]" aria-hidden="true" />
+
+              <FormSection
+                number={3}
+                title="Pengaturan loket"
+                description="Periksa IPP dan pilih status awal loket."
+              >
+                <Field id="counter-agency" label="IPP" icon={Building2}>
+                  <Input
+                    id="counter-agency"
+                    required
+                    readOnly
+                    value={draft.agency}
+                    className="h-11 rounded-xl border-[#d8e4df] bg-[#f5f8f6] pl-10 text-[#31574b]"
+                  />
+                </Field>
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-medium text-[#24473d]">
+                    Status loket
+                  </legend>
+                  <div className="grid grid-cols-2 gap-3">
+                    {(
+                      [
+                        {
+                          value: 'Online',
+                          icon: Wifi,
+                          description: 'Siap melayani',
+                        },
+                        {
+                          value: 'Offline',
+                          icon: WifiOff,
+                          description: 'Belum melayani',
+                        },
+                      ] as const
+                    ).map((option) => {
+                      const Icon = option.icon;
+                      const selected = draft.status === option.value;
+
+                      return (
+                        <label
+                          key={option.value}
+                          className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors focus-within:ring-2 focus-within:ring-[#2b695b]/30 ${
+                            selected
+                              ? 'border-[#2b695b] bg-[#edf7f1] text-[#1d5446]'
+                              : 'border-[#d8e4df] bg-white text-[#47665b] hover:border-[#a5c5b7]'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="counter-status"
+                            value={option.value}
+                            checked={selected}
+                            onChange={() => updateDraft('status', option.value)}
+                            className="sr-only"
+                          />
+                          <Icon
+                            size={19}
+                            className="shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span className="min-w-0">
+                            <span className="block text-sm font-semibold">
+                              {option.value}
+                            </span>
+                            <span className="block text-xs opacity-75">
+                              {option.description}
+                            </span>
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              </FormSection>
             </div>
-            <DialogFooter>
+
+            <div className="flex flex-col-reverse gap-2 border-t border-[#e4ece8] bg-[#f7faf8] px-6 py-4 sm:flex-row sm:justify-end sm:px-7">
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
-                className="interactive h-9 rounded-lg border border-border bg-white px-4 text-sm font-semibold"
+                className="interactive h-10 rounded-xl border border-[#d8e4df] bg-white px-5 text-sm font-semibold text-[#24473d] hover:bg-[#edf4f0]"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="interactive h-9 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-[#1e514a]"
+                className="interactive h-10 rounded-xl bg-[#286858] px-5 text-sm font-semibold text-white hover:bg-[#1e514a]"
               >
                 {editingId ? 'Simpan Perubahan' : 'Registrasikan Loket'}
               </button>
-            </DialogFooter>
+            </div>
           </form>
         </DialogContent>
       </Dialog>
