@@ -32,7 +32,7 @@ export const SUPER_ADMIN_NAV_ITEMS: NavItem[] = [
       {
         href: '/super-admin/data-master/opd',
         icon: Building2,
-        label: 'Master OPD',
+        label: 'Master IPP',
       },
       {
         href: '/super-admin/data-master/jenis-layanan',
@@ -54,7 +54,7 @@ export const SUPER_ADMIN_NAV_ITEMS: NavItem[] = [
   {
     href: '/super-admin/verifikasi-admin-opd',
     icon: UserCheck,
-    label: 'Verifikasi Admin OPD',
+    label: 'Verifikasi Admin IPP',
   },
   {
     href: '/super-admin/verifikasi-layanan',
@@ -71,9 +71,9 @@ export const ADMIN_OPD_NAV_ITEMS: NavItem[] = [
     label: 'Data Master',
     subItems: [
       {
-        href: '/admin-opd/data-master/role',
-        icon: ShieldCheck,
-        label: 'Master Role',
+        href: '/admin-opd/data-master/jenis-layanan',
+        icon: ListTree,
+        label: 'Master Jenis Layanan',
       },
       {
         href: '/admin-opd/data-master/pegawai',

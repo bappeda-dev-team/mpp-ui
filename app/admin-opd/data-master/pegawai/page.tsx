@@ -1,5 +1,6 @@
-import MasterDataView from '@/components/admin/master-data-view';
 import { counters } from '@/lib/mpp-data';
+import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
+import PegawaiView from './pegawai-view';
 
 const counterAgencies: Record<string, string> = {
   '01': 'Disdukcapil',
@@ -39,41 +40,30 @@ const operatorDetails: Record<string, { nip: string; email: string }> = {
 
 export default function MasterPegawaiPage() {
   return (
-    <MasterDataView
-      title="Master Pegawai"
-      description="Daftar identitas, role, dan OPD pegawai yang mengoperasikan sistem MPP."
-      columns={['Nama pegawai', 'NIP', 'Email', 'OPD', 'Role']}
-      rows={[
-        {
-          id: 'admin-mpp',
-          values: [
-            'Admin MPP',
-            '198705122010011001',
-            'admin@mpp.go.id',
-            'Pengelola MPP',
-            'Super Admin',
-          ],
-        },
+    <PegawaiView
+      initialRows={[
         {
           id: 'nadia-puspita',
           values: [
-            'Nadia Puspita',
+            CURRENT_ADMIN_OPD.adminName,
             '198806152014022002',
             'nadia.puspita@mpp.go.id',
-            'Disdukcapil',
-            'Admin OPD',
+            'Admin IPP',
           ],
         },
-        ...counters.map((counter) => ({
-          id: `operator-${counter.id}`,
-          values: [
-            counter.operator,
-            operatorDetails[counter.id].nip,
-            operatorDetails[counter.id].email,
-            counterAgencies[counter.id],
-            'Operator',
-          ],
-        })),
+        ...counters
+          .filter(
+            (counter) => counterAgencies[counter.id] === CURRENT_ADMIN_OPD.name,
+          )
+          .map((counter) => ({
+            id: `operator-${counter.id}`,
+            values: [
+              counter.operator,
+              operatorDetails[counter.id].nip,
+              operatorDetails[counter.id].email,
+              'Operator',
+            ],
+          })),
       ]}
     />
   );

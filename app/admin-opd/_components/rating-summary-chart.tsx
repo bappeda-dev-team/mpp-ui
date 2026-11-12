@@ -81,7 +81,7 @@ export default function RatingSummaryChart({
     selection === ALL_SELECTION
       ? mode === 'service'
         ? 'seluruh layanan'
-        : 'seluruh OPD'
+        : 'seluruh IPP'
       : selection;
 
   return (
@@ -90,7 +90,7 @@ export default function RatingSummaryChart({
         <div>
           <h2 className="text-xl font-semibold tracking-[-0.025em]">
             Rating kualitas pelayanan{' '}
-            {mode === 'service' ? 'per layanan' : 'per OPD'}
+            {mode === 'service' ? 'per layanan' : 'per IPP'}
           </h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
             Distribusi review 1 sampai 5 bintang untuk {selectionLabel}.
@@ -100,7 +100,7 @@ export default function RatingSummaryChart({
         <div className="flex flex-col gap-2 2xl:flex-row 2xl:items-center">
           <label className="relative min-w-0 flex-1">
             <span className="sr-only">
-              Pilih {mode === 'service' ? 'layanan' : 'OPD'}
+              Pilih {mode === 'service' ? 'layanan' : 'IPP'}
             </span>
             <select
               value={selection}
@@ -108,7 +108,7 @@ export default function RatingSummaryChart({
               className="h-10 w-full appearance-none rounded-lg border border-border bg-[#f7f8fa] py-2 pr-10 pl-3 text-sm font-medium text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
             >
               <option value={ALL_SELECTION}>
-                {mode === 'service' ? 'Semua layanan' : 'Semua OPD'}
+                {mode === 'service' ? 'Semua layanan' : 'Semua IPP'}
               </option>
               {options.map((option) => (
                 <option key={option} value={option}>
@@ -130,7 +130,7 @@ export default function RatingSummaryChart({
             {(
               [
                 ['service', 'Per layanan'],
-                ['agency', 'Per OPD'],
+                ['agency', 'Per IPP'],
               ] as const
             ).map(([value, label]) => (
               <button

@@ -12,7 +12,11 @@ import {
   isItemActive,
   type AdminWorkspace,
 } from './sidebar-items';
-import styles from './shell.module.css';
+
+const navItemClass =
+  'flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-[#d4e4de] transition-colors duration-200 hover:bg-white/8 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b5dbc5] motion-reduce:transition-none';
+const activeItemClass =
+  'bg-white font-semibold text-[#173e35] shadow-sm hover:bg-white hover:text-[#173e35]';
 
 export default function Sidebar({
   isOpen,
@@ -33,9 +37,9 @@ export default function Sidebar({
   const navItems = getNavItems(workspace);
   const isAdminOpd = workspace === 'admin-opd';
   const rootHref = isAdminOpd ? '/admin-opd' : '/super-admin';
-  const workspaceLabel = isAdminOpd ? 'Admin OPD' : 'Super Admin';
-  const organizationLabel = 'MPP Kab Ponorogo';
+  const workspaceLabel = isAdminOpd ? 'Admin IPP' : 'Super Admin';
   const sidebarId = `${workspace}-sidebar`;
+  const compact = !isOpen && !mobileOpen;
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(
       navItems
@@ -58,7 +62,7 @@ export default function Sidebar({
   }
 
   function handleMenuClick(href: string) {
-    if (!isOpen) {
+    if (compact) {
       setIsOpen(true);
       setOpenMenus((current) => ({ ...current, [href]: true }));
       return;
@@ -71,7 +75,7 @@ export default function Sidebar({
       {mobileOpen && (
         <button
           type="button"
-          className={styles.backdrop}
+          className="fixed inset-0 z-55 hidden bg-[#0a221c]/40 max-md:block"
           aria-label="Tutup menu navigasi"
           onClick={() => setMobileOpen(false)}
         />
@@ -80,50 +84,61 @@ export default function Sidebar({
         id={sidebarId}
         aria-label={`Sidebar ${workspaceLabel}`}
         className={cn(
-          styles.sidebar,
-          !isOpen && styles.collapsed,
-          mobileOpen && styles.mobileOpen,
+          'relative z-1 h-full shrink-0 transition-[width] duration-200 motion-reduce:transition-none max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-60 max-md:w-62 max-md:transition-transform max-md:duration-300',
+          compact ? 'w-18' : 'w-62',
+          mobileOpen
+            ? 'max-md:visible max-md:translate-x-0'
+            : 'max-md:invisible max-md:-translate-x-full',
         )}
       >
-        <div className={styles.sidebarPanel}>
-          <div className={styles.brandHeader}>
+        <div className="flex h-full w-full flex-col overflow-hidden border-r border-[#34594b]! bg-linear-to-b from-[#173e35] to-[#12352e] text-[#d4e4de]">
+          <div
+            className={cn(
+              'flex h-16 shrink-0 items-center border-b border-[#d4e4de]/35!',
+              compact ? 'justify-center px-2' : 'justify-between px-4',
+            )}
+          >
             <Link
               href={scenarioHref(rootHref, scenario)}
               onClick={() => setMobileOpen(false)}
-              className={styles.brand}
+              className="flex min-w-0 items-center gap-3 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b5dbc5]"
               title={`MPP Kab Ponorogo · ${workspaceLabel}`}
             >
-              <span className={styles.brandIcon}>
+              <span className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-white shadow-sm">
                 <Image
                   src="/logo_ponorogo.png"
                   alt="Lambang Kabupaten Ponorogo"
                   fill
                   sizes="36px"
-                  className={styles.brandLogo}
+                  className="object-cover"
                   priority
                 />
               </span>
-              <span className={styles.expandedOnly}>
-                <strong>{organizationLabel}</strong>
-                <small>{workspaceLabel}</small>
-              </span>
-            </Link>
-            <button
-              type="button"
-              className={cn(
-                styles.iconButton,
-                styles.desktopCollapse,
-                styles.expandedOnly,
+              {!compact && (
+                <span className="min-w-0">
+                  <strong className="block truncate text-sm leading-tight font-semibold">
+                    MPP Kab Ponorogo
+                  </strong>
+                  <small className="mt-1 block text-xs text-[#9dbcb0]">
+                    {workspaceLabel}
+                  </small>
+                </span>
               )}
-              onClick={() => setIsOpen(false)}
-              aria-label="Ciutkan sidebar"
-              title="Ciutkan sidebar"
-            >
-              <PanelLeftClose size={17} />
-            </button>
+            </Link>
+            {!compact && (
+              <button
+                type="button"
+                className="grid size-8 shrink-0 place-items-center rounded-lg text-[#9dbcb0] transition-colors hover:bg-white/10 hover:text-white max-md:hidden"
+                onClick={() => setIsOpen(false)}
+                aria-label="Ciutkan sidebar"
+                title="Ciutkan sidebar"
+              >
+                <PanelLeftClose size={17} />
+              </button>
+            )}
             <button
               type="button"
-              className={cn(styles.iconButton, styles.mobileClose)}
+              className="hidden size-8 shrink-0 place-items-center rounded-lg text-[#9dbcb0] hover:bg-white/10 hover:text-white max-md:grid"
               onClick={() => setMobileOpen(false)}
               aria-label="Tutup sidebar"
             >
@@ -132,64 +147,81 @@ export default function Sidebar({
           </div>
 
           <nav
-            className={styles.navigation}
+            className={cn(
+              'flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto py-5',
+              compact ? 'px-2' : 'px-3',
+            )}
             aria-label={`Navigasi ${workspaceLabel}`}
           >
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = isItemActive(item, pathname);
               const expanded = Boolean(openMenus[item.href]);
-              if (item.subItems)
+              const subItems = item.subItems;
+              if (subItems)
                 return (
                   <div key={item.href}>
                     <button
                       type="button"
-                      title={!isOpen ? item.label : undefined}
+                      title={compact ? item.label : undefined}
                       aria-label={item.label}
-                      aria-expanded={expanded && (isOpen || mobileOpen)}
+                      aria-expanded={expanded && !compact}
                       aria-controls={`menu-${item.href}`}
                       onClick={() => handleMenuClick(item.href)}
                       className={cn(
-                        styles.navItem,
-                        active && styles.activeParent,
+                        navItemClass,
+                        compact && 'justify-center px-2',
+                        active && 'font-semibold text-white',
                       )}
                     >
-                      <Icon size={18} className={styles.navIcon} />
-                      <span
-                        className={cn(styles.navLabel, styles.expandedOnly)}
-                      >
-                        {item.label}
-                      </span>
-                      <ChevronDown
-                        size={14}
-                        className={cn(
-                          styles.chevron,
-                          styles.expandedOnly,
-                          !expanded && styles.chevronClosed,
-                        )}
-                      />
+                      <Icon size={19} className="shrink-0" aria-hidden="true" />
+                      {!compact && (
+                        <>
+                          <span className="min-w-0 flex-1 truncate">
+                            {item.label}
+                          </span>
+                          <ChevronDown
+                            size={15}
+                            className={cn(
+                              'shrink-0 text-[#9dbcb0] transition-transform duration-200',
+                              expanded && 'rotate-180',
+                            )}
+                            aria-hidden="true"
+                          />
+                        </>
+                      )}
                     </button>
                     <div
                       id={`menu-${item.href}`}
-                      className={styles.submenu}
-                      hidden={!expanded || (!isOpen && !mobileOpen)}
+                      className="relative ml-6 mt-1 space-y-1 pl-5 before:absolute before:top-0 before:bottom-10 before:left-0 before:w-px before:bg-[#7fa999]/55 before:content-['']"
+                      hidden={!expanded || compact}
                     >
-                      {item.subItems.map((sub) => {
+                      {subItems.map((sub) => {
                         const SubIcon = sub.icon;
                         const subActive = isItemActive(sub, pathname);
                         return (
-                          <div key={sub.href} className={styles.branch}>
+                          <div
+                            key={sub.href}
+                            className="relative before:absolute before:-left-5 before:top-0 before:h-1/2 before:w-5 before:rounded-bl-xl before:border-b before:border-l before:border-[#7fa999]/55 before:content-['']"
+                          >
                             <Link
                               href={scenarioHref(sub.href, scenario)}
                               onClick={() => setMobileOpen(false)}
                               aria-current={subActive ? 'page' : undefined}
+                              title={sub.label}
                               className={cn(
-                                styles.subItem,
-                                subActive && styles.activeSubItem,
+                                'flex min-h-10 items-center gap-2 rounded-xl px-2.5 text-[13px] font-medium text-[#9dbcb0] transition-colors duration-200 hover:bg-white/8 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b5dbc5]',
+                                subActive && activeItemClass,
                               )}
                             >
-                              <SubIcon size={15} />
-                              <span>{sub.label}</span>
+                              <SubIcon
+                                size={15}
+                                className="shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span className="min-w-0 truncate">
+                                {sub.label}
+                              </span>
                             </Link>
                           </div>
                         );
@@ -203,29 +235,44 @@ export default function Sidebar({
                   href={scenarioHref(item.href, scenario)}
                   onClick={() => setMobileOpen(false)}
                   aria-current={active ? 'page' : undefined}
-                  title={!isOpen ? item.label : undefined}
+                  title={compact ? item.label : undefined}
                   aria-label={item.label}
-                  className={cn(styles.navItem, active && styles.activeParent)}
+                  className={cn(
+                    navItemClass,
+                    compact && 'justify-center px-2',
+                    active && activeItemClass,
+                  )}
                 >
-                  <Icon size={18} className={styles.navIcon} />
-                  <span className={cn(styles.navLabel, styles.expandedOnly)}>
-                    {item.label}
-                  </span>
+                  <Icon size={19} className="shrink-0" aria-hidden="true" />
+                  {!compact && (
+                    <span className="min-w-0 flex-1 truncate">
+                      {item.label}
+                    </span>
+                  )}
                 </Link>
               );
             })}
           </nav>
 
-          <div className={styles.userFooter}>
+          <div
+            className={cn(
+              'shrink-0 border-t border-[#d4e4de]/35! py-3',
+              compact ? 'px-2' : 'px-3',
+            )}
+          >
             <Link
               href={scenarioHref('/', scenario)}
               onClick={() => setMobileOpen(false)}
-              className={styles.logoutButton}
+              className={cn(
+                navItemClass,
+                'rounded-full border border-[#d4e4de]/45! bg-white/8 px-4 hover:bg-white/15',
+                compact && 'justify-center px-2',
+              )}
               aria-label="Keluar"
               title="Keluar"
             >
-              <LogOut size={18} aria-hidden="true" />
-              <span className={styles.expandedOnly}>Keluar</span>
+              <LogOut size={19} aria-hidden="true" />
+              {!compact && <span>Keluar</span>}
             </Link>
           </div>
         </div>

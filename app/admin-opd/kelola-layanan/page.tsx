@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useState, type SubmitEvent } from 'react';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -157,10 +158,8 @@ export default function ManageServicesPage() {
       [
         service.id,
         service.serviceTypeId,
-        service.opdId,
         service.serviceCode,
         service.serviceType,
-        service.agency,
         service.serviceName,
         service.description,
         service.quota,
@@ -247,7 +246,7 @@ export default function ManageServicesPage() {
   function saveService(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draftType) {
-      toast.error('Pilih jenis layanan dari master untuk OPD Anda.');
+      toast.error('Pilih jenis layanan dari master untuk IPP Anda.');
       return;
     }
 
@@ -324,7 +323,7 @@ export default function ManageServicesPage() {
             Kelola Layanan
           </h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Kelola layanan, standar, dan jadwal pelayanan OPD berdasarkan master
+            Kelola layanan, standar, dan jadwal pelayanan IPP berdasarkan master
             jenis layanan.
           </p>
         </div>
@@ -356,7 +355,7 @@ export default function ManageServicesPage() {
                 setSelectedIds(new Set());
                 setPage(1);
               }}
-              placeholder="Cari layanan, jenis layanan, atau OPD"
+              placeholder="Cari layanan atau jenis layanan"
               className="h-9 w-full rounded-lg border border-border bg-white pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
               aria-label="Cari layanan"
             />
@@ -395,7 +394,7 @@ export default function ManageServicesPage() {
           </button>
         </SelectionActionPanel>
 
-        <Table className="min-w-512.5">
+        <Table className="min-w-468.5">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <ThSelect>
@@ -415,7 +414,6 @@ export default function ManageServicesPage() {
               <Th>ID layanan</Th>
               <Th>Kode layanan</Th>
               <Th>Jenis layanan</Th>
-              <Th>OPD</Th>
               <Th>Nama layanan</Th>
               <Th>Deskripsi</Th>
               <Th className="text-center">Kuota</Th>
@@ -427,7 +425,7 @@ export default function ManageServicesPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {visibleServices.length === 0 && <EmptyState colSpan={14} />}
+            {visibleServices.length === 0 && <EmptyState colSpan={13} />}
             {visibleServices.map((service, index) => (
               <TableRow
                 key={service.id}
@@ -454,12 +452,6 @@ export default function ManageServicesPage() {
                   </span>
                   <span className="mt-0.5 block font-mono text-xs text-muted-foreground">
                     {service.serviceTypeId}
-                  </span>
-                </Td>
-                <Td className="min-w-44">
-                  <span className="block font-medium">{service.agency}</span>
-                  <span className="mt-0.5 block font-mono text-xs text-muted-foreground">
-                    {service.opdId}
                   </span>
                 </Td>
                 <Td className="min-w-64 font-medium">{service.serviceName}</Td>
@@ -549,8 +541,14 @@ export default function ManageServicesPage() {
                 </select>
                 {availableServiceTypes.length === 0 && (
                   <p className="text-xs text-muted-foreground">
-                    Belum ada jenis layanan untuk OPD ini. Hubungi Super Admin
-                    untuk menambahkannya.
+                    Belum ada jenis layanan untuk IPP ini.{' '}
+                    <Link
+                      href="/admin-opd/data-master/jenis-layanan"
+                      className="font-semibold text-primary underline-offset-2 hover:underline"
+                    >
+                      Tambah di Master Jenis Layanan
+                    </Link>
+                    .
                   </p>
                 )}
               </div>
@@ -564,7 +562,7 @@ export default function ManageServicesPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="service-opd">OPD</Label>
+                <Label htmlFor="service-opd">IPP</Label>
                 <Input
                   id="service-opd"
                   readOnly

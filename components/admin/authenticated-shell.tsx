@@ -11,7 +11,6 @@ import { usePathname } from 'next/navigation';
 import Sidebar from './sidebar';
 import Topbar from './topbar';
 import type { AdminWorkspace } from './sidebar-items';
-import styles from './shell.module.css';
 
 export default function AuthenticatedShell({
   children,
@@ -110,7 +109,9 @@ export default function AuthenticatedShell({
   }, [mobileOpen, workspace]);
 
   return (
-    <div className={`admin-dashboard ${styles.shell}`}>
+    <div
+      className={`admin-dashboard ${'tw-admin-shell [--nav-bg:#173e35] [--nav-text:#d4e4de] [--nav-muted:#9dbcb0] [--nav-border:#34594b] [--nav-hover:#224c3f] [--nav-active:#2d5b4a] flex h-dvh overflow-hidden bg-[#f7f8fa]'}`}
+    >
       <Sidebar
         isOpen={sidebarOpen}
         setIsOpen={setSidebarOpen}
@@ -120,7 +121,9 @@ export default function AuthenticatedShell({
       />
       <div
         ref={workspaceRef}
-        className={styles.workspace}
+        className={
+          'tw-admin-workspace flex flex-col flex-1 min-w-0 bg-[#f7f8fa]'
+        }
         inert={mobileOpen || undefined}
       >
         <Topbar
@@ -129,8 +132,20 @@ export default function AuthenticatedShell({
           onOpenMobile={() => setMobileOpen(true)}
           workspace={workspace}
         />
-        <main id="main-content" ref={mainRef} className={styles.main}>
-          <div className={styles.content}>{children}</div>
+        <main
+          id="main-content"
+          ref={mainRef}
+          className={
+            'tw-admin-main flex-1 min-h-0 overflow-y-auto overscroll-contain'
+          }
+        >
+          <div
+            className={
+              'tw-admin-content max-w-400 m-[0_auto] p-[2rem_2rem_8rem] max-[767px]:p-[1.25rem_1rem_8rem]'
+            }
+          >
+            {children}
+          </div>
         </main>
       </div>
     </div>

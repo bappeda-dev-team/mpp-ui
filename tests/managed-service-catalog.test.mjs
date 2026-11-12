@@ -51,7 +51,7 @@ test('Super Admin mengubah layanan tanpa memasukkannya ulang ke antrean', () => 
   assert.ok(isManagedServiceCatalog(approvedEdit));
 });
 
-test('layanan baru Super Admin langsung disetujui, pengajuan Admin OPD menunggu', () => {
+test('layanan baru Super Admin langsung disetujui, pengajuan Admin IPP menunggu', () => {
   const newService = { ...service, id: 'LYN-NEW', serviceName: 'Baru' };
   const newStandards = standards.map((item) => ({
     ...item,

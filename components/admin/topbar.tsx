@@ -1,7 +1,6 @@
 import { Menu, PanelLeftOpen } from 'lucide-react';
 import Breadcrumb from './breadcrumb';
 import type { AdminWorkspace } from './sidebar-items';
-import styles from './shell.module.css';
 
 export default function Topbar({
   sidebarOpen,
@@ -17,11 +16,21 @@ export default function Topbar({
   const isAdminOpd = workspace === 'admin-opd';
   const sidebarId = `${workspace}-sidebar`;
   return (
-    <header className={styles.topbar}>
-      <div className={styles.topbarLeft}>
+    <header
+      className={
+        'tw-admin-topbar flex items-center justify-between shrink-0 h-16 p-[0_1.75rem] bg-white border-b border-b-[#d9e1df] max-[767px]:px-4'
+      }
+    >
+      <div
+        className={
+          'tw-admin-topbarLeft flex items-center gap-4 max-[767px]:gap-2'
+        }
+      >
         <button
           type="button"
-          className={styles.mobileMenu}
+          className={
+            'tw-admin-mobileMenu hidden place-items-center w-8 h-8 rounded-[0.4rem] text-[#65706d] cursor-pointer [&:hover]:bg-[#edf3ef] [&:hover]:text-[#173e35] max-[767px]:grid'
+          }
           onClick={onOpenMobile}
           aria-label="Buka sidebar"
           aria-controls={sidebarId}
@@ -31,7 +40,9 @@ export default function Topbar({
         {!sidebarOpen && (
           <button
             type="button"
-            className={styles.expandButton}
+            className={
+              'tw-admin-expandButton grid place-items-center w-8 h-8 rounded-[0.4rem] text-[#65706d] cursor-pointer [&:hover]:bg-[#edf3ef] [&:hover]:text-[#173e35] max-[767px]:hidden'
+            }
             onClick={onExpandSidebar}
             aria-label="Perluas sidebar"
             aria-controls={sidebarId}
@@ -42,14 +53,20 @@ export default function Topbar({
         )}
         <Breadcrumb workspace={workspace} />
       </div>
-      <div className={styles.topbarAccount}>
-        <span className={styles.accountDetails}>
+      <div className={'tw-admin-topbarAccount flex items-center gap-4'}>
+        <span
+          className={
+            'tw-admin-accountDetails flex flex-col items-end leading-[1.2] [&_strong]:text-[0.75rem] [&_strong]:font-semibold [&_strong]:text-[#173e35] [&_small]:mt-[0.12rem] [&_small]:text-[0.65rem] [&_small]:text-[#65706d] max-[767px]:hidden'
+          }
+        >
           <strong>{isAdminOpd ? 'Nadia Puspita' : 'Admin MPP'}</strong>
-          <small>{isAdminOpd ? 'Admin OPD' : 'Super Admin'}</small>
+          <small>{isAdminOpd ? 'Admin IPP' : 'Super Admin'}</small>
         </span>
         <span
-          className={styles.topbarAvatar}
-          aria-label={isAdminOpd ? 'Nadia Puspita, Admin OPD' : 'Super Admin'}
+          className={
+            'tw-admin-topbarAvatar grid place-items-center w-8 h-8 rounded-[50%] text-white bg-[#28665d] text-[0.7rem] font-semibold'
+          }
+          aria-label={isAdminOpd ? 'Nadia Puspita, Admin IPP' : 'Super Admin'}
         >
           {isAdminOpd ? 'NP' : 'SA'}
         </span>

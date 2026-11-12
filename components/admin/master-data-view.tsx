@@ -1,9 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Search } from 'lucide-react';
 import Pagination from '@/components/pagination';
 import { EmptyState, Th, ThNum, Td } from '@/components/table-primitives';
-import { Table, TableBody, TableHeader, TableRow } from '@/components/admin/ui/table';
+import {
+  Table,
+  TableBody,
+  TableHeader,
+  TableRow,
+} from '@/components/admin/ui/table';
 
 type MasterRow = { id: string; values: string[] };
 
@@ -12,33 +18,85 @@ export default function MasterDataView({
   description,
   columns,
   rows,
+  headerAction,
+  searchPlaceholder,
 }: {
   title: string;
   description: string;
   columns: string[];
   rows: MasterRow[];
+  headerAction?: ReactNode;
+  searchPlaceholder?: string;
 }) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+  const [query, setQuery] = useState('');
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredRows = normalizedQuery
+    ? rows.filter((row) =>
+        row.values.some((value) =>
+          value.toLowerCase().includes(normalizedQuery),
+        ),
+      )
+    : rows;
+  const pageCount = Math.max(1, Math.ceil(filteredRows.length / pageSize));
   const currentPage = Math.min(page, pageCount);
-  const visibleRows = rows.slice(
+  const visibleRows = filteredRows.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
   );
 
   return (
     <div className="space-y-7">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-[-0.035em]">{title}</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
-          {description}
-        </p>
+      <header
+        className={
+          headerAction
+            ? 'flex flex-wrap items-end justify-between gap-4'
+            : undefined
+        }
+      >
+        <div>
+          <h1 className="text-3xl font-semibold tracking-[-0.035em]">
+            {title}
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
+            {description}
+          </p>
+        </div>
+        {headerAction}
       </header>
       <section
         className="border-table-nav-border! overflow-hidden rounded-xl border bg-white"
         aria-label={`Daftar ${title}`}
       >
+        {searchPlaceholder && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-[#f7f8fa] px-4 py-3">
+            <div className="relative w-full sm:max-w-md">
+              <Search
+                size={15}
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setPage(1);
+                }}
+                placeholder={searchPlaceholder}
+                className="h-9 w-full rounded-lg border border-border bg-white pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
+                aria-label={`Cari ${title.toLowerCase()}`}
+              />
+            </div>
+            <span className="text-xs text-muted-foreground" aria-live="polite">
+              <strong className="font-semibold text-foreground">
+                {filteredRows.length}
+              </strong>{' '}
+              pegawai
+            </span>
+          </div>
+        )}
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -72,7 +130,7 @@ export default function MasterDataView({
         <Pagination
           page={currentPage}
           pageSize={pageSize}
-          total={rows.length}
+          total={filteredRows.length}
           onPageChange={setPage}
           onPageSizeChange={(nextPageSize) => {
             setPageSize(nextPageSize);

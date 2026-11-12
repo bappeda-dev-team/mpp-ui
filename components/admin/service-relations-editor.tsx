@@ -26,11 +26,13 @@ export default function ServiceRelationsEditor({
   schedules,
   onStandardsChange,
   onSchedulesChange,
+  variant = 'default',
 }: {
   standards: StandardDraft[];
   schedules: ScheduleDraft[];
   onStandardsChange: (value: StandardDraft[]) => void;
   onSchedulesChange: (value: ScheduleDraft[]) => void;
+  variant?: 'default' | 'numbered';
 }) {
   function updateStandard(id: string, changes: Partial<StandardDraft>) {
     onStandardsChange(
@@ -48,16 +50,47 @@ export default function ServiceRelationsEditor({
     );
   }
 
+  const numbered = variant === 'numbered';
+
   return (
-    <div className="space-y-7 pb-5">
-      <fieldset className="space-y-4 border-t border-border pt-4">
-        <legend className="px-1 text-base font-semibold">
-          Standar layanan
+    <div className={numbered ? 'mt-7 space-y-7' : 'space-y-7 pb-5'}>
+      <fieldset
+        className={
+          numbered
+            ? 'space-y-5 border-t border-border pt-7'
+            : 'space-y-4 border-t border-border pt-4'
+        }
+      >
+        <legend
+          className={numbered ? 'w-full' : 'px-1 text-base font-semibold'}
+        >
+          {numbered ? (
+            <span className="flex items-start gap-3">
+              <span
+                aria-hidden="true"
+                className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
+              >
+                2
+              </span>
+              <span>
+                <span className="block font-semibold leading-7">
+                  Standar layanan
+                </span>
+                <span className="block text-sm leading-5 font-normal text-muted-foreground">
+                  Tulis prosedur dan persyaratan yang harus dipenuhi pemohon.
+                </span>
+              </span>
+            </span>
+          ) : (
+            'Standar layanan'
+          )}
         </legend>
-        <p className="text-sm text-muted-foreground">
-          Satu standar prosedur untuk layanan ini. Tebalkan judul prosedur,
-          kemudian tulis persyaratannya sebagai poin-poin.
-        </p>
+        {!numbered && (
+          <p className="text-sm text-muted-foreground">
+            Satu standar prosedur untuk layanan ini. Tebalkan judul prosedur,
+            kemudian tulis persyaratannya sebagai poin-poin.
+          </p>
+        )}
         {standards[0] && (
           <div className="space-y-1.5">
             <Label>Standar prosedur</Label>
@@ -72,13 +105,51 @@ export default function ServiceRelationsEditor({
         )}
       </fieldset>
 
-      <fieldset className="space-y-4 border-t border-border pt-4">
-        <legend className="px-1 text-base font-semibold">Jadwal layanan</legend>
-        <p className="text-sm text-muted-foreground">
-          Satu layanan dapat memiliki beberapa jadwal pelayanan.
-        </p>
+      <fieldset
+        className={
+          numbered
+            ? 'space-y-5 border-t border-border pt-7'
+            : 'space-y-4 border-t border-border pt-4'
+        }
+      >
+        <legend
+          className={numbered ? 'w-full' : 'px-1 text-base font-semibold'}
+        >
+          {numbered ? (
+            <span className="flex items-start gap-3">
+              <span
+                aria-hidden="true"
+                className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
+              >
+                3
+              </span>
+              <span>
+                <span className="block font-semibold leading-7">
+                  Jadwal layanan
+                </span>
+                <span className="block text-sm leading-5 font-normal text-muted-foreground">
+                  Tambahkan satu atau beberapa jadwal pelayanan.
+                </span>
+              </span>
+            </span>
+          ) : (
+            'Jadwal layanan'
+          )}
+        </legend>
+        {!numbered && (
+          <p className="text-sm text-muted-foreground">
+            Satu layanan dapat memiliki beberapa jadwal pelayanan.
+          </p>
+        )}
         {schedules.map((item, index) => (
-          <div key={item.id} className="space-y-3 border-b border-border pb-4">
+          <div
+            key={item.id}
+            className={
+              numbered
+                ? 'space-y-4 rounded-lg border border-border bg-[#f7faf8] p-4'
+                : 'space-y-3 border-b border-border pb-4'
+            }
+          >
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold">Jadwal {index + 1}</h3>
               <button
@@ -103,11 +174,12 @@ export default function ServiceRelationsEditor({
                 <Input
                   id={`${item.id}-days`}
                   required
+                  className={numbered ? 'h-10 bg-white px-3' : undefined}
                   value={item.days}
                   onChange={(event) =>
                     updateSchedule(item.id, { days: event.target.value })
                   }
-                  placeholder="Contoh: Senin–Jumat"
+                  placeholder="Contoh: Senin - Jumat"
                 />
               </div>
               <div className="space-y-1.5">
@@ -117,6 +189,9 @@ export default function ServiceRelationsEditor({
                 <Input
                   id={`${item.id}-hours`}
                   required
+                  className={
+                    numbered ? 'h-10 bg-white px-3 tabular' : undefined
+                  }
                   value={item.hours}
                   onChange={(event) =>
                     updateSchedule(item.id, { hours: event.target.value })
@@ -130,7 +205,11 @@ export default function ServiceRelationsEditor({
         <button
           type="button"
           onClick={() => onSchedulesChange([...schedules, newScheduleDraft()])}
-          className={addClass}
+          className={
+            numbered
+              ? `${addClass} h-9 border-primary/25 bg-primary/5 px-3.5 hover:bg-primary/10`
+              : addClass
+          }
         >
           <Plus size={13} aria-hidden="true" /> Tambah Jadwal
         </button>

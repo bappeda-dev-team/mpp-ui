@@ -89,8 +89,8 @@ export default function DashboardFilters({
           <option value="weekly">Mingguan</option>
           <option value="monthly">Bulanan</option>
         </FilterField>
-        <FilterField label="OPD" value={opdId} onChange={onOpdChange}>
-          <option value="">Semua OPD</option>
+        <FilterField label="IPP" value={opdId} onChange={onOpdChange}>
+          <option value="">Semua IPP</option>
           {opds.map((opd) => (
             <option key={opd.id} value={opd.id}>
               {opd.name}

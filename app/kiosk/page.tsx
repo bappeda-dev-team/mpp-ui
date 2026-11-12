@@ -299,7 +299,7 @@ export default async function KioskPage({
 
               <aside className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
                 <section className="relative overflow-hidden rounded-[1.6rem] bg-[radial-gradient(circle_at_100%_0%,rgba(75,141,129,0.82),transparent_48%),linear-gradient(145deg,#14382f,#205747_58%,#28665d)] text-white shadow-[0_22px_48px_rgba(30,81,74,0.24)]">
-                  <div className="pointer-events-none absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,0.09)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.09)_1px,transparent_1px)] [background-size:36px_36px] [mask-image:linear-gradient(to_bottom_right,black,transparent_72%)]" />
+                  <div className="pointer-events-none absolute inset-0 opacity-25 bg-[linear-gradient(rgba(255,255,255,0.09)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.09)_1px,transparent_1px)] bg-size-[36px_36px] mask-[linear-gradient(to_bottom_right,black,transparent_72%)]" />
                   <div className="relative p-5">
                     <div className="flex items-center justify-between">
                       <span className="grid size-11 place-items-center rounded-2xl border border-white/10 bg-white/12 text-[#dcedea] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">

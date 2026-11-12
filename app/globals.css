@@ -648,3 +648,35 @@ select {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Motion shared by Tailwind utility classes. */
+@keyframes hero-arrive {
+  from {
+    transform: translateY(18px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+body:has(.tw-home-home) {
+  color-scheme: light;
+  min-width: 0;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
