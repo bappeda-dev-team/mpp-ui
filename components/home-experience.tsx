@@ -240,6 +240,12 @@ export function HomeHeader({ scenario }: { scenario: Scenario }) {
         }
       >
         <Link
+          href={scenarioHref('/login', scenario)}
+          className="interactive inline-flex h-10 items-center rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-sm hover:-translate-y-0.5 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 sm:px-4 sm:text-sm"
+        >
+          Masuk
+        </Link>
+        <Link
           href={scenarioHref('/#antrean', scenario)}
           className={
             'tw-home-headerCta inline-flex items-center justify-center gap-3.5 min-h-11.5 p-[0_22px] rounded-[30px] bg-(image:--home-gradient) text-[#fafcf5] text-[12px] font-semibold whitespace-nowrap [&_svg]:w-4 [&_svg]:h-4 [&:hover]:bg-(image:--home-gradient-hover) [&:hover]:transform-[translateY(-1px)] active:transform-[translateY(1px)] max-[767px]:min-h-10 max-[767px]:px-3.5 max-[767px]:text-[10px] max-[767px]:[&_svg]:hidden max-[380px]:px-2.5'
