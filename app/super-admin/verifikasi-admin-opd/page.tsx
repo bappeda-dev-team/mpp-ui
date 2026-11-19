@@ -17,6 +17,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/admin/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/admin/ui/dialog';
 
 type AdminAccount = {
   id: string;
@@ -179,11 +187,14 @@ const initialAccounts: AdminAccount[] = [
 ];
 
 type Decision = 'approved' | 'rejected';
+type PendingDecision = { account: AdminAccount; result: Decision };
 
 export default function AdminOpdVerificationPage() {
   const [accounts, setAccounts] = useState(initialAccounts);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [pendingDecision, setPendingDecision] =
+    useState<PendingDecision | null>(null);
   const pageCount = Math.max(1, Math.ceil(accounts.length / pageSize));
   const currentPage = Math.min(page, pageCount);
   const visibleAccounts = accounts.slice(
@@ -206,6 +217,17 @@ export default function AdminOpdVerificationPage() {
     }
 
     toast.error('Akun Admin IPP ditolak', { description });
+  }
+
+  const accountToVerify = pendingDecision?.account;
+  const pendingResult = pendingDecision?.result;
+  const isApproval = pendingResult === 'approved';
+
+  function confirmDecision() {
+    if (!pendingDecision) return;
+
+    decideAccount(pendingDecision.account, pendingDecision.result);
+    setPendingDecision(null);
   }
 
   return (
@@ -246,7 +268,9 @@ export default function AdminOpdVerificationPage() {
                   <div className="flex items-center justify-center gap-2">
                     <button
                       type="button"
-                      onClick={() => decideAccount(account, 'approved')}
+                      onClick={() =>
+                        setPendingDecision({ account, result: 'approved' })
+                      }
                       aria-label={`Setujui akun ${account.name}`}
                       className="interactive inline-flex h-8 items-center gap-1.5 rounded-md border border-primary bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-[#1e514a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
@@ -254,7 +278,9 @@ export default function AdminOpdVerificationPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => decideAccount(account, 'rejected')}
+                      onClick={() =>
+                        setPendingDecision({ account, result: 'rejected' })
+                      }
                       aria-label={`Tolak akun ${account.name}`}
                       className="interactive inline-flex h-8 items-center gap-1.5 rounded-md border border-red-200 bg-white px-3 text-xs font-semibold text-red-600 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
                     >
@@ -304,6 +330,95 @@ export default function AdminOpdVerificationPage() {
           }}
         />
       </section>
+
+      <Dialog
+        open={Boolean(pendingDecision)}
+        onOpenChange={(open) => {
+          if (!open) setPendingDecision(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>
+              {isApproval ? 'Setujui akun Admin IPP?' : 'Tolak akun Admin IPP?'}
+            </DialogTitle>
+            <DialogDescription>
+              {isApproval
+                ? 'Pastikan data akun berikut sudah benar sebelum memberi akses Admin IPP.'
+                : 'Pastikan akun berikut memang tidak dapat diproses sebelum menolaknya.'}
+            </DialogDescription>
+          </DialogHeader>
+
+          {accountToVerify && (
+            <dl className="grid gap-3 rounded-lg border border-border bg-muted/40 p-4 text-sm sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <dt className="text-xs font-medium text-muted-foreground">
+                  Pegawai
+                </dt>
+                <dd className="mt-1 font-semibold text-foreground">
+                  {accountToVerify.name}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-muted-foreground">
+                  NIP
+                </dt>
+                <dd className="mt-1 font-mono text-foreground">
+                  {accountToVerify.nip}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-muted-foreground">
+                  Email
+                </dt>
+                <dd className="mt-1 break-all text-foreground">
+                  {accountToVerify.email}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-muted-foreground">
+                  IPP
+                </dt>
+                <dd className="mt-1 font-medium text-foreground">
+                  {accountToVerify.agency}{' '}
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {accountToVerify.opdId}
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-muted-foreground">
+                  Role dan shift
+                </dt>
+                <dd className="mt-1 text-foreground">
+                  {accountToVerify.role} · {accountToVerify.shift}
+                </dd>
+              </div>
+            </dl>
+          )}
+
+          <DialogFooter>
+            <button
+              type="button"
+              onClick={() => setPendingDecision(null)}
+              className="interactive h-9 rounded-lg border border-border bg-white px-4 text-sm font-semibold"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              onClick={confirmDecision}
+              className={
+                isApproval
+                  ? 'interactive h-9 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-[#1e514a]'
+                  : 'interactive h-9 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700'
+              }
+            >
+              {isApproval ? 'Ya, setujui akun' : 'Ya, tolak akun'}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
