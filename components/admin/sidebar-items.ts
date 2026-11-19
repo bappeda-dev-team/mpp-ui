@@ -8,7 +8,6 @@ import {
   MessageSquareText,
   ShieldCheck,
   Store,
-  UserCheck,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -52,11 +51,6 @@ export const SUPER_ADMIN_NAV_ITEMS: NavItem[] = [
     ],
   },
   {
-    href: '/super-admin/verifikasi-admin-opd',
-    icon: UserCheck,
-    label: 'Verifikasi Admin IPP',
-  },
-  {
     href: '/super-admin/verifikasi-layanan',
     icon: ClipboardCheck,
     label: 'Verifikasi Layanan',
@@ -95,7 +89,7 @@ export const ADMIN_OPD_NAV_ITEMS: NavItem[] = [
   {
     href: '/admin-opd/alokasi-shift',
     icon: CalendarClock,
-    label: 'Alokasi Shift',
+    label: 'Penugasan Shift',
   },
   {
     href: '/admin-opd/rating-masukan',
