@@ -1,5 +1,5 @@
-import MasterDataView from '@/components/admin/master-data-view';
 import { counters } from '@/lib/mpp-data';
+import PegawaiView from './_components/pegawai-view';
 
 const counterAgencies: Record<string, string> = {
   '01': 'Disdukcapil',
@@ -39,12 +39,8 @@ const operatorDetails: Record<string, { nip: string; email: string }> = {
 
 export default function MasterPegawaiPage() {
   return (
-    <MasterDataView
-      title="Master Pegawai"
-      description="Daftar identitas, role, dan IPP pegawai yang mengoperasikan sistem MPP."
-      columns={['Nama pegawai', 'NIP', 'Email', 'IPP', 'Role']}
-      searchPlaceholder="Cari nama, NIP, email, IPP, atau role"
-      rows={[
+    <PegawaiView
+      initialRows={[
         {
           id: 'admin-mpp',
           values: [
