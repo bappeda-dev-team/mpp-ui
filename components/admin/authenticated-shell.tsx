@@ -11,13 +11,16 @@ import { usePathname } from 'next/navigation';
 import Sidebar from './sidebar';
 import Topbar from './topbar';
 import type { AdminWorkspace } from './sidebar-items';
+import type { SessionUser } from './user-menu';
 
 export default function AuthenticatedShell({
   children,
   workspace = 'super-admin',
+  user,
 }: {
   children: ReactNode;
   workspace?: AdminWorkspace;
+  user?: SessionUser;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -131,6 +134,7 @@ export default function AuthenticatedShell({
           onExpandSidebar={() => setSidebarOpen(true)}
           onOpenMobile={() => setMobileOpen(true)}
           workspace={workspace}
+          user={user}
         />
         <main
           id="main-content"
