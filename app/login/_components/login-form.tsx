@@ -3,7 +3,7 @@
 import { useState, type SubmitEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn, getSession } from 'next-auth/react';
-import { ArrowRight, LockKeyhole } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, LockKeyhole } from 'lucide-react';
 import CaptchaField from './captcha-field';
 import { roleDestination, safeCallbackUrl } from '@/lib/auth-redirect';
 
@@ -18,6 +18,7 @@ export default function LoginForm() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [captchaKey, setCaptchaKey] = useState(0);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -88,15 +89,26 @@ export default function LoginForm() {
             </label>
             <label className="grid gap-2 text-[12px] font-semibold text-(--home-ink)">
               Kata sandi
-              <input
-                type="password"
-                name="password"
-                autoComplete="current-password"
-                placeholder="Masukkan kata sandi"
-                required
-                disabled={submitting}
-                className="min-h-12 w-full rounded-xl border border-(--home-line) bg-white px-4 text-[13px] font-normal text-(--home-ink) outline-none transition placeholder:text-(--home-muted) focus:border-[#82afa5] focus:ring-3 focus:ring-(--home-accent)/20 disabled:cursor-not-allowed disabled:opacity-60"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  name="password"
+                  autoComplete="current-password"
+                  placeholder="Masukkan kata sandi"
+                  required
+                  disabled={submitting}
+                  className="min-h-12 w-full rounded-xl border border-(--home-line) bg-white px-4 pr-12 text-[13px] font-normal text-(--home-ink) outline-none transition placeholder:text-(--home-muted) focus:border-[#82afa5] focus:ring-3 focus:ring-(--home-accent)/20 disabled:cursor-not-allowed disabled:opacity-60"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  disabled={submitting}
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  className="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center text-(--home-muted) outline-none transition hover:text-(--home-accent) focus-visible:text-(--home-accent) disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {showPassword ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
+                </button>
+              </div>
             </label>
             <CaptchaField key={captchaKey} disabled={submitting} />
             {error !== '' && (

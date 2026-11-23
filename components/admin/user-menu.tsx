@@ -1,8 +1,3 @@
-'use client';
-
-import { useState } from 'react';
-import { signOut } from 'next-auth/react';
-import { LogOut } from 'lucide-react';
 import { roleLabels } from '@/lib/auth-redirect';
 
 export type SessionUser = {
@@ -20,21 +15,8 @@ function initials(name: string) {
 }
 
 export default function UserMenu({ user }: { user: SessionUser }) {
-  const [signingOut, setSigningOut] = useState(false);
   const name = user.name ?? 'Pengguna';
   const roleLabel = user.role ? (roleLabels[user.role] ?? user.role) : '';
-
-  async function handleSignOut() {
-    setSigningOut(true);
-
-    try {
-      await fetch('/api/logout', { method: 'POST' });
-    } catch {
-      // Tetap lanjutkan logout lokal.
-    }
-
-    await signOut({ callbackUrl: '/?scenario=normal' });
-  }
 
   return (
     <div className="tw-admin-topbarAccount flex items-center gap-4">
@@ -48,16 +30,6 @@ export default function UserMenu({ user }: { user: SessionUser }) {
       >
         {initials(name)}
       </span>
-      <button
-        type="button"
-        onClick={handleSignOut}
-        disabled={signingOut}
-        aria-label="Keluar dari akun"
-        title="Keluar"
-        className="grid size-8 place-items-center rounded-[0.4rem] text-[#65706d] transition hover:bg-[#edf3ef] hover:text-[#173e35] disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        <LogOut size={17} />
-      </button>
     </div>
   );
 }
