@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { ChevronDown, LogOut, PanelLeftClose, X } from 'lucide-react';
+import { signOut } from 'next-auth/react';
 import { parseScenario, scenarioHref } from '@/lib/mpp-data';
 import { cn } from '@/lib/utils';
 import {
@@ -48,7 +49,9 @@ export default function Sidebar({
     ),
   );
 
+  const [signingOut, setSigningOut] = useState(false);
   const [previousPathname, setPreviousPathname] = useState(pathname);
+
   if (previousPathname !== pathname) {
     setPreviousPathname(pathname);
     const activeParents = navItems.filter(
@@ -68,6 +71,18 @@ export default function Sidebar({
       return;
     }
     setOpenMenus((current) => ({ ...current, [href]: !current[href] }));
+  }
+
+  async function handleSignOut() {
+    setSigningOut(true);
+
+    try {
+      await fetch('/api/logout', { method: 'POST' });
+    } catch {
+      // Tetap lanjutkan logout lokal.
+    }
+
+    await signOut({ callbackUrl: '/?scenario=normal' });
   }
 
   return (
@@ -260,12 +275,13 @@ export default function Sidebar({
               compact ? 'px-2' : 'px-3',
             )}
           >
-            <Link
-              href={scenarioHref('/', scenario)}
-              onClick={() => setMobileOpen(false)}
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={signingOut}
               className={cn(
                 navItemClass,
-                'rounded-full border border-[#d4e4de]/45! bg-white/8 px-4 hover:bg-white/15',
+                'rounded-full border border-[#d4e4de]/45! bg-white/8 px-4 hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-60',
                 compact && 'justify-center px-2',
               )}
               aria-label="Keluar"
@@ -273,7 +289,7 @@ export default function Sidebar({
             >
               <LogOut size={19} aria-hidden="true" />
               {!compact && <span>Keluar</span>}
-            </Link>
+            </button>
           </div>
         </div>
       </aside>

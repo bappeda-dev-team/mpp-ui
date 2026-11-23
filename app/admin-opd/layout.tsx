@@ -1,10 +1,28 @@
 import { Suspense, type ReactNode } from 'react';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
+import { getProfile } from '@/lib/profile';
 import AuthenticatedShell from '@/components/admin/authenticated-shell';
 
-export default function AdminOpdLayout({ children }: { children: ReactNode }) {
+export default async function AdminOpdLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const session = await getServerSession(authOptions);
+  const profile = await getProfile(session?.accessToken, session?.tokenType);
+
   return (
     <Suspense fallback={null}>
-      <AuthenticatedShell workspace="admin-opd">{children}</AuthenticatedShell>
+      <AuthenticatedShell
+        workspace="admin-opd"
+        user={{
+          name: profile?.nama ?? session?.user?.name,
+          role: profile?.role ?? session?.user?.role,
+        }}
+      >
+        {children}
+      </AuthenticatedShell>
     </Suspense>
   );
 }
