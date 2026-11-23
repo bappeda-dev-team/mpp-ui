@@ -62,7 +62,7 @@ export default function MasterServiceTypesView({
         ? item.opdId === CURRENT_ADMIN_OPD.id
         : !opdFilter || item.opdId === opdFilter) &&
       (isAdminOpd
-        ? [item.id, item.code, item.name]
+        ? [item.name]
         : [
             item.id,
             item.code,
@@ -201,7 +201,7 @@ export default function MasterServiceTypesView({
               }}
               placeholder={
                 isAdminOpd
-                  ? 'Cari jenis layanan atau kode'
+                  ? 'Cari jenis layanan'
                   : 'Cari jenis layanan, kode, atau IPP'
               }
               aria-label="Cari jenis layanan"
@@ -231,16 +231,16 @@ export default function MasterServiceTypesView({
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <ThNumber>No.</ThNumber>
-              <Th>ID jenis layanan</Th>
+              {!isAdminOpd && <Th>ID jenis layanan</Th>}
               {!isAdminOpd && <Th>IPP</Th>}
-              <Th>Kode layanan</Th>
+              {!isAdminOpd && <Th>Kode layanan</Th>}
               <Th>Nama jenis layanan</Th>
               <Th>Aksi</Th>
             </TableRow>
           </TableHeader>
           <TableBody>
             {visible.length === 0 && (
-              <EmptyState colSpan={isAdminOpd ? 5 : 6} />
+              <EmptyState colSpan={isAdminOpd ? 3 : 6} />
             )}
             {visible.map((item, index) => (
               <TableRow
@@ -249,7 +249,7 @@ export default function MasterServiceTypesView({
                 className="cursor-pointer hover:bg-[#eff7f4] focus-within:bg-[#eff7f4]"
               >
                 <TdNumber>{(currentPage - 1) * pageSize + index + 1}</TdNumber>
-                <Td mono>{item.id}</Td>
+                {!isAdminOpd && <Td mono>{item.id}</Td>}
                 {!isAdminOpd && (
                   <Td className="min-w-40">
                     <span className="block font-medium">
@@ -260,7 +260,7 @@ export default function MasterServiceTypesView({
                     </span>
                   </Td>
                 )}
-                <Td mono>{item.code}</Td>
+                {!isAdminOpd && <Td mono>{item.code}</Td>}
                 <Td className="min-w-52 font-medium">{item.name}</Td>
                 <Td className="whitespace-nowrap">
                   <Link
