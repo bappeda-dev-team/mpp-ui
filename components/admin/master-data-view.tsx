@@ -20,6 +20,7 @@ export default function MasterDataView({
   rows,
   headerAction,
   searchPlaceholder,
+  itemLabel = 'pegawai',
 }: {
   title: string;
   description: string;
@@ -27,6 +28,7 @@ export default function MasterDataView({
   rows: MasterRow[];
   headerAction?: ReactNode;
   searchPlaceholder?: string;
+  itemLabel?: string;
 }) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -93,7 +95,7 @@ export default function MasterDataView({
               <strong className="font-semibold text-foreground">
                 {filteredRows.length}
               </strong>{' '}
-              pegawai
+              {itemLabel}
             </span>
           </div>
         )}
