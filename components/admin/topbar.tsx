@@ -1,17 +1,20 @@
 import { Menu, PanelLeftOpen } from 'lucide-react';
 import Breadcrumb from './breadcrumb';
 import type { AdminWorkspace } from './sidebar-items';
+import UserMenu, { type SessionUser } from './user-menu';
 
 export default function Topbar({
   sidebarOpen,
   onExpandSidebar,
   onOpenMobile,
   workspace,
+  user,
 }: {
   sidebarOpen: boolean;
   onExpandSidebar: () => void;
   onOpenMobile: () => void;
   workspace: AdminWorkspace;
+  user?: SessionUser;
 }) {
   const isAdminOpd = workspace === 'admin-opd';
   const sidebarId = `${workspace}-sidebar`;
@@ -54,22 +57,28 @@ export default function Topbar({
         <Breadcrumb workspace={workspace} />
       </div>
       <div className={'tw-admin-topbarAccount flex items-center gap-4'}>
-        <span
-          className={
-            'tw-admin-accountDetails flex flex-col items-end leading-[1.2] [&_strong]:text-[0.75rem] [&_strong]:font-semibold [&_strong]:text-[#173e35] [&_small]:mt-[0.12rem] [&_small]:text-[0.65rem] [&_small]:text-[#65706d] max-[767px]:hidden'
-          }
-        >
-          <strong>{isAdminOpd ? 'Nadia Puspita' : 'Admin MPP'}</strong>
-          <small>{isAdminOpd ? 'Admin IPP' : 'Super Admin'}</small>
-        </span>
-        <span
-          className={
-            'tw-admin-topbarAvatar grid place-items-center w-8 h-8 rounded-[50%] text-white bg-[#28665d] text-[0.7rem] font-semibold'
-          }
-          aria-label={isAdminOpd ? 'Nadia Puspita, Admin IPP' : 'Super Admin'}
-        >
-          {isAdminOpd ? 'NP' : 'SA'}
-        </span>
+        {user ? (
+          <UserMenu user={user} />
+        ) : (
+          <>
+            <span
+              className={
+                'tw-admin-accountDetails flex flex-col items-end leading-[1.2] [&_strong]:text-[0.75rem] [&_strong]:font-semibold [&_strong]:text-[#173e35] [&_small]:mt-[0.12rem] [&_small]:text-[0.65rem] [&_small]:text-[#65706d] max-[767px]:hidden'
+              }
+            >
+              <strong>{isAdminOpd ? 'Nadia Puspita' : 'Admin MPP'}</strong>
+              <small>{isAdminOpd ? 'Admin IPP' : 'Super Admin'}</small>
+            </span>
+            <span
+              className={
+                'tw-admin-topbarAvatar grid place-items-center w-8 h-8 rounded-[50%] text-white bg-[#28665d] text-[0.7rem] font-semibold'
+              }
+              aria-label={isAdminOpd ? 'Nadia Puspita, Admin IPP' : 'Super Admin'}
+            >
+              {isAdminOpd ? 'NP' : 'SA'}
+            </span>
+          </>
+        )}
       </div>
     </header>
   );
