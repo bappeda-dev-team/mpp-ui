@@ -128,12 +128,6 @@ export const authOptions: NextAuthOptions = {
         role: token.role as string | undefined,
         kodeIpp: (token.kodeIpp as string | null | undefined) ?? null,
       };
-      session.accessToken = token.accessToken as string | undefined;
-      session.tokenType = token.tokenType as string | undefined;
-      session.expiresAt = token.expiresAt as string | undefined;
-      session.loketId = (token.loketId as string | null | undefined) ?? null;
-      session.nomorLoket = (token.nomorLoket as string | null | undefined) ?? null;
-      session.jamMasuk = (token.jamMasuk as string | null | undefined) ?? null;
       return session;
     },
   },
