@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getServerToken } from '@/lib/server-token';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,15 +7,15 @@ const baseUrl =
   process.env.MPP_API_BASE_URL ?? 'https://layananmpp-be-png.zeabur.app';
 
 export async function POST() {
-  const session = await getServerSession(authOptions);
+  const token = await getServerToken();
 
-  if (session?.accessToken) {
+  if (token?.accessToken) {
     try {
       await fetch(`${baseUrl}/api/v1/auth/logout`, {
         method: 'GET',
         headers: {
           Accept: 'application/json',
-          Authorization: `${session.tokenType ?? 'Bearer'} ${session.accessToken}`,
+          Authorization: `${token.tokenType ?? 'Bearer'} ${token.accessToken}`,
         },
         cache: 'no-store',
       });

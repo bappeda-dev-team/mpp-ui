@@ -7,12 +7,6 @@ declare module 'next-auth' {
       role?: string;
       kodeIpp?: string | null;
     } & DefaultSession['user'];
-    accessToken?: string;
-    tokenType?: string;
-    expiresAt?: string;
-    loketId?: string | null;
-    nomorLoket?: string | null;
-    jamMasuk?: string | null;
   }
 
   interface User {

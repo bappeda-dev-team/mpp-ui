@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from 'react';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { getServerToken } from '@/lib/server-token';
 import { getProfile } from '@/lib/profile';
 import AuthenticatedShell from '@/components/admin/authenticated-shell';
 
@@ -10,7 +11,8 @@ export default async function AdminOpdLayout({
   children: ReactNode;
 }) {
   const session = await getServerSession(authOptions);
-  const profile = await getProfile(session?.accessToken, session?.tokenType);
+  const token = await getServerToken();
+  const profile = await getProfile(token?.accessToken, token?.tokenType);
 
   return (
     <Suspense fallback={null}>
