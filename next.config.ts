@@ -9,32 +9,37 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/admin/verifikasi-akun',
-        destination: '/super-admin/verifikasi-admin-opd',
+        destination: '/super-admin/verifikasi-admin-ipp',
         permanent: true,
       },
       {
         source: '/admin-opd/verifikasi-akun',
-        destination: '/super-admin/verifikasi-admin-opd',
+        destination: '/super-admin/verifikasi-admin-ipp',
         permanent: true,
       },
       {
         source: '/admin/kelola-layanan',
-        destination: '/admin-opd/kelola-layanan',
+        destination: '/admin-ipp/kelola-layanan',
         permanent: true,
       },
       {
         source: '/admin/registrasi-loket',
-        destination: '/admin-opd/registrasi-loket',
+        destination: '/admin-ipp/registrasi-loket',
         permanent: true,
       },
       {
         source: '/admin/alokasi-shift',
-        destination: '/admin-opd/alokasi-shift',
+        destination: '/admin-ipp/alokasi-shift',
         permanent: true,
       },
       {
         source: '/admin/rating-masukan',
-        destination: '/admin-opd/rating-masukan',
+        destination: '/admin-ipp/rating-masukan',
+        permanent: true,
+      },
+      {
+        source: '/admin-opd/:path*',
+        destination: '/admin-ipp/:path*',
         permanent: true,
       },
       {

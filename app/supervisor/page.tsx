@@ -12,7 +12,7 @@ export default async function SupervisorRedirect({
 
   redirect(
     scenario
-      ? `/admin-opd?scenario=${encodeURIComponent(scenario)}`
-      : '/admin-opd',
+      ? `/admin-ipp?scenario=${encodeURIComponent(scenario)}`
+      : '/admin-ipp',
   );
 }

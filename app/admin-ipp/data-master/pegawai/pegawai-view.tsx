@@ -14,7 +14,7 @@ import {
 } from '@/components/admin/ui/dialog';
 import { Input } from '@/components/admin/ui/input';
 import { Label } from '@/components/admin/ui/label';
-import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
+import { ADMIN_IPP } from '@/lib/admin-ipp';
 
 type EmployeeRow = { id: string; values: string[] };
 type EmployeeRole = 'Operator' | 'Admin IPP';
@@ -86,7 +86,7 @@ export default function PegawaiView({
     <>
       <MasterDataView
         title="Master Pegawai"
-        description={`Daftar identitas dan role pegawai ${CURRENT_ADMIN_OPD.name} yang mengoperasikan sistem MPP.`}
+        description={`Daftar identitas dan role pegawai ${ADMIN_IPP.name} yang mengoperasikan sistem MPP.`}
         columns={['Nama pegawai', 'NIP', 'Email', 'Role']}
         rows={rows}
         searchPlaceholder="Cari nama, NIP, email, atau role"
@@ -111,7 +111,7 @@ export default function PegawaiView({
             <DialogHeader>
               <DialogTitle>Tambah Pegawai</DialogTitle>
               <DialogDescription>
-                Pegawai baru akan tercatat di {CURRENT_ADMIN_OPD.name}.
+                Pegawai baru akan tercatat di {ADMIN_IPP.name}.
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-5 sm:grid-cols-2">

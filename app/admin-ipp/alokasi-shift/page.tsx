@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
+import { ADMIN_IPP } from '@/lib/admin-ipp';
 import Pagination from '@/components/pagination';
 import {
   Badge,
@@ -218,7 +218,7 @@ const emptyDraft: ShiftDraft = {
   endsAt: '',
   employeeIds: '',
   employeeNames: '',
-  agency: CURRENT_ADMIN_OPD.name,
+  agency: ADMIN_IPP.name,
 };
 
 function getAllocationCount(employeeIds: string) {
@@ -230,7 +230,7 @@ function getAllocationCount(employeeIds: string) {
 
 export default function ShiftAllocationPage() {
   const [shifts, setShifts] = useState(() =>
-    initialShifts.filter((shift) => shift.agency === CURRENT_ADMIN_OPD.name),
+    initialShifts.filter((shift) => shift.agency === ADMIN_IPP.name),
   );
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);

@@ -76,7 +76,7 @@ test('layanan baru Super Admin langsung disetujui, pengajuan Admin IPP menunggu'
     newService,
     newStandards,
     newSchedules,
-    'admin-opd',
+    'admin-ipp',
   );
   assert.equal(submission.statuses[newService.id], 'pending');
   const removed = removeManagedServices(submission, new Set([newService.id]));

@@ -7,7 +7,7 @@ import { ArrowUpRight, Pencil, Plus, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { useServiceTypes } from '@/hooks/use-service-types';
 import { masterOpds, type ServiceType } from '@/lib/service-types';
-import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
+import { ADMIN_IPP } from '@/lib/admin-ipp';
 import type { AdminWorkspace } from './sidebar-items';
 import Pagination from '@/components/pagination';
 import {
@@ -45,7 +45,7 @@ export default function MasterServiceTypesView({
 }) {
   const router = useRouter();
   const { serviceTypes, saveServiceType } = useServiceTypes();
-  const isAdminOpd = workspace === 'admin-opd';
+  const isAdminIpp = workspace === 'admin-ipp';
   const listHref = `/${workspace}/data-master/jenis-layanan`;
   const [query, setQuery] = useState('');
   const [opdFilter, setOpdFilter] = useState('');
@@ -58,10 +58,10 @@ export default function MasterServiceTypesView({
   const normalizedQuery = query.trim().toLowerCase();
   const filtered = serviceTypes.filter(
     (item) =>
-      (isAdminOpd
-        ? item.opdId === CURRENT_ADMIN_OPD.id
+      (isAdminIpp
+        ? item.opdId === ADMIN_IPP.id
         : !opdFilter || item.opdId === opdFilter) &&
-      (isAdminOpd
+      (isAdminIpp
         ? [item.id, item.code, item.name]
         : [
             item.id,
@@ -86,7 +86,7 @@ export default function MasterServiceTypesView({
     setDraft(
       item
         ? { opdId: item.opdId, code: item.code, name: item.name }
-        : { ...emptyDraft, opdId: isAdminOpd ? CURRENT_ADMIN_OPD.id : '' },
+        : { ...emptyDraft, opdId: isAdminIpp ? ADMIN_IPP.id : '' },
     );
     setError('');
     setEditorOpen(true);
@@ -105,10 +105,10 @@ export default function MasterServiceTypesView({
       !code ||
       !name ||
       !masterOpds.some((opd) => opd.id === draft.opdId) ||
-      (isAdminOpd && draft.opdId !== CURRENT_ADMIN_OPD.id)
+      (isAdminIpp && draft.opdId !== ADMIN_IPP.id)
     ) {
       setError(
-        isAdminOpd
+        isAdminIpp
           ? 'Isi kode dan nama jenis layanan.'
           : 'Pilih IPP serta isi kode dan nama jenis layanan.',
       );
@@ -143,8 +143,8 @@ export default function MasterServiceTypesView({
       return;
     }
     setQuery('');
-    const scopedCount = isAdminOpd
-      ? serviceTypes.filter((item) => item.opdId === CURRENT_ADMIN_OPD.id)
+    const scopedCount = isAdminIpp
+      ? serviceTypes.filter((item) => item.opdId === ADMIN_IPP.id)
           .length
       : serviceTypes.length;
     setPage(editingId ? currentPage : Math.ceil((scopedCount + 1) / pageSize));
@@ -167,8 +167,8 @@ export default function MasterServiceTypesView({
             Master Jenis Layanan
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
-            {isAdminOpd
-              ? `Kelola jenis layanan ${CURRENT_ADMIN_OPD.name} sebagai acuan saat menambahkan layanan.`
+            {isAdminIpp
+              ? `Kelola jenis layanan ${ADMIN_IPP.name} sebagai acuan saat menambahkan layanan.`
               : 'Kelola jenis layanan tiap IPP sebagai acuan saat menambahkan layanan.'}
           </p>
         </div>
@@ -200,7 +200,7 @@ export default function MasterServiceTypesView({
                 setPage(1);
               }}
               placeholder={
-                isAdminOpd
+                isAdminIpp
                   ? 'Cari jenis layanan atau kode'
                   : 'Cari jenis layanan, kode, atau IPP'
               }
@@ -208,7 +208,7 @@ export default function MasterServiceTypesView({
               className="h-9 w-full rounded-lg border border-border bg-white pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
             />
           </div>
-          {!isAdminOpd && (
+          {!isAdminIpp && (
             <select
               value={opdFilter}
               onChange={(event) => {
@@ -232,7 +232,7 @@ export default function MasterServiceTypesView({
             <TableRow className="hover:bg-transparent">
               <ThNumber>No.</ThNumber>
               <Th>ID jenis layanan</Th>
-              {!isAdminOpd && <Th>IPP</Th>}
+              {!isAdminIpp && <Th>IPP</Th>}
               <Th>Kode layanan</Th>
               <Th>Nama jenis layanan</Th>
               <Th>Aksi</Th>
@@ -240,7 +240,7 @@ export default function MasterServiceTypesView({
           </TableHeader>
           <TableBody>
             {visible.length === 0 && (
-              <EmptyState colSpan={isAdminOpd ? 5 : 6} />
+              <EmptyState colSpan={isAdminIpp ? 5 : 6} />
             )}
             {visible.map((item, index) => (
               <TableRow
@@ -250,7 +250,7 @@ export default function MasterServiceTypesView({
               >
                 <TdNumber>{(currentPage - 1) * pageSize + index + 1}</TdNumber>
                 <Td mono>{item.id}</Td>
-                {!isAdminOpd && (
+                {!isAdminIpp && (
                   <Td className="min-w-40">
                     <span className="block font-medium">
                       {masterOpds.find((opd) => opd.id === item.opdId)?.name}
@@ -307,13 +307,13 @@ export default function MasterServiceTypesView({
                 {editingId ? 'Ubah Jenis Layanan' : 'Tambah Jenis Layanan'}
               </DialogTitle>
               <DialogDescription>
-                {isAdminOpd
-                  ? `Isi kode dan nama jenis layanan untuk ${CURRENT_ADMIN_OPD.name}.`
+                {isAdminIpp
+                  ? `Isi kode dan nama jenis layanan untuk ${ADMIN_IPP.name}.`
                   : 'Isi IPP, kode layanan, dan nama jenis layanan.'}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-5">
-              {!isAdminOpd && (
+              {!isAdminIpp && (
                 <div className="space-y-1.5">
                   <Label htmlFor="service-type-opd">IPP</Label>
                   <select

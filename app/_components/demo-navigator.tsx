@@ -92,13 +92,13 @@ const modeGroups = [
         matches: (pathname: string) => pathname.startsWith('/operator'),
       },
       {
-        id: 'admin-opd',
+        id: 'admin-ipp',
         label: 'Admin IPP',
-        href: '/admin-opd',
+        href: '/admin-ipp',
         icon: Building2,
         note: 'Kelola satu instansi',
         matches: (pathname: string) =>
-          pathname.startsWith('/admin-opd') ||
+          pathname.startsWith('/admin-ipp') ||
           pathname.startsWith('/supervisor'),
       },
       {

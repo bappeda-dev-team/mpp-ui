@@ -25,7 +25,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   'jenis-layanan': 'Master Jenis Layanan',
   role: 'Master Role',
   pegawai: 'Master Pegawai',
-  'verifikasi-admin-opd': 'Verifikasi Admin IPP',
+  'verifikasi-admin-ipp': 'Verifikasi Admin IPP',
   'verifikasi-layanan': 'Verifikasi Layanan',
   'kelola-layanan': 'Kelola Layanan',
   'registrasi-loket': 'Registrasi Loket',
@@ -40,7 +40,7 @@ const SEGMENT_ICONS: Record<string, LucideIcon> = {
   'jenis-layanan': ListTree,
   role: ShieldCheck,
   pegawai: Users,
-  'verifikasi-admin-opd': UserCheck,
+  'verifikasi-admin-ipp': UserCheck,
   'verifikasi-layanan': ClipboardCheck,
   'kelola-layanan': ListTree,
   'registrasi-loket': Store,
@@ -60,7 +60,7 @@ function formatSegment(segment: string) {
 
 function getBreadcrumbSegments(pathname: string, workspace: AdminWorkspace) {
   const segments = pathname.split('/').filter(Boolean);
-  const root = workspace === 'admin-opd' ? 'admin-opd' : 'super-admin';
+  const root = workspace === 'admin-ipp' ? 'admin-ipp' : 'super-admin';
   const adminIndex = segments.indexOf(root);
   const pageSegments =
     adminIndex >= 0 ? segments.slice(adminIndex + 1) : segments;

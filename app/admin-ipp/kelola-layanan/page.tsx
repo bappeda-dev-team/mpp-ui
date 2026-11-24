@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState, type SubmitEvent } from 'react';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
+import { ADMIN_IPP } from '@/lib/admin-ipp';
 import { useServiceTypes } from '@/hooks/use-service-types';
 import { useServiceCatalog } from '@/hooks/use-service-catalog';
 import { masterOpds } from '@/lib/service-types';
@@ -99,7 +99,7 @@ function Field({
 export default function ManageServicesPage() {
   const { serviceTypes } = useServiceTypes();
   const availableServiceTypes = serviceTypes.filter(
-    (item) => item.opdId === CURRENT_ADMIN_OPD.id,
+    (item) => item.opdId === ADMIN_IPP.id,
   );
   const {
     catalog,
@@ -113,7 +113,7 @@ export default function ManageServicesPage() {
         const serviceType = serviceTypes.find(
           (item) => item.id === service.serviceTypeId,
         );
-        if (!serviceType || serviceType.opdId !== CURRENT_ADMIN_OPD.id)
+        if (!serviceType || serviceType.opdId !== ADMIN_IPP.id)
           return [];
         return [
           {
@@ -274,7 +274,7 @@ export default function ManageServicesPage() {
           days: item.days.trim(),
           hours: item.hours.trim(),
         })),
-        'admin-opd',
+        'admin-ipp',
       );
     } catch {
       toast.error('Layanan belum tersimpan. Coba lagi.');
@@ -543,7 +543,7 @@ export default function ManageServicesPage() {
                   <p className="text-xs text-muted-foreground">
                     Belum ada jenis layanan untuk IPP ini.{' '}
                     <Link
-                      href="/admin-opd/data-master/jenis-layanan"
+                      href="/admin-ipp/data-master/jenis-layanan"
                       className="font-semibold text-primary underline-offset-2 hover:underline"
                     >
                       Tambah di Master Jenis Layanan
@@ -566,7 +566,7 @@ export default function ManageServicesPage() {
                 <Input
                   id="service-opd"
                   readOnly
-                  value={CURRENT_ADMIN_OPD.name}
+                  value={ADMIN_IPP.name}
                 />
               </div>
               <Field label="Nama layanan" htmlFor="service-name">

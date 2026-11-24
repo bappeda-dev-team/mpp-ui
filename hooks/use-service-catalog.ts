@@ -78,7 +78,7 @@ export function useServiceCatalog() {
     service: ServiceRecord,
     standards: ServiceStandard[],
     schedules: ServiceSchedule[],
-    actor: 'super-admin' | 'admin-opd',
+    actor: 'super-admin' | 'admin-ipp',
   ) {
     updateCatalog((current) =>
       saveManagedService(current, service, standards, schedules, actor),

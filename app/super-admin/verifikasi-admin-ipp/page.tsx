@@ -180,7 +180,7 @@ const initialAccounts: AdminAccount[] = [
 
 type Decision = 'approved' | 'rejected';
 
-export default function AdminOpdVerificationPage() {
+export default function AdminIppVerificationPage() {
   const [accounts, setAccounts] = useState(initialAccounts);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);

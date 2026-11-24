@@ -14,6 +14,8 @@ function basicAuthHeader() {
 
 type LoginResponse = {
   success?: boolean;
+  statusCode?: number;
+  message?: string;
   data?: {
     accessToken?: string;
     tokenType?: string;
@@ -27,6 +29,7 @@ type LoginResponse = {
     loketId?: string | null;
     nomorLoket?: string | null;
     jamMasuk?: string | null;
+    retryAfterSeconds?: number;
   };
 };
 
@@ -80,6 +83,13 @@ export const authOptions: NextAuthOptions = {
           .json()
           .catch(() => null)) as LoginResponse | null;
         const data = body?.data;
+
+        if (response.status === 429) {
+          const message =
+            body?.message ??
+            'Terlalu banyak percobaan login. Silakan coba lagi nanti.';
+          throw new Error(`RATE_LIMIT:${message}`);
+        }
 
         if (
           !response.ok ||

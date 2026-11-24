@@ -50,7 +50,13 @@ export default function LoginForm() {
       });
 
       if (!result?.ok) {
-        setError('Email, kata sandi, atau kode captcha salah.');
+        const rateLimitMessage = result?.error?.startsWith('RATE_LIMIT:')
+          ? result.error.slice('RATE_LIMIT:'.length)
+          : null;
+
+        setError(
+          rateLimitMessage ?? 'Email, kata sandi, atau kode captcha salah.',
+        );
         setCaptchaKey((key) => key + 1);
         return;
       }
