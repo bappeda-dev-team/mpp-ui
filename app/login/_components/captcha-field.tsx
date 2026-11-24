@@ -2,12 +2,8 @@
 
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { RefreshCw } from 'lucide-react';
-
-type Captcha = {
-  captchaId: string;
-  image: string;
-  expiresAt?: string;
-};
+import type { Captcha } from '@/services/auth.service';
+import { fetchCaptchaAction } from '../actions';
 
 type Status = 'loading' | 'ready' | 'error';
 
@@ -31,32 +27,23 @@ export default function CaptchaField({
   }, [onCaptchaIdChange]);
 
   useEffect(() => {
-    const controller = new AbortController();
     let cancelled = false;
 
     async function load() {
       captchaIdChangeRef.current?.('');
 
       try {
-        const response = await fetch('/api/captcha', {
-          cache: 'no-store',
-          signal: controller.signal,
-        });
-        const body = await response.json().catch(() => null);
+        const result = await fetchCaptchaAction();
 
-        if (!response.ok || !body?.image) {
-          throw new Error(body?.message ?? 'Captcha tidak tersedia.');
+        if (!result.ok) {
+          throw new Error(result.message);
         }
         if (cancelled) return;
 
-        setCaptcha({
-          captchaId: body.captchaId,
-          image: body.image,
-          expiresAt: body.expiresAt,
-        });
+        setCaptcha(result.captcha);
         setErrorMessage('');
         setStatus('ready');
-        captchaIdChangeRef.current?.(body.captchaId);
+        captchaIdChangeRef.current?.(result.captcha.captchaId);
       } catch (error) {
         if (cancelled) return;
 
@@ -73,7 +60,6 @@ export default function CaptchaField({
 
     return () => {
       cancelled = true;
-      controller.abort();
     };
   }, [refreshKey]);
 
