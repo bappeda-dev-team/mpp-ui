@@ -29,7 +29,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   'verifikasi-layanan': 'Verifikasi Layanan',
   'kelola-layanan': 'Kelola Layanan',
   'registrasi-loket': 'Registrasi Loket',
-  'alokasi-shift': 'Alokasi Shift',
+  'alokasi-shift': 'Penugasan Shift',
   'rating-masukan': 'Rating dan Masukan Pelanggan',
 };
 

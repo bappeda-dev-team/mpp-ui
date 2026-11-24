@@ -317,7 +317,7 @@ export default function ShiftAllocationPage() {
     setCreateConfirmOpen(false);
     setEditorOpen(false);
     toast.success('Shift berhasil ditambahkan', {
-      description: `${draft.name} siap dialokasikan ke pegawai.`,
+      description: `${draft.name} siap ditugaskan kepada pegawai.`,
     });
   }
 
@@ -368,8 +368,8 @@ export default function ShiftAllocationPage() {
     );
     setAllocationConfirmOpen(false);
     setAllocationShiftId(null);
-    toast.success('Pegawai berhasil dialokasikan', {
-      description: `${allocationEmployees.length} pegawai dialokasikan ke ${allocationShift.name}.`,
+    toast.success('Pegawai berhasil ditugaskan', {
+      description: `${allocationEmployees.length} pegawai ditugaskan ke ${allocationShift.name}.`,
     });
   }
 
@@ -378,10 +378,10 @@ export default function ShiftAllocationPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold tracking-[-0.035em]">
-            Alokasi Shift
+            Penugasan Shift
           </h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Atur waktu kerja dan alokasikan pegawai ke setiap shift pelayanan.
+            Atur waktu kerja dan tugaskan pegawai ke setiap shift pelayanan.
           </p>
         </div>
         <button
@@ -395,7 +395,7 @@ export default function ShiftAllocationPage() {
 
       <section
         className="border-table-nav-border! overflow-hidden rounded-xl border bg-white"
-        aria-label="Daftar shift dan alokasi pegawai"
+        aria-label="Daftar shift dan penugasan pegawai"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-[#f7f8fa] px-4 py-3">
           <div className="relative min-w-64 flex-1 sm:max-w-md">
@@ -413,7 +413,7 @@ export default function ShiftAllocationPage() {
               }}
               placeholder="Cari shift atau pegawai"
               className="h-9 w-full rounded-lg border border-border bg-white pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
-              aria-label="Cari alokasi shift"
+              aria-label="Cari penugasan shift"
             />
           </div>
 
@@ -435,7 +435,7 @@ export default function ShiftAllocationPage() {
               <Th>Hari</Th>
               <Th className="text-center">Jam mulai</Th>
               <Th className="text-center">Jam selesai</Th>
-              <Th>Pegawai dialokasikan</Th>
+              <Th>Pegawai ditugaskan</Th>
               <Th className="text-center">Jumlah pegawai</Th>
             </TableRow>
           </TableHeader>
@@ -452,11 +452,11 @@ export default function ShiftAllocationPage() {
                   <button
                     type="button"
                     onClick={() => openAllocation(shift)}
-                    aria-label={`Alokasikan pegawai ke ${shift.name}`}
+                    aria-label={`Tugaskan pegawai ke ${shift.name}`}
                     className="interactive inline-flex h-11 min-w-52 items-center justify-center gap-2 rounded-lg border border-primary bg-primary px-4 text-[15px] font-bold whitespace-nowrap text-primary-foreground shadow-sm hover:border-[#173e35] hover:bg-[#1e514a] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary active:bg-[#173e35]"
                   >
                     <UserPlus size={18} strokeWidth={2.25} aria-hidden="true" />
-                    Alokasikan pegawai
+                    Tugaskan pegawai
                   </button>
                 </Td>
                 <Td className="min-w-36">{shift.days}</Td>
@@ -616,7 +616,7 @@ export default function ShiftAllocationPage() {
                   </div>
                 </div>
                 <p className="text-xs leading-5 text-muted-foreground">
-                  Pegawai dapat dialokasikan setelah shift disimpan.
+                  Pegawai dapat ditugaskan setelah shift disimpan.
                 </p>
               </section>
             </div>
@@ -655,7 +655,7 @@ export default function ShiftAllocationPage() {
             >
               <DialogHeader className="shrink-0 border-b border-border px-5 py-5 pr-16 sm:px-7 sm:py-6 sm:pr-20">
                 <DialogTitle className="text-xl leading-tight font-semibold tracking-[-0.02em]">
-                  Alokasikan Pegawai
+                  Tugaskan Pegawai
                 </DialogTitle>
                 <DialogDescription className="leading-6">
                   Pilih pegawai yang akan bertugas pada shift ini.
@@ -679,7 +679,7 @@ export default function ShiftAllocationPage() {
                         Informasi shift
                       </h3>
                       <p className="text-sm leading-5 text-muted-foreground">
-                        Pastikan jadwal yang akan menerima alokasi sudah benar.
+                        Pastikan jadwal yang akan menerima penugasan sudah benar.
                       </p>
                     </div>
                   </div>
@@ -850,7 +850,7 @@ export default function ShiftAllocationPage() {
                   disabled={allocationEmployeeIds.size === 0}
                   className="interactive h-10 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-[#1e514a] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Tinjau Alokasi
+                  Tinjau Penugasan
                 </button>
               </DialogFooter>
             </form>
@@ -864,7 +864,7 @@ export default function ShiftAllocationPage() {
             <AlertDialogTitle>Simpan shift baru?</AlertDialogTitle>
             <AlertDialogDescription>
               {draft.name} akan disimpan dengan jadwal {draft.days},{' '}
-              {draft.startsAt} - {draft.endsAt}. Pegawai dapat dialokasikan
+              {draft.startsAt} - {draft.endsAt}. Pegawai dapat ditugaskan
               setelah shift tersedia di tabel.
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -886,9 +886,9 @@ export default function ShiftAllocationPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Konfirmasi alokasi pegawai?</AlertDialogTitle>
+            <AlertDialogTitle>Konfirmasi penugasan pegawai?</AlertDialogTitle>
             <AlertDialogDescription>
-              {allocationEmployees.length} pegawai akan dialokasikan ke{' '}
+              {allocationEmployees.length} pegawai akan ditugaskan ke{' '}
               {allocationShift?.name}. Pastikan pilihan sudah sesuai sebelum
               disimpan.
             </AlertDialogDescription>
@@ -899,7 +899,7 @@ export default function ShiftAllocationPage() {
               onClick={confirmAllocation}
               className="bg-primary text-primary-foreground hover:bg-[#1e514a]"
             >
-              Ya, Alokasikan
+              Ya, Tugaskan
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
