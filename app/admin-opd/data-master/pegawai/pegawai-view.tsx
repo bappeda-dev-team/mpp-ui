@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type SubmitEvent } from 'react';
+import { useState, useTransition, type SubmitEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import MasterDataView from '@/components/admin/master-data-view';
@@ -14,30 +15,32 @@ import {
 } from '@/components/admin/ui/dialog';
 import { Input } from '@/components/admin/ui/input';
 import { Label } from '@/components/admin/ui/label';
-import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
+import type { Pegawai } from '@/types/pegawai.type';
+import { createPegawaiAction } from './actions';
 
-type EmployeeRow = { id: string; values: string[] };
-type EmployeeRole = 'Operator' | 'Admin IPP';
 type EmployeeDraft = {
   name: string;
   nip: string;
   email: string;
-  role: EmployeeRole;
+  password: string;
 };
 
 const emptyDraft: EmployeeDraft = {
   name: '',
   nip: '',
   email: '',
-  role: 'Operator',
+  password: '',
 };
 
 export default function PegawaiView({
-  initialRows,
+  pegawai,
+  namaIpp,
 }: {
-  initialRows: EmployeeRow[];
+  pegawai: Pegawai[];
+  namaIpp: string;
 }) {
-  const [rows, setRows] = useState(initialRows);
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
   const [editorOpen, setEditorOpen] = useState(false);
   const [draft, setDraft] = useState<EmployeeDraft>(emptyDraft);
   const [error, setError] = useState('');
@@ -56,29 +59,38 @@ export default function PegawaiView({
     const nip = draft.nip.trim();
     const email = draft.email.trim().toLowerCase();
 
-    if (!name || !/^[0-9]{18}$/.test(nip) || !email) {
-      setError('Lengkapi nama, NIP 18 angka, dan email pegawai.');
+    if (!name || !/^[0-9]{18}$/.test(nip) || !email || !draft.password) {
+      setError('Lengkapi nama, NIP 18 angka, email, dan password pegawai.');
       return;
     }
-    if (rows.some((row) => row.values[1] === nip)) {
+    if (pegawai.some((item) => item.nip === nip)) {
       setError('NIP sudah digunakan oleh pegawai lain.');
       return;
     }
-    if (rows.some((row) => row.values[2].toLowerCase() === email)) {
+    if (pegawai.some((item) => item.email?.toLowerCase() === email)) {
       setError('Email sudah digunakan oleh pegawai lain.');
       return;
     }
 
-    setRows((current) => [
-      {
-        id: crypto.randomUUID(),
-        values: [name, nip, email, draft.role],
-      },
-      ...current,
-    ]);
-    setEditorOpen(false);
-    toast.success('Pegawai berhasil ditambahkan', {
-      description: `${name} masuk ke daftar Master Pegawai.`,
+    startTransition(async () => {
+      try {
+        const result = await createPegawaiAction({
+          nama: name,
+          nip,
+          email,
+          password: draft.password,
+        });
+        if (result.error) {
+          setError(result.error);
+          return;
+        }
+        setEditorOpen(false);
+        setDraft(emptyDraft);
+        toast.success('Pegawai berhasil ditambahkan');
+        router.refresh();
+      } catch {
+        setError('Gagal menghubungi server. Coba lagi.');
+      }
     });
   }
 
@@ -86,9 +98,12 @@ export default function PegawaiView({
     <>
       <MasterDataView
         title="Master Pegawai"
-        description={`Daftar identitas dan role pegawai ${CURRENT_ADMIN_OPD.name} yang mengoperasikan sistem MPP.`}
+        description={`Daftar identitas dan role pegawai ${namaIpp} yang mengoperasikan sistem MPP.`}
         columns={['Nama pegawai', 'NIP', 'Email', 'Role']}
-        rows={rows}
+        rows={pegawai.map((item) => ({
+          id: item.id,
+          values: [item.nama, item.nip || '—', item.email || '—', item.role],
+        }))}
         searchPlaceholder="Cari nama, NIP, email, atau role"
         headerAction={
           <button
@@ -111,7 +126,7 @@ export default function PegawaiView({
             <DialogHeader>
               <DialogTitle>Tambah Pegawai</DialogTitle>
               <DialogDescription>
-                Pegawai baru akan tercatat di {CURRENT_ADMIN_OPD.name}.
+                Pegawai baru akan tercatat di {namaIpp}.
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-5 sm:grid-cols-2">
@@ -156,19 +171,15 @@ export default function PegawaiView({
                 />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="employee-role">Role</Label>
-                <select
-                  id="employee-role"
+                <Label htmlFor="employee-password">Password</Label>
+                <Input
+                  id="employee-password"
+                  type="password"
                   required
-                  value={draft.role}
-                  onChange={(event) =>
-                    updateDraft('role', event.target.value as EmployeeRole)
-                  }
-                  className="h-8 w-full rounded-lg border border-input bg-white px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  <option value="Operator">Operator</option>
-                  <option value="Admin IPP">Admin IPP</option>
-                </select>
+                  autoComplete="new-password"
+                  value={draft.password}
+                  onChange={(event) => updateDraft('password', event.target.value)}
+                />
               </div>
               {error && (
                 <p
@@ -189,9 +200,10 @@ export default function PegawaiView({
               </button>
               <button
                 type="submit"
+                disabled={isPending}
                 className="interactive h-9 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-[#1e514a]"
               >
-                Simpan Pegawai
+                {isPending ? 'Menyimpan...' : 'Simpan Pegawai'}
               </button>
             </DialogFooter>
           </form>
