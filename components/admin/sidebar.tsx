@@ -3,10 +3,9 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { ChevronDown, LogOut, PanelLeftClose, X } from 'lucide-react';
 import { signOut } from 'next-auth/react';
-import { parseScenario, scenarioHref } from '@/lib/mpp-data';
 import { cn } from '@/lib/utils';
 import {
   getNavItems,
@@ -33,8 +32,6 @@ export default function Sidebar({
   workspace: AdminWorkspace;
 }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const scenario = parseScenario(searchParams.get('scenario'));
   const navItems = getNavItems(workspace);
   const isAdminIpp = workspace === 'admin-ipp';
   const rootHref = isAdminIpp ? '/admin-ipp' : '/super-admin';
@@ -82,7 +79,7 @@ export default function Sidebar({
       // Tetap lanjutkan logout lokal.
     }
 
-    await signOut({ callbackUrl: '/?scenario=normal' });
+    await signOut({ callbackUrl: '/' });
   }
 
   return (
@@ -114,7 +111,7 @@ export default function Sidebar({
             )}
           >
             <Link
-              href={scenarioHref(rootHref, scenario)}
+              href={rootHref}
               onClick={() => setMobileOpen(false)}
               className="flex min-w-0 items-center gap-3 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b5dbc5]"
               title={`MPP Kab Ponorogo · ${workspaceLabel}`}
@@ -220,7 +217,7 @@ export default function Sidebar({
                             className="relative before:absolute before:-left-5 before:top-0 before:h-1/2 before:w-5 before:rounded-bl-xl before:border-b before:border-l before:border-[#7fa999]/55 before:content-['']"
                           >
                             <Link
-                              href={scenarioHref(sub.href, scenario)}
+                              href={sub.href}
                               onClick={() => setMobileOpen(false)}
                               aria-current={subActive ? 'page' : undefined}
                               title={sub.label}
@@ -247,7 +244,7 @@ export default function Sidebar({
               return (
                 <Link
                   key={item.href}
-                  href={scenarioHref(item.href, scenario)}
+                  href={item.href}
                   onClick={() => setMobileOpen(false)}
                   aria-current={active ? 'page' : undefined}
                   title={compact ? item.label : undefined}

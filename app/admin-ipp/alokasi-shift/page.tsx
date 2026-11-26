@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState, type SubmitEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import {
+  ArrowLeft,
   CalendarDays,
   ChevronRight,
   ChevronsUpDown,
@@ -39,8 +40,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/admin/ui/dialog';
+import { Button } from '@/components/admin/ui/button';
 import { Input } from '@/components/admin/ui/input';
 import { Label } from '@/components/admin/ui/label';
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from '@/components/admin/ui/native-select';
 import {
   Command,
   CommandEmpty,
@@ -60,27 +66,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/admin/ui/table';
+import { initialCounters } from '../_lib/loket';
 
-type ShiftRecord = {
-  id: string;
-  name: string;
-  days: string;
-  startsAt: string;
-  endsAt: string;
-  employeeIds: string;
-  employeeNames: string;
-  agency: string;
-};
-
-type ShiftDraft = Omit<ShiftRecord, 'id'>;
-
-type EmployeeOption = {
-  id: string;
-  name: string;
-  role: string;
-};
-
-const employeeOptions: EmployeeOption[] = [
+const employeeOptions = [
   { id: 'PGW-003', name: 'Sinta Rahma', role: 'Petugas loket' },
   { id: 'PGW-004', name: 'Raka Aditya', role: 'Petugas verifikasi' },
   { id: 'PGW-006', name: 'Maya Putri', role: 'Petugas loket' },
@@ -88,554 +76,488 @@ const employeeOptions: EmployeeOption[] = [
   { id: 'PGW-022', name: 'Nabila Ayu', role: 'Petugas administrasi' },
 ];
 
-const initialShifts: ShiftRecord[] = [
+const counterOptions = initialCounters.filter(
+  (counter) => counter.agency === ADMIN_IPP.name,
+);
+
+type Placement = { employeeId: string; counterId: string };
+const emptyShift = { name: '', startsAt: '', endsAt: '' };
+type Shift = typeof emptyShift & { id: string; placements: Placement[] };
+type ScheduleDay = { date: string; shifts: Shift[] };
+
+const initialShifts: Shift[] = [
   {
     id: 'SHF-001',
     name: 'Shift Pagi Dukcapil',
-    days: 'Senin–Jumat',
-    startsAt: '07.30',
-    endsAt: '13.00',
-    employeeIds: 'PGW-003, PGW-004',
-    employeeNames: 'Sinta Rahma, Raka Aditya',
-    agency: 'Disdukcapil',
+    startsAt: '07:30',
+    endsAt: '13:00',
+    placements: [
+      { employeeId: 'PGW-003', counterId: 'LKT-001' },
+      { employeeId: 'PGW-004', counterId: 'LKT-002' },
+    ],
   },
   {
     id: 'SHF-002',
     name: 'Shift Siang Dukcapil',
-    days: 'Senin–Jumat',
-    startsAt: '12.30',
-    endsAt: '17.00',
-    employeeIds: 'PGW-006',
-    employeeNames: 'Maya Putri',
-    agency: 'Disdukcapil',
-  },
-  {
-    id: 'SHF-003',
-    name: 'Shift Pagi Perizinan',
-    days: 'Senin–Jumat',
-    startsAt: '07.45',
-    endsAt: '13.15',
-    employeeIds: 'PGW-005, PGW-015',
-    employeeNames: 'Dewi Lestari, Farhan Akbar',
-    agency: 'DPMPTSP',
-  },
-  {
-    id: 'SHF-004',
-    name: 'Shift Siang Perizinan',
-    days: 'Senin–Kamis',
-    startsAt: '12.45',
-    endsAt: '16.30',
-    employeeIds: 'PGW-016',
-    employeeNames: 'Intan Permata',
-    agency: 'DPMPTSP',
-  },
-  {
-    id: 'SHF-005',
-    name: 'Shift Pajak Daerah',
-    days: 'Senin–Jumat',
-    startsAt: '08.00',
-    endsAt: '15.00',
-    employeeIds: 'PGW-007',
-    employeeNames: 'Bagus Wicaksono',
-    agency: 'Bapenda',
-  },
-  {
-    id: 'SHF-006',
-    name: 'Shift Layanan Kesehatan',
-    days: 'Senin–Jumat',
-    startsAt: '08.00',
-    endsAt: '14.30',
-    employeeIds: 'PGW-017, PGW-018',
-    employeeNames: 'Ratih Anggraini, Yoga Prakoso',
-    agency: 'Dinas Kesehatan',
-  },
-  {
-    id: 'SHF-007',
-    name: 'Shift BPJS Pagi',
-    days: 'Senin–Jumat',
-    startsAt: '07.30',
-    endsAt: '13.00',
-    employeeIds: 'PGW-008',
-    employeeNames: 'Nadia Sari',
-    agency: 'BPJS Kesehatan',
-  },
-  {
-    id: 'SHF-008',
-    name: 'Shift BPJS Siang',
-    days: 'Senin–Jumat',
-    startsAt: '12.30',
-    endsAt: '16.30',
-    employeeIds: 'PGW-019',
-    employeeNames: 'Rahmat Hidayat',
-    agency: 'BPJS Kesehatan',
-  },
-  {
-    id: 'SHF-009',
-    name: 'Shift Imigrasi',
-    days: 'Senin–Kamis',
-    startsAt: '08.00',
-    endsAt: '15.00',
-    employeeIds: 'PGW-009',
-    employeeNames: 'Arief Wibowo',
-    agency: 'Kantor Imigrasi',
-  },
-  {
-    id: 'SHF-010',
-    name: 'Shift Pertanahan',
-    days: 'Senin–Jumat',
-    startsAt: '08.00',
-    endsAt: '15.30',
-    employeeIds: 'PGW-010',
-    employeeNames: 'Sari Wulandari',
-    agency: 'Kantor Pertanahan',
-  },
-  {
-    id: 'SHF-011',
-    name: 'Shift Samsat',
-    days: 'Senin–Sabtu',
-    startsAt: '08.00',
-    endsAt: '14.00',
-    employeeIds: 'PGW-011, PGW-020',
-    employeeNames: 'Bima Mahendra, Gilang Ramadhan',
-    agency: 'Samsat',
-  },
-  {
-    id: 'SHF-012',
-    name: 'Shift Utilitas Publik',
-    days: 'Senin–Jumat',
-    startsAt: '08.00',
-    endsAt: '16.00',
-    employeeIds: 'PGW-013, PGW-014',
-    employeeNames: 'Reza Firmansyah, Tania Maharani',
-    agency: 'PLN & PDAM',
+    startsAt: '12:30',
+    endsAt: '17:00',
+    placements: [{ employeeId: 'PGW-006', counterId: '' }],
   },
 ];
 
-const emptyDraft: ShiftDraft = {
-  name: '',
-  days: '',
-  startsAt: '',
-  endsAt: '',
-  employeeIds: '',
-  employeeNames: '',
-  agency: ADMIN_IPP.name,
-};
+const initialDays: ScheduleDay[] = [
+  { date: '2026-11-25', shifts: initialShifts },
+];
+const dayFormatter = new Intl.DateTimeFormat('id-ID', {
+  weekday: 'long',
+  timeZone: 'UTC',
+});
+const dateFormatter = new Intl.DateTimeFormat('id-ID', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
 
-function getAllocationCount(employeeIds: string) {
-  return employeeIds
-    .split(',')
-    .map((id) => id.trim())
-    .filter(Boolean).length;
+function dateLabel(date: string) {
+  return date
+    ? `${dayFormatter.format(new Date(date))}, ${dateFormatter.format(new Date(date))}`
+    : '';
+}
+
+function shiftHours(shift: typeof emptyShift) {
+  return `${shift.startsAt.replace(':', '.')}–${shift.endsAt.replace(':', '.')}`;
 }
 
 export default function ShiftAllocationPage() {
-  const [shifts, setShifts] = useState(() =>
-    initialShifts.filter((shift) => shift.agency === ADMIN_IPP.name),
-  );
+  const [days, setDays] = useState(initialDays);
+  const [selectedDate, setSelectedDate] = useState('');
+  const [dateDialogOpen, setDateDialogOpen] = useState(false);
+  const [newDate, setNewDate] = useState('');
+  const [dateError, setDateError] = useState('');
+  const [shiftDialogOpen, setShiftDialogOpen] = useState(false);
+  const [shiftDraft, setShiftDraft] = useState(emptyShift);
+  const [createConfirmOpen, setCreateConfirmOpen] = useState(false);
+  const [allocationShift, setAllocationShift] = useState<Shift | null>(null);
+  const [placements, setPlacements] = useState<Placement[]>([]);
+  const [allocationConfirmOpen, setAllocationConfirmOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [editorOpen, setEditorOpen] = useState(false);
-  const [draft, setDraft] = useState<ShiftDraft>(emptyDraft);
-  const [createConfirmOpen, setCreateConfirmOpen] = useState(false);
-  const [allocationShiftId, setAllocationShiftId] = useState<string | null>(
-    null,
-  );
-  const [allocationEmployeeIds, setAllocationEmployeeIds] = useState<
-    Set<string>
-  >(new Set());
-  const [allocationConfirmOpen, setAllocationConfirmOpen] = useState(false);
-  const [employeePickerOpen, setEmployeePickerOpen] = useState(false);
 
-  const filteredShifts = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-
-    if (!normalizedQuery) return shifts;
-
-    return shifts.filter((shift) =>
-      [
-        shift.id,
-        shift.name,
-        shift.days,
-        shift.startsAt,
-        shift.endsAt,
-        shift.employeeIds,
-        shift.employeeNames,
-      ].some((value) => value.toLowerCase().includes(normalizedQuery)),
+  const selectedDay = days.find((day) => day.date === selectedDate);
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredShifts = (selectedDay?.shifts ?? []).filter((shift) => {
+    if (!normalizedQuery) return true;
+    const fields = [
+      shift.id,
+      shift.name,
+      shiftHours(shift),
+      ...shift.placements.flatMap(({ employeeId, counterId }) => [
+        employeeId,
+        employeeOptions.find((employee) => employee.id === employeeId)?.name ??
+          '',
+        counterOptions.find((counter) => counter.id === counterId)?.name ?? '',
+      ]),
+    ];
+    return fields.some((field) =>
+      field.toLowerCase().includes(normalizedQuery),
     );
-  }, [query, shifts]);
-
-  const pageCount = Math.max(1, Math.ceil(filteredShifts.length / pageSize));
-  const currentPage = Math.min(page, pageCount);
+  });
+  const currentPage = Math.min(
+    page,
+    Math.max(1, Math.ceil(filteredShifts.length / pageSize)),
+  );
   const visibleShifts = filteredShifts.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
   );
-  const allocationShift = shifts.find(
-    (shift) => shift.id === allocationShiftId,
-  );
-  const allocationEmployees = employeeOptions.filter((employee) =>
-    allocationEmployeeIds.has(employee.id),
-  );
+  const canAssign =
+    placements.length > 0 && placements.every(({ counterId }) => counterId);
 
-  function updateDraft<K extends keyof ShiftDraft>(
-    field: K,
-    value: ShiftDraft[K],
-  ) {
-    setDraft((current) => ({ ...current, [field]: value }));
+  function openDay(date: string) {
+    setSelectedDate(date);
+    setQuery('');
+    setPage(1);
   }
 
-  function openAdd() {
-    setDraft(emptyDraft);
-    setEditorOpen(true);
-  }
-
-  function requestCreateShift(event: SubmitEvent<HTMLFormElement>) {
+  function addDay(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (
-      !draft.name.trim() ||
-      !draft.days.trim() ||
-      !draft.startsAt ||
-      !draft.endsAt
-    ) {
-      toast.error('Lengkapi nama, hari, dan jam shift.');
+    if (!newDate) return;
+    if (days.some((day) => day.date === newDate)) {
+      setDateError('Tanggal ini sudah ada di daftar penugasan.');
       return;
     }
-    setCreateConfirmOpen(true);
-  }
-
-  function createShift() {
-    const nextNumber =
-      Math.max(
-        0,
-        ...shifts.map((shift) => Number(shift.id.replace('SHF-', ''))),
-      ) + 1;
-    setShifts((current) => [
-      ...current,
-      { id: `SHF-${String(nextNumber).padStart(3, '0')}`, ...draft },
-    ]);
-    setCreateConfirmOpen(false);
-    setEditorOpen(false);
-    toast.success('Shift berhasil ditambahkan', {
-      description: `${draft.name} siap ditugaskan kepada pegawai.`,
-    });
-  }
-
-  function openAllocation(shift: ShiftRecord) {
-    setAllocationShiftId(shift.id);
-    setEmployeePickerOpen(false);
-    setAllocationEmployeeIds(
-      new Set(
-        shift.employeeIds
-          .split(',')
-          .map((id) => id.trim())
-          .filter(Boolean),
+    setDays((current) =>
+      [...current, { date: newDate, shifts: [] }].sort((first, second) =>
+        second.date.localeCompare(first.date),
       ),
+    );
+    setDateDialogOpen(false);
+    toast.success(`${dateLabel(newDate)} ditambahkan.`);
+  }
+
+  function saveShift() {
+    const name = shiftDraft.name.trim();
+    if (!selectedDay || !name || !shiftDraft.startsAt || !shiftDraft.endsAt)
+      return;
+    setDays((current) => {
+      const nextId =
+        Math.max(
+          0,
+          ...current.flatMap((day) =>
+            day.shifts.map((shift) => Number(shift.id.slice(4))),
+          ),
+        ) + 1;
+      const shift = {
+        ...shiftDraft,
+        name,
+        id: `SHF-${String(nextId).padStart(3, '0')}`,
+        placements: [],
+      };
+      return current.map((day) =>
+        day.date === selectedDate
+          ? { ...day, shifts: [...day.shifts, shift] }
+          : day,
+      );
+    });
+    setQuery('');
+    setCreateConfirmOpen(false);
+    setShiftDialogOpen(false);
+    toast.success('Shift berhasil ditambahkan.');
+  }
+
+  function toggleEmployee(employeeId: string) {
+    setPlacements((current) =>
+      current.some((placement) => placement.employeeId === employeeId)
+        ? current.filter((placement) => placement.employeeId !== employeeId)
+        : [...current, { employeeId, counterId: '' }],
     );
   }
 
-  function toggleAllocationEmployee(employeeId: string) {
-    setAllocationEmployeeIds((current) => {
-      const next = new Set(current);
-      if (next.has(employeeId)) next.delete(employeeId);
-      else next.add(employeeId);
-      return next;
-    });
-  }
-
-  function requestAllocation(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (allocationEmployeeIds.size === 0) return;
-    setAllocationConfirmOpen(true);
-  }
-
-  function confirmAllocation() {
-    if (!allocationShift) return;
-
-    const employeeIds = allocationEmployees
-      .map((employee) => employee.id)
-      .join(', ');
-    const employeeNames = allocationEmployees
-      .map((employee) => employee.name)
-      .join(', ');
-
-    setShifts((current) =>
-      current.map((shift) =>
-        shift.id === allocationShift.id
-          ? { ...shift, employeeIds, employeeNames }
-          : shift,
+  function saveAllocation() {
+    if (!allocationShift || !canAssign) return;
+    setDays((current) =>
+      current.map((day) =>
+        day.date === selectedDate
+          ? {
+              ...day,
+              shifts: day.shifts.map((shift) =>
+                shift.id === allocationShift.id
+                  ? { ...shift, placements }
+                  : shift,
+              ),
+            }
+          : day,
       ),
     );
     setAllocationConfirmOpen(false);
-    setAllocationShiftId(null);
-    toast.success('Pegawai berhasil ditugaskan', {
-      description: `${allocationEmployees.length} pegawai ditugaskan ke ${allocationShift.name}.`,
-    });
+    setAllocationShift(null);
+    toast.success('Penempatan pegawai berhasil disimpan.');
   }
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
+          {selectedDay && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => openDay('')}
+              className="-ml-2 mb-2"
+            >
+              <ArrowLeft aria-hidden="true" /> Kembali ke daftar tanggal
+            </Button>
+          )}
           <h1 className="text-3xl font-semibold tracking-[-0.035em]">
-            Penugasan Shift
+            {selectedDay ? dateLabel(selectedDate) : 'Penugasan Shift'}
           </h1>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Atur waktu kerja dan tugaskan pegawai ke setiap shift pelayanan.
+          <p className="mt-2 text-sm text-muted-foreground">
+            {selectedDay
+              ? ADMIN_IPP.name
+              : 'Pilih tanggal untuk melihat dan mengatur penempatan pegawai.'}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openAdd}
-          className="interactive inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-[#1e514a]"
-        >
-          <Plus size={16} aria-hidden="true" /> Tambah Shift
-        </button>
+        {selectedDay ? (
+          <Button
+            size="lg"
+            onClick={() => {
+              setShiftDraft(emptyShift);
+              setShiftDialogOpen(true);
+            }}
+          >
+            <Plus aria-hidden="true" /> Tambah Shift
+          </Button>
+        ) : (
+          <Button
+            size="lg"
+            onClick={() => {
+              setNewDate('');
+              setDateError('');
+              setDateDialogOpen(true);
+            }}
+          >
+            <Plus aria-hidden="true" /> Tambah Tanggal
+          </Button>
+        )}
       </header>
 
-      <section
-        className="border-table-nav-border! overflow-hidden rounded-xl border bg-white"
-        aria-label="Daftar shift dan penugasan pegawai"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-[#f7f8fa] px-4 py-3">
-          <div className="relative min-w-64 flex-1 sm:max-w-md">
-            <Search
-              size={15}
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setPage(1);
-              }}
-              placeholder="Cari shift atau pegawai"
-              className="h-9 w-full rounded-lg border border-border bg-white pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
-              aria-label="Cari penugasan shift"
-            />
-          </div>
-
-          <span className="text-xs text-muted-foreground" aria-live="polite">
-            <strong className="font-semibold text-foreground">
-              {filteredShifts.length}
-            </strong>{' '}
-            shift
-          </span>
-        </div>
-
-        <Table className="min-w-270">
-          <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              <ThNumber>No.</ThNumber>
-              <Th>ID shift</Th>
-              <Th>Nama shift</Th>
-              <Th>Aksi</Th>
-              <Th>Hari</Th>
-              <Th className="text-center">Jam mulai</Th>
-              <Th className="text-center">Jam selesai</Th>
-              <Th>Pegawai ditugaskan</Th>
-              <Th className="text-center">Jumlah pegawai</Th>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visibleShifts.length === 0 && <EmptyState colSpan={9} />}
-            {visibleShifts.map((shift, index) => (
-              <TableRow key={shift.id}>
-                <TdNumber>{(currentPage - 1) * pageSize + index + 1}</TdNumber>
-                <Td mono className="font-semibold">
-                  {shift.id}
-                </Td>
-                <Td className="min-w-56 font-medium">{shift.name}</Td>
-                <Td className="min-w-60">
-                  <button
-                    type="button"
-                    onClick={() => openAllocation(shift)}
-                    aria-label={`Tugaskan pegawai ke ${shift.name}`}
-                    className="interactive inline-flex h-11 min-w-52 items-center justify-center gap-2 rounded-lg border border-primary bg-primary px-4 text-[15px] font-bold whitespace-nowrap text-primary-foreground shadow-sm hover:border-[#173e35] hover:bg-[#1e514a] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary active:bg-[#173e35]"
-                  >
-                    <UserPlus size={18} strokeWidth={2.25} aria-hidden="true" />
-                    Tugaskan pegawai
-                  </button>
-                </Td>
-                <Td className="min-w-36">{shift.days}</Td>
-                <Td mono className="text-center">
-                  {shift.startsAt}
-                </Td>
-                <Td mono className="text-center">
-                  {shift.endsAt}
-                </Td>
-                <Td className="min-w-72">
-                  {shift.employeeNames ? (
-                    <>
-                      <span className="block font-medium">
-                        {shift.employeeNames}
-                      </span>
-                      <span className="mt-0.5 block font-mono text-xs text-muted-foreground">
-                        {shift.employeeIds}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="text-sm text-muted-foreground">
-                      Belum ada pegawai
-                    </span>
-                  )}
-                </Td>
-                <Td className="text-center">
-                  <Badge>{getAllocationCount(shift.employeeIds)} pegawai</Badge>
-                </Td>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-
-        <Pagination
-          page={currentPage}
-          pageSize={pageSize}
-          total={filteredShifts.length}
-          onPageChange={setPage}
-          onPageSizeChange={(nextPageSize) => {
-            setPageSize(nextPageSize);
-            setPage(1);
-          }}
-        />
-      </section>
-
-      <Dialog open={editorOpen} onOpenChange={setEditorOpen}>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-hidden p-0 sm:max-w-lg **:data-[slot=dialog-close]:top-4 **:data-[slot=dialog-close]:right-4">
-          <form
-            onSubmit={requestCreateShift}
-            className="flex max-h-[calc(100dvh-2rem)] flex-col"
-          >
-            <DialogHeader className="shrink-0 items-center border-b border-border px-6 pt-8 pb-6 text-center sm:px-8">
-              <span className="mb-2 grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
-                <CalendarDays className="size-6" aria-hidden="true" />
-              </span>
-              <DialogTitle className="text-xl leading-tight font-semibold tracking-tight">
-                Tambah Shift
-              </DialogTitle>
-              <DialogDescription className="max-w-sm leading-6">
-                Atur detail dan jam kerja untuk shift baru.
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="space-y-7 overflow-y-auto px-6 py-6 sm:px-8">
-              <section
-                aria-labelledby="shift-details-heading"
-                className="space-y-4"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-                    1
-                  </span>
-                  <h3
-                    id="shift-details-heading"
-                    className="text-sm font-semibold text-foreground"
-                  >
-                    Detail shift
-                  </h3>
-                </div>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="new-shift-name">Nama shift</Label>
-                    <Input
-                      id="new-shift-name"
-                      required
-                      className="h-11 rounded-xl px-3.5"
-                      placeholder="Contoh: Shift Pagi Dukcapil"
-                      value={draft.name}
-                      onChange={(event) =>
-                        updateDraft('name', event.target.value)
-                      }
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="new-shift-days">Hari</Label>
-                    <Input
-                      id="new-shift-days"
-                      required
-                      className="h-11 rounded-xl px-3.5"
-                      placeholder="Contoh: Senin–Jumat"
-                      value={draft.days}
-                      onChange={(event) =>
-                        updateDraft('days', event.target.value)
-                      }
-                    />
-                  </div>
-                </div>
-              </section>
-
-              <section
-                aria-labelledby="shift-hours-heading"
-                className="space-y-4 border-t border-border pt-6"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-                    2
-                  </span>
-                  <h3
-                    id="shift-hours-heading"
-                    className="text-sm font-semibold text-foreground"
-                  >
-                    Waktu kerja
-                  </h3>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="new-shift-start">Jam mulai</Label>
-                    <Input
-                      id="new-shift-start"
-                      required
-                      type="time"
-                      className="h-11 rounded-xl px-3.5"
-                      value={draft.startsAt.replace('.', ':')}
-                      onChange={(event) =>
-                        updateDraft(
-                          'startsAt',
-                          event.target.value.replace(':', '.'),
-                        )
-                      }
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="new-shift-end">Jam selesai</Label>
-                    <Input
-                      id="new-shift-end"
-                      required
-                      type="time"
-                      className="h-11 rounded-xl px-3.5"
-                      value={draft.endsAt.replace('.', ':')}
-                      onChange={(event) =>
-                        updateDraft(
-                          'endsAt',
-                          event.target.value.replace(':', '.'),
-                        )
-                      }
-                    />
-                  </div>
-                </div>
-                <p className="text-xs leading-5 text-muted-foreground">
-                  Pegawai dapat ditugaskan setelah shift disimpan.
-                </p>
-              </section>
+      {selectedDay ? (
+        <section
+          className="border-table-nav-border! overflow-hidden rounded-xl border bg-white"
+          aria-label="Daftar shift dan penempatan pegawai"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-[#f7f8fa] px-4 py-3">
+            <div className="relative w-full sm:max-w-md">
+              <Search
+                size={15}
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                type="search"
+                aria-label="Cari shift, pegawai, atau loket"
+                placeholder="Cari shift, pegawai, atau loket"
+                value={query}
+                className="h-9 bg-white pl-9"
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setPage(1);
+                }}
+              />
             </div>
-
-            <DialogFooter className="mx-0 mb-0 shrink-0 rounded-none px-6 py-5 sm:flex-col-reverse sm:justify-start sm:px-8">
+            <span className="text-xs text-muted-foreground" aria-live="polite">
+              {filteredShifts.length} shift
+            </span>
+          </div>
+          <Table className="min-w-220">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <ThNumber>No.</ThNumber>
+                <Th>ID shift</Th>
+                <Th>Nama shift</Th>
+                <Th>Jam kerja</Th>
+                <Th>Pegawai dan loket</Th>
+                <Th className="text-center">Jumlah pegawai</Th>
+                <Th>Aksi</Th>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {visibleShifts.length === 0 && <EmptyState colSpan={7} />}
+              {visibleShifts.map((shift, index) => (
+                <TableRow key={shift.id}>
+                  <TdNumber>
+                    {(currentPage - 1) * pageSize + index + 1}
+                  </TdNumber>
+                  <Td mono>{shift.id}</Td>
+                  <Td className="min-w-40 font-medium">{shift.name}</Td>
+                  <Td mono>{shiftHours(shift)}</Td>
+                  <Td className="min-w-56">
+                    {shift.placements.length === 0 ? (
+                      <span className="text-muted-foreground">
+                        Belum ada pegawai
+                      </span>
+                    ) : (
+                      <ul className="space-y-2">
+                        {shift.placements.map(({ employeeId, counterId }) => (
+                          <li key={employeeId}>
+                            <span className="block font-medium">
+                              {employeeOptions.find(
+                                (employee) => employee.id === employeeId,
+                              )?.name ?? employeeId}
+                            </span>
+                            <span className="text-xs text-muted-foreground">
+                              {counterOptions.find(
+                                (counter) => counter.id === counterId,
+                              )?.name ?? 'Loket belum ditentukan'}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </Td>
+                  <Td className="text-center">
+                    <Badge>{shift.placements.length} pegawai</Badge>
+                  </Td>
+                  <Td>
+                    <Button
+                      type="button"
+                      aria-label={`Tugaskan pegawai ke ${shift.name}`}
+                      onClick={() => {
+                        setAllocationShift(shift);
+                        setPlacements(shift.placements);
+                      }}
+                    >
+                      <UserPlus aria-hidden="true" /> Tugaskan pegawai
+                    </Button>
+                  </Td>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <Pagination
+            page={currentPage}
+            pageSize={pageSize}
+            total={filteredShifts.length}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setPage(1);
+            }}
+          />
+        </section>
+      ) : (
+        <ul
+          aria-label="Jadwal per tanggal"
+          className="divide-y overflow-hidden rounded-xl border border-table-nav-border bg-white"
+        >
+          {days.map((day) => (
+            <li key={day.date}>
               <button
                 type="button"
-                onClick={() => setEditorOpen(false)}
-                className="interactive h-9 w-full rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground"
+                onClick={() => openDay(day.date)}
+                className="interactive flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:gap-4 sm:px-5"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                  <CalendarDays size={19} aria-hidden="true" />
+                </span>
+                <time
+                  dateTime={day.date}
+                  className="min-w-0 flex-1 text-sm font-semibold sm:text-base"
+                >
+                  {dateLabel(day.date)}
+                </time>
+                <span className="shrink-0 text-xs text-muted-foreground sm:text-sm">
+                  {day.shifts.length} shift
+                </span>
+                <ChevronRight
+                  size={16}
+                  className="shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <Dialog open={dateDialogOpen} onOpenChange={setDateDialogOpen}>
+        <DialogContent>
+          <form onSubmit={addDay} className="space-y-4">
+            <DialogHeader>
+              <DialogTitle>Tambah Tanggal</DialogTitle>
+              <DialogDescription>
+                Tambahkan hari untuk penugasan shift.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-2">
+              <Label htmlFor="shift-date">Tanggal</Label>
+              <Input
+                id="shift-date"
+                required
+                type="date"
+                value={newDate}
+                aria-invalid={Boolean(dateError)}
+                aria-describedby={dateError ? 'shift-date-error' : undefined}
+                onChange={(event) => {
+                  setNewDate(event.target.value);
+                  setDateError('');
+                }}
+              />
+              {newDate && (
+                <p className="text-sm text-muted-foreground">
+                  {dateLabel(newDate)}
+                </p>
+              )}
+              {dateError && (
+                <p
+                  id="shift-date-error"
+                  role="alert"
+                  className="text-sm text-destructive"
+                >
+                  {dateError}
+                </p>
+              )}
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setDateDialogOpen(false)}
               >
                 Batal
-              </button>
-              <button
-                type="submit"
-                className="interactive flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-[#1e514a]"
+              </Button>
+              <Button type="submit">Tambah Tanggal</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={shiftDialogOpen} onOpenChange={setShiftDialogOpen}>
+        <DialogContent>
+          <form
+            className="space-y-4"
+            onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
+              event.preventDefault();
+              if (!shiftDraft.name.trim()) {
+                toast.error('Nama shift wajib diisi.');
+                return;
+              }
+              setCreateConfirmOpen(true);
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>Tambah Shift</DialogTitle>
+              <DialogDescription>{dateLabel(selectedDate)}</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-2">
+              <Label htmlFor="shift-name">Nama shift</Label>
+              <Input
+                id="shift-name"
+                required
+                value={shiftDraft.name}
+                onChange={(event) =>
+                  setShiftDraft({ ...shiftDraft, name: event.target.value })
+                }
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="shift-start">Jam mulai</Label>
+                <Input
+                  id="shift-start"
+                  required
+                  type="time"
+                  value={shiftDraft.startsAt}
+                  onChange={(event) =>
+                    setShiftDraft({
+                      ...shiftDraft,
+                      startsAt: event.target.value,
+                    })
+                  }
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="shift-end">Jam selesai</Label>
+                <Input
+                  id="shift-end"
+                  required
+                  type="time"
+                  value={shiftDraft.endsAt}
+                  onChange={(event) =>
+                    setShiftDraft({ ...shiftDraft, endsAt: event.target.value })
+                  }
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShiftDialogOpen(false)}
               >
-                Tinjau dan Simpan
-                <ChevronRight className="size-4" aria-hidden="true" />
-              </button>
+                Batal
+              </Button>
+              <Button type="submit">Tinjau Shift</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -644,214 +566,139 @@ export default function ShiftAllocationPage() {
       <Dialog
         open={Boolean(allocationShift)}
         onOpenChange={(open) => {
-          if (!open) setAllocationShiftId(null);
+          if (!open) setAllocationShift(null);
         }}
       >
-        <DialogContent className="max-h-[92dvh] gap-0 overflow-hidden p-0 sm:max-w-2xl **:data-[slot=dialog-close]:top-4 **:data-[slot=dialog-close]:right-4 **:data-[slot=dialog-close]:size-9 **:data-[slot=dialog-close]:rounded-lg">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
           {allocationShift && (
             <form
-              onSubmit={requestAllocation}
-              className="flex max-h-[92dvh] min-h-0 flex-col"
+              className="space-y-5"
+              onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
+                event.preventDefault();
+                if (canAssign) setAllocationConfirmOpen(true);
+              }}
             >
-              <DialogHeader className="shrink-0 border-b border-border px-5 py-5 pr-16 sm:px-7 sm:py-6 sm:pr-20">
-                <DialogTitle className="text-xl leading-tight font-semibold tracking-[-0.02em]">
-                  Tugaskan Pegawai
-                </DialogTitle>
-                <DialogDescription className="leading-6">
-                  Pilih pegawai yang akan bertugas pada shift ini.
+              <DialogHeader>
+                <DialogTitle>Tugaskan Pegawai</DialogTitle>
+                <DialogDescription>
+                  {allocationShift.name} · {dateLabel(selectedDate)} ·{' '}
+                  {shiftHours(allocationShift)}
                 </DialogDescription>
               </DialogHeader>
-
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-7 sm:py-7">
-                <section aria-labelledby="shift-information-heading">
-                  <div className="mb-4 flex items-start gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
-                    >
-                      1
-                    </span>
-                    <div>
-                      <h3
-                        id="shift-information-heading"
-                        className="font-semibold leading-7"
-                      >
-                        Informasi shift
-                      </h3>
-                      <p className="text-sm leading-5 text-muted-foreground">
-                        Pastikan jadwal yang akan menerima penugasan sudah benar.
-                      </p>
-                    </div>
-                  </div>
-
-                  <dl className="grid overflow-hidden rounded-lg border border-border bg-[#f7faf8] sm:grid-cols-[1fr_auto]">
-                    <div className="px-4 py-3.5">
-                      <dt className="text-xs font-medium text-muted-foreground">
-                        Nama shift
-                      </dt>
-                      <dd className="mt-1 font-semibold">
-                        {allocationShift.name}
-                      </dd>
-                    </div>
-                    <div className="border-t border-border px-4 py-3.5 sm:min-w-52 sm:border-t-0 sm:border-l">
-                      <dt className="text-xs font-medium text-muted-foreground">
-                        Jadwal
-                      </dt>
-                      <dd className="mt-1 text-sm font-semibold">
-                        {allocationShift.days}, {allocationShift.startsAt} -{' '}
-                        {allocationShift.endsAt}
-                      </dd>
-                    </div>
-                  </dl>
-                </section>
-
-                <section
-                  aria-labelledby="employee-selection-heading"
-                  className="mt-7 border-t border-border pt-7"
+              <Popover>
+                <PopoverTrigger
+                  render={
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      className="w-full justify-between"
+                    />
+                  }
                 >
-                  <div className="mb-5 flex items-start gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
-                    >
-                      2
-                    </span>
-                    <div>
-                      <h3
-                        id="employee-selection-heading"
-                        className="font-semibold leading-7"
-                      >
-                        Pilih pegawai
-                      </h3>
-                      <p className="text-sm leading-5 text-muted-foreground">
-                        Cari berdasarkan nama, ID pegawai, atau jabatan.
-                      </p>
-                    </div>
-                  </div>
-
-                  <Popover
-                    open={employeePickerOpen}
-                    onOpenChange={setEmployeePickerOpen}
+                  Cari dan pilih pegawai <ChevronsUpDown aria-hidden="true" />
+                </PopoverTrigger>
+                <PopoverContent
+                  align="start"
+                  className="w-(--anchor-width) p-0"
+                >
+                  <Command
+                    filter={(value, search) =>
+                      value.toLowerCase().includes(search.toLowerCase()) ? 1 : 0
+                    }
                   >
-                    <PopoverTrigger
-                      render={
-                        <button
-                          type="button"
-                          aria-label="Buka pencarian pegawai"
-                          className="interactive flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-input bg-white px-3 py-2 text-left text-sm outline-none hover:border-primary/50 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20"
-                        />
-                      }
-                    >
-                      <span
-                        className={
-                          allocationEmployeeIds.size > 0
-                            ? 'font-medium text-foreground'
-                            : 'text-muted-foreground'
-                        }
-                      >
-                        {allocationEmployeeIds.size > 0
-                          ? `${allocationEmployeeIds.size} pegawai dipilih`
-                          : 'Cari dan pilih pegawai'}
-                      </span>
-                      <ChevronsUpDown
-                        size={16}
-                        className="shrink-0 text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                    </PopoverTrigger>
-                    <PopoverContent
-                      align="start"
-                      sideOffset={6}
-                      className="w-(--anchor-width) gap-0 overflow-hidden p-0"
-                    >
-                      <Command
-                        filter={(value, search) =>
-                          value.toLowerCase().includes(search.toLowerCase())
-                            ? 1
-                            : 0
-                        }
-                      >
-                        <CommandInput placeholder="Cari nama, ID, atau jabatan..." />
-                        <CommandList>
-                          <CommandEmpty>Pegawai tidak ditemukan.</CommandEmpty>
-                          <CommandGroup heading="Pegawai tersedia">
-                            {employeeOptions.map((employee) => {
-                              const checked = allocationEmployeeIds.has(
-                                employee.id,
-                              );
-                              return (
-                                <CommandItem
-                                  key={employee.id}
-                                  value={`${employee.name} ${employee.id} ${employee.role}`}
-                                  data-checked={checked}
-                                  onSelect={() =>
-                                    toggleAllocationEmployee(employee.id)
-                                  }
-                                  className="items-start py-2.5"
-                                >
-                                  <span className="min-w-0">
-                                    <span className="block font-medium">
-                                      {employee.name}
-                                    </span>
-                                    <span className="mt-0.5 block text-xs text-muted-foreground">
-                                      {employee.id} · {employee.role}
-                                    </span>
-                                  </span>
-                                </CommandItem>
-                              );
-                            })}
-                          </CommandGroup>
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
-
-                  <div className="mt-4" aria-live="polite">
-                    {allocationEmployees.length > 0 ? (
-                      <div className="flex flex-wrap gap-2">
-                        {allocationEmployees.map((employee) => (
-                          <span
+                    <CommandInput placeholder="Cari nama, ID, atau jabatan..." />
+                    <CommandList>
+                      <CommandEmpty>Pegawai tidak ditemukan.</CommandEmpty>
+                      <CommandGroup>
+                        {employeeOptions.map((employee) => (
+                          <CommandItem
                             key={employee.id}
-                            className="inline-flex h-8 items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 pr-1.5 pl-2.5 text-xs font-semibold text-primary"
+                            value={`${employee.name} ${employee.id} ${employee.role}`}
+                            data-checked={placements.some(
+                              ({ employeeId }) => employeeId === employee.id,
+                            )}
+                            onSelect={() => toggleEmployee(employee.id)}
                           >
-                            {employee.name}
-                            <button
-                              type="button"
-                              onClick={() =>
-                                toggleAllocationEmployee(employee.id)
-                              }
-                              aria-label={`Hapus ${employee.name} dari pilihan`}
-                              className="interactive inline-flex size-6 items-center justify-center rounded-md hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary"
-                            >
-                              <X size={13} aria-hidden="true" />
-                            </button>
-                          </span>
+                            <span>
+                              {employee.name}
+                              <span className="block text-xs text-muted-foreground">
+                                {employee.id} · {employee.role}
+                              </span>
+                            </span>
+                          </CommandItem>
                         ))}
-                      </div>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">
-                        Belum ada pegawai dipilih. Pilih minimal satu pegawai.
-                      </p>
-                    )}
-                  </div>
-                </section>
-              </div>
-
-              <DialogFooter className="mx-0 mb-0 shrink-0 rounded-none px-5 py-4 sm:px-7">
-                <button
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
+              {placements.length > 0 && (
+                <ul className="divide-y rounded-lg border">
+                  {placements.map(({ employeeId, counterId }) => {
+                    const employeeName =
+                      employeeOptions.find(
+                        (employee) => employee.id === employeeId,
+                      )?.name ?? employeeId;
+                    return (
+                      <li
+                        key={employeeId}
+                        className="flex flex-wrap items-center gap-3 p-3"
+                      >
+                        <span className="flex-1 text-sm font-medium">
+                          {employeeName}
+                        </span>
+                        <NativeSelect
+                          aria-label={`Loket untuk ${employeeName}`}
+                          required
+                          value={counterId}
+                          onChange={(event) => {
+                            const nextCounter = event.target.value;
+                            setPlacements((current) =>
+                              current.map((placement) =>
+                                placement.employeeId === employeeId
+                                  ? { ...placement, counterId: nextCounter }
+                                  : placement,
+                              ),
+                            );
+                          }}
+                        >
+                          <NativeSelectOption value="">
+                            Pilih loket
+                          </NativeSelectOption>
+                          {counterOptions.map((counter) => (
+                            <NativeSelectOption
+                              key={counter.id}
+                              value={counter.id}
+                            >
+                              {counter.name}
+                            </NativeSelectOption>
+                          ))}
+                        </NativeSelect>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Hapus ${employeeName}`}
+                          onClick={() => toggleEmployee(employeeId)}
+                        >
+                          <X aria-hidden="true" />
+                        </Button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              <DialogFooter>
+                <Button
                   type="button"
-                  onClick={() => setAllocationShiftId(null)}
-                  className="interactive h-10 rounded-lg border border-border bg-white px-4 text-sm font-semibold"
+                  variant="outline"
+                  onClick={() => setAllocationShift(null)}
                 >
                   Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={allocationEmployeeIds.size === 0}
-                  className="interactive h-10 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-[#1e514a] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Tinjau Penugasan
-                </button>
+                </Button>
+                <Button type="submit" disabled={!canAssign}>
+                  Tugaskan Pegawai
+                </Button>
               </DialogFooter>
             </form>
           )}
@@ -863,17 +710,13 @@ export default function ShiftAllocationPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Simpan shift baru?</AlertDialogTitle>
             <AlertDialogDescription>
-              {draft.name} akan disimpan dengan jadwal {draft.days},{' '}
-              {draft.startsAt} - {draft.endsAt}. Pegawai dapat ditugaskan
-              setelah shift tersedia di tabel.
+              {shiftDraft.name} · {dateLabel(selectedDate)} ·{' '}
+              {shiftHours(shiftDraft)}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Batal</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={createShift}
-              className="bg-primary text-primary-foreground hover:bg-[#1e514a]"
-            >
+            <AlertDialogCancel>Kembali</AlertDialogCancel>
+            <AlertDialogAction onClick={saveShift}>
               Simpan Shift
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -886,20 +729,16 @@ export default function ShiftAllocationPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Konfirmasi penugasan pegawai?</AlertDialogTitle>
+            <AlertDialogTitle>Simpan penempatan pegawai?</AlertDialogTitle>
             <AlertDialogDescription>
-              {allocationEmployees.length} pegawai akan ditugaskan ke{' '}
-              {allocationShift?.name}. Pastikan pilihan sudah sesuai sebelum
-              disimpan.
+              {placements.length} pegawai akan ditugaskan ke{' '}
+              {allocationShift?.name} pada {dateLabel(selectedDate)}.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Kembali</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmAllocation}
-              className="bg-primary text-primary-foreground hover:bg-[#1e514a]"
-            >
-              Ya, Tugaskan
+            <AlertDialogAction onClick={saveAllocation}>
+              Tugaskan Pegawai
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

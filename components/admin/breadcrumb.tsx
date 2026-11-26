@@ -12,7 +12,6 @@ import {
   MessageSquareText,
   ShieldCheck,
   Store,
-  UserCheck,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -21,11 +20,10 @@ import type { AdminWorkspace } from './sidebar-items';
 
 const SEGMENT_LABELS: Record<string, string> = {
   'data-master': 'Data Master',
-  opd: 'Master IPP',
+  ipp: 'Master IPP',
   'jenis-layanan': 'Master Jenis Layanan',
   role: 'Master Role',
   pegawai: 'Master Pegawai',
-  'verifikasi-admin-ipp': 'Verifikasi Admin IPP',
   'verifikasi-layanan': 'Verifikasi Layanan',
   'kelola-layanan': 'Kelola Layanan',
   'registrasi-loket': 'Registrasi Loket',
@@ -36,11 +34,10 @@ const SEGMENT_LABELS: Record<string, string> = {
 const SEGMENT_ICONS: Record<string, LucideIcon> = {
   dashboard: LayoutDashboard,
   'data-master': Database,
-  opd: Building2,
+  ipp: Building2,
   'jenis-layanan': ListTree,
   role: ShieldCheck,
   pegawai: Users,
-  'verifikasi-admin-ipp': UserCheck,
   'verifikasi-layanan': ClipboardCheck,
   'kelola-layanan': ListTree,
   'registrasi-loket': Store,

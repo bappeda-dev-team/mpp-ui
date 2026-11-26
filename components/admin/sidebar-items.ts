@@ -8,7 +8,6 @@ import {
   MessageSquareText,
   ShieldCheck,
   Store,
-  UserCheck,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -30,7 +29,7 @@ export const SUPER_ADMIN_NAV_ITEMS: NavItem[] = [
     label: 'Data Master',
     subItems: [
       {
-        href: '/super-admin/data-master/opd',
+        href: '/super-admin/data-master/ipp',
         icon: Building2,
         label: 'Master IPP',
       },
@@ -50,11 +49,6 @@ export const SUPER_ADMIN_NAV_ITEMS: NavItem[] = [
         label: 'Master Pegawai',
       },
     ],
-  },
-  {
-    href: '/super-admin/verifikasi-admin-ipp',
-    icon: UserCheck,
-    label: 'Verifikasi Admin IPP',
   },
   {
     href: '/super-admin/verifikasi-layanan',
