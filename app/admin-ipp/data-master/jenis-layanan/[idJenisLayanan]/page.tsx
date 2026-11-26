@@ -7,6 +7,6 @@ export default async function ServiceTypeDetailPage({
 }) {
   const { idJenisLayanan } = await params;
   return (
-    <ServiceTypeDetail serviceTypeId={idJenisLayanan} workspace="admin-opd" />
+    <ServiceTypeDetail serviceTypeId={idJenisLayanan} workspace="admin-ipp" />
   );
 }

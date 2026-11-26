@@ -1,5 +1,5 @@
 import { counters } from '@/lib/mpp-data';
-import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
+import { ADMIN_IPP } from '@/lib/admin-ipp';
 import PegawaiView from './pegawai-view';
 
 const counterAgencies: Record<string, string> = {
@@ -45,7 +45,7 @@ export default function MasterPegawaiPage() {
         {
           id: 'nadia-puspita',
           values: [
-            CURRENT_ADMIN_OPD.adminName,
+            ADMIN_IPP.adminName,
             '198806152014022002',
             'nadia.puspita@mpp.go.id',
             'Admin IPP',
@@ -53,7 +53,7 @@ export default function MasterPegawaiPage() {
         },
         ...counters
           .filter(
-            (counter) => counterAgencies[counter.id] === CURRENT_ADMIN_OPD.name,
+            (counter) => counterAgencies[counter.id] === ADMIN_IPP.name,
           )
           .map((counter) => ({
             id: `operator-${counter.id}`,

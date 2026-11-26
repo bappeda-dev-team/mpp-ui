@@ -189,7 +189,7 @@ const initialAccounts: AdminAccount[] = [
 type Decision = 'approved' | 'rejected';
 type PendingDecision = { account: AdminAccount; result: Decision };
 
-export default function AdminOpdVerificationPage() {
+export default function AdminIppVerificationPage() {
   const [accounts, setAccounts] = useState(initialAccounts);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);

@@ -1,4 +1,4 @@
-export const CURRENT_ADMIN_OPD = {
+export const ADMIN_IPP = {
   id: 'IPP-001',
   slug: 'disdukcapil',
   name: 'Disdukcapil',

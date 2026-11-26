@@ -14,7 +14,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
+import { ADMIN_IPP } from '@/lib/admin-ipp';
 import CrudSelectionActions from '@/components/admin/crud-selection-actions';
 import { SelectionCheckbox } from '@/components/admin/selection-controls';
 import Pagination from '@/components/pagination';
@@ -184,7 +184,7 @@ const emptyDraft: CounterDraft = {
   name: '',
   employeeId: '',
   operatorName: '',
-  agency: CURRENT_ADMIN_OPD.name,
+  agency: ADMIN_IPP.name,
   status: 'Offline',
 };
 
@@ -248,7 +248,7 @@ function FormSection({
 export default function CounterRegistrationPage() {
   const [counters, setCounters] = useState(() =>
     initialCounters.filter(
-      (counter) => counter.agency === CURRENT_ADMIN_OPD.name,
+      (counter) => counter.agency === ADMIN_IPP.name,
     ),
   );
   const [query, setQuery] = useState('');

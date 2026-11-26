@@ -7,18 +7,27 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 import { getScenarioCounters, getScenarioData } from '@/lib/mpp-data';
-import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
-import CounterFlowChart from '@/app/admin-opd/_components/counter-flow-chart';
-import DashboardRatingSummary from '@/app/admin-opd/_components/dashboard-rating-summary';
-import VisitorOverviewChart from '@/app/admin-opd/_components/visitor-overview-chart';
+import { getProfile } from '@/lib/profile';
+import { getServerToken } from '@/lib/server-token';
+import CounterFlowChart from '@/app/admin-ipp/_components/counter-flow-chart';
+import DashboardRatingSummary from '@/app/admin-ipp/_components/dashboard-rating-summary';
+import VisitorOverviewChart from '@/app/admin-ipp/_components/visitor-overview-chart';
 
-export default async function AdminOpdPage({
+export default async function AdminIppPage({
   searchParams,
 }: {
   searchParams: Promise<{ scenario?: string | string[] }>;
 }) {
   const query = await searchParams;
+  const [session, token] = await Promise.all([
+    getServerSession(authOptions),
+    getServerToken(),
+  ]);
+  const profile = await getProfile(token?.accessToken, token?.tokenType);
+  const adminName = profile?.nama ?? session?.user?.name ?? 'Admin IPP';
   const scenario = getScenarioData(query.scenario);
   const counters = getScenarioCounters(scenario.id);
   const waitingCount = scenario.serviceQueues
@@ -66,7 +75,7 @@ export default async function AdminOpdPage({
         <div>
           <h1 className="mt-3 max-w-[24ch] text-4xl font-semibold leading-[1.02] tracking-tighter sm:text-5xl">
             Selamat datang,{' '}
-            <span className="text-primary">{CURRENT_ADMIN_OPD.adminName}</span>
+            <span className="text-primary">{adminName}</span>
           </h1>
           <p className="mt-3 text-sm font-medium leading-6 text-zinc-500">
             Operasional instansi hari ini

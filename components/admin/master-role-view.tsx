@@ -24,7 +24,7 @@ import {
 
 const initialRoles = [
   { id: 'super-admin', name: 'Super Admin' },
-  { id: 'admin-opd', name: 'Admin IPP' },
+  { id: 'admin-ipp', name: 'Admin IPP' },
   { id: 'operator', name: 'Operator' },
 ];
 

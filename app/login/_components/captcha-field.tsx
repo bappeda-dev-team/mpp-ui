@@ -1,50 +1,49 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { RefreshCw } from 'lucide-react';
-
-type Captcha = {
-  captchaId: string;
-  image: string;
-  expiresAt?: string;
-};
+import type { Captcha } from '@/services/auth.service';
+import { fetchCaptchaAction } from '../actions';
 
 type Status = 'loading' | 'ready' | 'error';
 
 export default function CaptchaField({
   disabled = false,
+  onCaptchaIdChange,
+  captchaInputProps,
 }: {
   disabled?: boolean;
+  onCaptchaIdChange?: (captchaId: string) => void;
+  captchaInputProps?: ComponentProps<'input'>;
 }) {
   const [captcha, setCaptcha] = useState<Captcha | null>(null);
   const [status, setStatus] = useState<Status>('loading');
   const [errorMessage, setErrorMessage] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
+  const captchaIdChangeRef = useRef(onCaptchaIdChange);
 
   useEffect(() => {
-    const controller = new AbortController();
+    captchaIdChangeRef.current = onCaptchaIdChange;
+  }, [onCaptchaIdChange]);
+
+  useEffect(() => {
     let cancelled = false;
 
     async function load() {
-      try {
-        const response = await fetch('/api/captcha', {
-          cache: 'no-store',
-          signal: controller.signal,
-        });
-        const body = await response.json().catch(() => null);
+      captchaIdChangeRef.current?.('');
 
-        if (!response.ok || !body?.image) {
-          throw new Error(body?.message ?? 'Captcha tidak tersedia.');
+      try {
+        const result = await fetchCaptchaAction();
+
+        if (!result.ok) {
+          throw new Error(result.message);
         }
         if (cancelled) return;
 
-        setCaptcha({
-          captchaId: body.captchaId,
-          image: body.image,
-          expiresAt: body.expiresAt,
-        });
+        setCaptcha(result.captcha);
         setErrorMessage('');
         setStatus('ready');
+        captchaIdChangeRef.current?.(result.captcha.captchaId);
       } catch (error) {
         if (cancelled) return;
 
@@ -53,6 +52,7 @@ export default function CaptchaField({
           error instanceof Error ? error.message : 'Gagal memuat captcha.',
         );
         setStatus('error');
+        captchaIdChangeRef.current?.('');
       }
     }
 
@@ -60,7 +60,6 @@ export default function CaptchaField({
 
     return () => {
       cancelled = true;
-      controller.abort();
     };
   }, [refreshKey]);
 
@@ -80,14 +79,14 @@ export default function CaptchaField({
               Memuat captcha...
             </span>
           )}
-          {status === 'ready' && captcha && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={captcha.image}
-              alt="Gambar kode captcha"
-              className="h-12 w-full object-contain"
-            />
-          )}
+          {status === 'ready' &&
+            captcha && (
+              <img
+                src={captcha.image}
+                alt="Gambar kode captcha"
+                className="h-12 w-full object-contain"
+              />
+            )}
           {status === 'error' && (
             <span className="px-3 text-center text-[12px] font-normal text-(--home-muted)">
               {errorMessage}
@@ -104,20 +103,16 @@ export default function CaptchaField({
           <RefreshCw aria-hidden="true" />
         </button>
       </div>
-      {captcha && (
-        <input type="hidden" name="captchaId" value={captcha.captchaId} />
-      )}
       <input
         type="text"
-        name="captcha"
         autoComplete="off"
         inputMode="text"
         maxLength={8}
         spellCheck={false}
-        required
         disabled={disabled}
         placeholder="Masukkan kode captcha"
-        className="min-h-12 w-full rounded-xl border border-(--home-line) bg-white px-4 text-[13px] font-normal text-(--home-ink) outline-none transition placeholder:text-(--home-muted) focus:border-[#82afa5] focus:ring-3 focus:ring-(--home-accent)/20 disabled:cursor-not-allowed disabled:opacity-60"
+        className="min-h-12 w-full rounded-xl border border-(--home-line) bg-white px-4 text-[13px] font-normal text-(--home-ink) outline-none transition placeholder:text-(--home-muted) focus:border-[#82afa5] focus:ring-3 focus:ring-(--home-accent)/20 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-red-300 aria-invalid:focus:border-red-400 aria-invalid:focus:ring-red-200/60"
+        {...captchaInputProps}
       />
     </div>
   );

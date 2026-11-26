@@ -30,7 +30,7 @@ import {
   visitorDateBounds,
   visitorReferenceDate,
   type VisitorView,
-} from '@/app/admin-opd/_lib/pengunjung';
+} from '@/app/admin-ipp/_lib/pengunjung';
 import { Button } from '@/components/admin/ui/button';
 import { Calendar } from '@/components/admin/ui/calendar';
 import {

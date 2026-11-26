@@ -42,7 +42,7 @@ import {
 import { useServiceTypes } from '@/hooks/use-service-types';
 import { useServiceCatalog } from '@/hooks/use-service-catalog';
 import { masterOpds } from '@/lib/service-types';
-import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
+import { ADMIN_IPP } from '@/lib/admin-ipp';
 import type { AdminWorkspace } from '@/components/admin/sidebar-items';
 import { validateServiceForm } from '@/lib/service-form';
 import StandardProcedureContent from '@/components/admin/standard-procedure-content';
@@ -127,7 +127,7 @@ export default function ServiceTypeDetail({
   const serviceType = serviceTypes.find(
     (item) =>
       item.id === serviceTypeId &&
-      (workspace === 'super-admin' || item.opdId === CURRENT_ADMIN_OPD.id),
+      (workspace === 'super-admin' || item.opdId === ADMIN_IPP.id),
   );
   const agency = masterOpds.find((item) => item.id === serviceType?.opdId);
   const services = catalog.services.filter(

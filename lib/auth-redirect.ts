@@ -1,6 +1,6 @@
 export const roleLabels: Record<string, string> = {
   super_admin: 'Super Admin',
-  admin_opd: 'Admin IPP',
+  admin_ipp: 'Admin IPP',
   operator: 'Operator',
   supervisor: 'Supervisor',
 };
@@ -9,8 +9,8 @@ export function roleDestination(role: string | null | undefined): string {
   switch (role) {
     case 'super_admin':
       return '/super-admin';
-    case 'admin_opd':
-      return '/admin-opd';
+    case 'admin_ipp':
+      return '/admin-ipp';
     default:
       return '/';
   }
