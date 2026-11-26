@@ -77,7 +77,7 @@ const employeeOptions = [
 ];
 
 const counterOptions = initialCounters.filter(
-  (counter) => counter.agency === CURRENT_ADMIN_OPD.name,
+  (counter) => counter.agency === ADMIN_IPP.name,
 );
 
 type Placement = { employeeId: string; counterId: string };
@@ -273,7 +273,7 @@ export default function ShiftAllocationPage() {
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {selectedDay
-              ? CURRENT_ADMIN_OPD.name
+              ? ADMIN_IPP.name
               : 'Pilih tanggal untuk melihat dan mengatur penempatan pegawai.'}
           </p>
         </div>

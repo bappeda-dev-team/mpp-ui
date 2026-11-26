@@ -14,7 +14,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { CURRENT_ADMIN_OPD } from '@/lib/admin-opd';
+import { ADMIN_IPP } from '@/lib/admin-ipp';
 import { initialCounters, type CounterRecord } from '../_lib/loket';
 import CrudSelectionActions from '@/components/admin/crud-selection-actions';
 import { SelectionCheckbox } from '@/components/admin/selection-controls';

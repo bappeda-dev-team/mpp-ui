@@ -22,7 +22,7 @@ export async function createPegawaiAction(input: {
 
   try {
     await createOperator({ nama, nip, email, password: input.password });
-    revalidatePath('/admin-opd/data-master/pegawai');
+    revalidatePath('/admin-ipp/data-master/pegawai');
     return { success: true };
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'Gagal menambahkan pegawai.' };
