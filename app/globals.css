@@ -680,3 +680,10 @@ body:has(.tw-home-home) {
     transform: rotate(360deg);
   }
 }
+
+/* CKEditor content: Tailwind preflight zeroes list padding, so restore the
+   indent to keep bullets/numbers off the left edge. */
+.ck-content ol,
+.ck-content ul {
+  padding-left: 1.5rem;
+}
