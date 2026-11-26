@@ -329,7 +329,7 @@ export default function ShiftAllocationPage() {
               {filteredShifts.length} shift
             </span>
           </div>
-          <Table className="min-w-[880px]">
+          <Table className="min-w-220">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <ThNumber>No.</ThNumber>
