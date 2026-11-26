@@ -8,6 +8,7 @@ import {
   MessageSquareText,
   ShieldCheck,
   Store,
+  UserCheck,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -19,7 +20,7 @@ export type NavItem = {
   subItems?: NavItem[];
 };
 
-export type AdminWorkspace = 'super-admin' | 'admin-opd';
+export type AdminWorkspace = 'super-admin' | 'admin-ipp';
 
 export const SUPER_ADMIN_NAV_ITEMS: NavItem[] = [
   { href: '/super-admin', icon: LayoutDashboard, label: 'Dashboard' },
@@ -51,56 +52,61 @@ export const SUPER_ADMIN_NAV_ITEMS: NavItem[] = [
     ],
   },
   {
+    href: '/super-admin/verifikasi-admin-ipp',
+    icon: UserCheck,
+    label: 'Verifikasi Admin IPP',
+  },
+  {
     href: '/super-admin/verifikasi-layanan',
     icon: ClipboardCheck,
     label: 'Verifikasi Layanan',
   },
 ];
 
-export const ADMIN_OPD_NAV_ITEMS: NavItem[] = [
-  { href: '/admin-opd', icon: LayoutDashboard, label: 'Dashboard' },
+export const ADMIN_IPP_NAV_ITEMS: NavItem[] = [
+  { href: '/admin-ipp', icon: LayoutDashboard, label: 'Dashboard' },
   {
     href: 'data-master',
     icon: Database,
     label: 'Data Master',
     subItems: [
       {
-        href: '/admin-opd/data-master/jenis-layanan',
+        href: '/admin-ipp/data-master/jenis-layanan',
         icon: ListTree,
         label: 'Master Jenis Layanan',
       },
       {
-        href: '/admin-opd/data-master/pegawai',
+        href: '/admin-ipp/data-master/pegawai',
         icon: Users,
         label: 'Master Pegawai',
       },
     ],
   },
   {
-    href: '/admin-opd/kelola-layanan',
+    href: '/admin-ipp/kelola-layanan',
     icon: ListTree,
     label: 'Kelola Layanan',
   },
   {
-    href: '/admin-opd/registrasi-loket',
+    href: '/admin-ipp/registrasi-loket',
     icon: Store,
     label: 'Registrasi Loket',
   },
   {
-    href: '/admin-opd/alokasi-shift',
+    href: '/admin-ipp/alokasi-shift',
     icon: CalendarClock,
-    label: 'Penugasan Shift',
+    label: 'Alokasi Shift',
   },
   {
-    href: '/admin-opd/rating-masukan',
+    href: '/admin-ipp/rating-masukan',
     icon: MessageSquareText,
     label: 'Rating & Masukan',
   },
 ];
 
 export function getNavItems(workspace: AdminWorkspace): NavItem[] {
-  return workspace === 'admin-opd'
-    ? ADMIN_OPD_NAV_ITEMS
+  return workspace === 'admin-ipp'
+    ? ADMIN_IPP_NAV_ITEMS
     : SUPER_ADMIN_NAV_ITEMS;
 }
 
@@ -108,7 +114,7 @@ export function isItemActive(item: NavItem, pathname: string): boolean {
   if (item.subItems)
     return item.subItems.some((child) => isItemActive(child, pathname));
   const isWorkspaceRoot =
-    item.href === '/super-admin' || item.href === '/admin-opd';
+    item.href === '/super-admin' || item.href === '/admin-ipp';
   return (
     pathname === item.href ||
     (!isWorkspaceRoot && pathname.startsWith(`${item.href}/`))

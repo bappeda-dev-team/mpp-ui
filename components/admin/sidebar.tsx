@@ -36,9 +36,9 @@ export default function Sidebar({
   const searchParams = useSearchParams();
   const scenario = parseScenario(searchParams.get('scenario'));
   const navItems = getNavItems(workspace);
-  const isAdminOpd = workspace === 'admin-opd';
-  const rootHref = isAdminOpd ? '/admin-opd' : '/super-admin';
-  const workspaceLabel = isAdminOpd ? 'Admin IPP' : 'Super Admin';
+  const isAdminIpp = workspace === 'admin-ipp';
+  const rootHref = isAdminIpp ? '/admin-ipp' : '/super-admin';
+  const workspaceLabel = isAdminIpp ? 'Admin IPP' : 'Super Admin';
   const sidebarId = `${workspace}-sidebar`;
   const compact = !isOpen && !mobileOpen;
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>(() =>

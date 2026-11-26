@@ -62,7 +62,7 @@ const emptyDraft: CounterDraft = {
   name: '',
   employeeId: '',
   operatorName: '',
-  agency: CURRENT_ADMIN_OPD.name,
+  agency: ADMIN_IPP.name,
   status: 'Offline',
 };
 
@@ -126,7 +126,7 @@ function FormSection({
 export default function CounterRegistrationPage() {
   const [counters, setCounters] = useState(() =>
     initialCounters.filter(
-      (counter) => counter.agency === CURRENT_ADMIN_OPD.name,
+      (counter) => counter.agency === ADMIN_IPP.name,
     ),
   );
   const [query, setQuery] = useState('');

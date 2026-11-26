@@ -1,34 +1,6 @@
 import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
-
-const baseUrl =
-  process.env.MPP_API_BASE_URL ?? 'https://layananmpp-be-png.zeabur.app';
-
-function basicAuthHeader() {
-  const username = process.env.MPP_API_BASIC_USERNAME;
-  const password = process.env.MPP_API_BASIC_PASSWORD;
-
-  if (!username || !password) return undefined;
-  return `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`;
-}
-
-type LoginResponse = {
-  success?: boolean;
-  data?: {
-    accessToken?: string;
-    tokenType?: string;
-    expiresAt?: string;
-    user?: {
-      id?: string;
-      nama?: string;
-      role?: string;
-      kodeIpp?: string | null;
-    };
-    loketId?: string | null;
-    nomorLoket?: string | null;
-    jamMasuk?: string | null;
-  };
-};
+import { loginUser } from '@/services/auth.service';
 
 export const authOptions: NextAuthOptions = {
   session: { strategy: 'jwt' },
@@ -52,56 +24,27 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
-        const headers: Record<string, string> = {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-        };
-        const authorization = basicAuthHeader();
-        if (authorization) headers.Authorization = authorization;
+        const result = await loginUser({
+          email: credentials.email,
+          password: credentials.password,
+          captchaId: credentials.captchaId,
+          captchaAnswer: credentials.captchaAnswer,
+        });
 
-        let response: Response;
-        try {
-          response = await fetch(`${baseUrl}/api/v1/auth/login`, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({
-              email: credentials.email,
-              password: credentials.password,
-              captcha_id: credentials.captchaId,
-              captcha_answer: credentials.captchaAnswer,
-            }),
-            cache: 'no-store',
-          });
-        } catch {
-          throw new Error('Tidak dapat menghubungi layanan autentikasi.');
-        }
-
-        const body = (await response
-          .json()
-          .catch(() => null)) as LoginResponse | null;
-        const data = body?.data;
-
-        if (
-          !response.ok ||
-          !body?.success ||
-          !data?.accessToken ||
-          !data.user?.id
-        ) {
-          return null;
-        }
+        if (!result) return null;
 
         return {
-          id: data.user.id,
-          name: data.user.nama ?? null,
+          id: result.user.id,
+          name: result.user.nama ?? null,
           email: credentials.email,
-          role: data.user.role,
-          kodeIpp: data.user.kodeIpp ?? null,
-          accessToken: data.accessToken,
-          tokenType: data.tokenType,
-          expiresAt: data.expiresAt,
-          loketId: data.loketId ?? null,
-          nomorLoket: data.nomorLoket ?? null,
-          jamMasuk: data.jamMasuk ?? null,
+          role: result.user.role,
+          kodeIpp: result.user.kodeIpp ?? null,
+          accessToken: result.accessToken,
+          tokenType: result.tokenType,
+          expiresAt: result.expiresAt,
+          loketId: result.loketId ?? null,
+          nomorLoket: result.nomorLoket ?? null,
+          jamMasuk: result.jamMasuk ?? null,
         };
       },
     }),

@@ -20,5 +20,5 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/super-admin/:path*', '/admin-opd/:path*'],
+  matcher: ['/super-admin/:path*', '/admin-ipp/:path*'],
 };

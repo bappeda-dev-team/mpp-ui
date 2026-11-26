@@ -134,7 +134,7 @@ export function saveManagedService(
   service: ServiceRecord,
   standards: ServiceStandard[],
   schedules: ServiceSchedule[],
-  actor: 'super-admin' | 'admin-opd',
+  actor: 'super-admin' | 'admin-ipp',
 ): ManagedServiceCatalog {
   const existingStatus = current.statuses[service.id];
   const next = saveCatalogService(current, service, standards, schedules);
@@ -143,7 +143,7 @@ export function saveManagedService(
     statuses: {
       ...current.statuses,
       [service.id]:
-        actor === 'admin-opd' ? 'pending' : (existingStatus ?? 'approved'),
+        actor === 'admin-ipp' ? 'pending' : (existingStatus ?? 'approved'),
     },
   };
 }

@@ -16,7 +16,7 @@ export default function Topbar({
   workspace: AdminWorkspace;
   user?: SessionUser;
 }) {
-  const isAdminOpd = workspace === 'admin-opd';
+  const isAdminIpp = workspace === 'admin-ipp';
   const sidebarId = `${workspace}-sidebar`;
   return (
     <header
@@ -66,16 +66,16 @@ export default function Topbar({
                 'tw-admin-accountDetails flex flex-col items-end leading-[1.2] [&_strong]:text-[0.75rem] [&_strong]:font-semibold [&_strong]:text-[#173e35] [&_small]:mt-[0.12rem] [&_small]:text-[0.65rem] [&_small]:text-[#65706d] max-[767px]:hidden'
               }
             >
-              <strong>{isAdminOpd ? 'Nadia Puspita' : 'Admin MPP'}</strong>
-              <small>{isAdminOpd ? 'Admin IPP' : 'Super Admin'}</small>
+              <strong>{isAdminIpp ? 'Nadia Puspita' : 'Admin MPP'}</strong>
+              <small>{isAdminIpp ? 'Admin IPP' : 'Super Admin'}</small>
             </span>
             <span
               className={
                 'tw-admin-topbarAvatar grid place-items-center w-8 h-8 rounded-[50%] text-white bg-[#28665d] text-[0.7rem] font-semibold'
               }
-              aria-label={isAdminOpd ? 'Nadia Puspita, Admin IPP' : 'Super Admin'}
+              aria-label={isAdminIpp ? 'Nadia Puspita, Admin IPP' : 'Super Admin'}
             >
-              {isAdminOpd ? 'NP' : 'SA'}
+              {isAdminIpp ? 'NP' : 'SA'}
             </span>
           </>
         )}

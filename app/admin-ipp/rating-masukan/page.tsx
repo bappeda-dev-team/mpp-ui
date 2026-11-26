@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
-import { customerReviews } from '@/app/admin-opd/_lib/rating-masukan';
+import { customerReviews } from '@/app/admin-ipp/_lib/rating-masukan';
 import Pagination from '@/components/pagination';
 import {
   EmptyState,

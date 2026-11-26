@@ -3,8 +3,8 @@
 import { useMemo, useState } from 'react';
 import RatingSummaryChart, {
   type RatingSummaryMode,
-} from '@/app/admin-opd/_components/rating-summary-chart';
-import { customerReviews } from '@/app/admin-opd/_lib/rating-masukan';
+} from '@/app/admin-ipp/_components/rating-summary-chart';
+import { customerReviews } from '@/app/admin-ipp/_lib/rating-masukan';
 
 export default function DashboardRatingSummary() {
   const [mode, setMode] = useState<RatingSummaryMode>('service');
