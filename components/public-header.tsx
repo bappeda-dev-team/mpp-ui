@@ -45,14 +45,14 @@ export function PublicHeader() {
         <Link
           href={scenarioHref('/', scenario.id)}
           className="interactive flex min-w-0 items-center gap-3 rounded-xl focus-visible:ring-2 focus-visible:ring-zinc-400"
-          aria-label="Beranda MPP Wakanda"
+          aria-label="Beranda MPP Ponorogo"
         >
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-zinc-950 text-white shadow-sm">
             <Landmark className="size-4.75" strokeWidth={1.8} />
           </span>
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold tracking-[-0.01em]">
-              MPP Kabupaten Wakanda
+              MPP Kabupaten Ponorogo
             </span>
             <span className="block text-xs text-zinc-500">
               Portal pelayanan warga

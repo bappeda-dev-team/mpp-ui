@@ -51,7 +51,7 @@ export async function generateMockTicketPdf(ticket: MockTicket) {
     height: 117.28,
     color: teal,
   });
-  page.drawText('MPP KABUPATEN WAKANDA', {
+  page.drawText('MPP KABUPATEN PONOROGO', {
     x: 32,
     y: 557,
     size: 10,

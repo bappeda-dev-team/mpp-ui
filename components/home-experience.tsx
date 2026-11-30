@@ -167,7 +167,7 @@ export function PublicFooter({
           }
         >
           <Landmark aria-hidden="true" />
-          MPP Kabupaten Wakanda
+          MPP Kabupaten Ponorogo
         </Link>
         <p>Portal pelayanan warga</p>
         <span>Snapshot “{label}”. Bukan layanan pemerintah sebenarnya.</span>
@@ -212,7 +212,7 @@ export function HomeHeader({ scenario }: { scenario: Scenario }) {
           <Landmark aria-hidden="true" />
         </span>
         <span>
-          <strong>MPP Kabupaten Wakanda</strong>
+          <strong>MPP Kabupaten Ponorogo</strong>
           <small>Portal pelayanan warga</small>
         </span>
       </Link>
@@ -339,7 +339,7 @@ export function HomeHero({
           style={reduce ? undefined : { y, scale }}
         >
           <Image
-            src="/images/wakanda-landscape.avif"
+            src="/images/ponorogo-landscape.avif"
             alt=""
             fill
             priority
@@ -365,7 +365,7 @@ export function HomeHero({
             'tw-home-heroEyebrow block text-[10px] font-[650] tracking-[0.17em] mb-5.5 max-[767px]:text-[8px] max-[767px]:tracking-[0.12em] max-[767px]:mb-6 in-[.tw-home-heroDark]:text-white'
           }
         >
-          MAL PELAYANAN PUBLIK KABUPATEN WAKANDA
+          MAL PELAYANAN PUBLIK KABUPATEN PONOROGO
         </span>
         <h1 id="hero-heading">
           Lebih dekat.

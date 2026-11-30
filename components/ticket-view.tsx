@@ -24,7 +24,7 @@ export function TicketView({ number, scenarioId }: { number: string; scenarioId?
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-zinc-950 text-white shadow-sm">
               <Landmark className="size-4.5" strokeWidth={1.8} />
             </span>
-            <span className="min-w-0"><span className="block truncate text-sm font-semibold">MPP Kabupaten Wakanda</span><span className="block text-xs text-zinc-500">Tiket antrean digital</span></span>
+            <span className="min-w-0"><span className="block truncate text-sm font-semibold">MPP Kabupaten Ponorogo</span><span className="block text-xs text-zinc-500">Tiket antrean digital</span></span>
           </Link>
         </header>
 

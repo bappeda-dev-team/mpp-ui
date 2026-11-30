@@ -418,7 +418,7 @@ export default async function Home({
               dengan warga.
             </h2>
             <p>
-              Gedung MPP Kabupaten Wakanda, Lantai 1-2.
+              Gedung MPP Kabupaten Ponorogo, Lantai 1-2.
               <br />
               Senin-Kamis, pukul 08.00-15.30 WIB.
             </p>

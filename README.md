@@ -1,6 +1,6 @@
-# MPP Kabupaten Wakanda
+# MPP Kabupaten Ponorogo
 
-Prototype read-only untuk alur pelayanan Mal Pelayanan Publik Kabupaten Wakanda. Aplikasi ini memperlihatkan perjalanan warga dari portal dan kiosk hingga tiket digital, serta layar operasional untuk operator, display antrean, supervisor, dan admin.
+Prototype read-only untuk alur pelayanan Mal Pelayanan Publik Kabupaten Ponorogo. Aplikasi ini memperlihatkan perjalanan warga dari portal dan kiosk hingga tiket digital, serta layar operasional untuk operator, display antrean, supervisor, dan admin.
 
 ## Fitur
 

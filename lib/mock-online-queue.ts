@@ -19,7 +19,7 @@ export type MockAvailability = {
 export const mockOutlets: readonly MockOutlet[] = [
   {
     id: 'mpp-pusat',
-    name: 'MPP Kabupaten Wakanda',
+    name: 'MPP Kabupaten Ponorogo',
     address: 'Jl. Dr. Sutomo No. 5, Sragen',
     note: 'Gedung utama - seluruh layanan tersedia',
     agencyIds: ['disdukcapil', 'dpmptsp', 'bapenda', 'dinkes', 'bpjs'],

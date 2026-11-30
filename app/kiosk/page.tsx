@@ -122,7 +122,7 @@ export default async function KioskPage({
             </span>
             <span className="min-w-0">
               <span className="block truncate text-sm font-semibold tracking-[-0.02em]">
-                MPP Kabupaten Wakanda
+                MPP Kabupaten Ponorogo
               </span>
               <span className="block text-xs text-zinc-500">
                 Kiosk layanan mandiri

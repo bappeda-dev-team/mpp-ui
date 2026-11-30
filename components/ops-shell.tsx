@@ -49,7 +49,7 @@ export function OpsShell({
             </span>
             <span className="hidden sm:block">
               <span className="block text-[10px] tracking-[0.12em] text-[#9eaaa7]">
-                MPP WAKANDA
+                MPP PONOROGO
               </span>
               <span className="block text-sm">Ruang operasional</span>
             </span>
