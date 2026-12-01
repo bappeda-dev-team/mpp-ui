@@ -26,7 +26,7 @@ export default function NotFound() {
           className={
             'tw-missing-brand flex items-center gap-3 text-inherit no-underline [&_strong]:block [&_strong]:text-[13px] [&_strong]:font-bold [&_strong]:tracking-[-0.025em] [&_small]:block [&_small]:mt-0.5 [&_small]:text-muted [&_small]:text-[12px] max-[440px]:[&_strong]:text-[12px] max-[440px]:[&_small]:text-[11px]'
           }
-          aria-label="Kembali ke Beranda MPP Wakanda"
+          aria-label="Kembali ke Beranda MPP Ponorogo"
         >
           <span
             className={
@@ -36,7 +36,7 @@ export default function NotFound() {
             <Landmark aria-hidden="true" />
           </span>
           <span>
-            <strong>MPP Kabupaten Wakanda</strong>
+            <strong>MPP Kabupaten Ponorogo</strong>
             <small>Portal pelayanan warga</small>
           </span>
         </Link>
@@ -152,7 +152,7 @@ export default function NotFound() {
           'tw-missing-footer w-[min(1240px,calc(100%-96px))] min-h-18.5 m-[0_auto] flex items-center justify-between gap-5 border-t border-t-(--line) text-[#74776f] text-[11px] [&_span:first-child]:text-[#42453e] [&_span:first-child]:font-[650] max-[800px]:w-[min(100%-40px,620px)] max-[800px]:min-h-19.5 max-[800px]:text-[10px] max-[440px]:items-start max-[440px]:flex-col max-[440px]:justify-center max-[440px]:gap-1.25'
         }
       >
-        <span>MPP Kabupaten Wakanda</span>
+        <span>MPP Kabupaten Ponorogo</span>
         <span>Informasi pelayanan yang lebih mudah dijangkau.</span>
       </footer>
     </div>

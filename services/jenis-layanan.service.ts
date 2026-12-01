@@ -1,3 +1,5 @@
+import type { ApiResponse } from '@/types/api-response.type';
+
 export type JadwalLayanan = {
   hari: string;
   jamBuka: string;
@@ -98,13 +100,6 @@ export type PengajuanVerifikasi = {
   submittedAt?: string;
   statusVerifikasi?: string;
   [key: string]: unknown;
-};
-
-type ApiResponse<T> = {
-  statusCode: number;
-  success: boolean;
-  message: string;
-  data: T;
 };
 
 function authorizationHeader(accessToken: string, tokenType?: string) {

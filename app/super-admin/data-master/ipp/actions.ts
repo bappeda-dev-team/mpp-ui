@@ -6,7 +6,7 @@ import { createIpp, type CreateIppInput } from '@/services/ipp.service';
 export async function createIppAction(input: CreateIppInput) {
   try {
     const ipp = await createIpp(input);
-    revalidatePath('/super-admin/data-master/opd');
+    revalidatePath('/super-admin/data-master/ipp');
 
     return { success: true as const, ipp };
   } catch (error) {

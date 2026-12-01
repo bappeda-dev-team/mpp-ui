@@ -1,70 +1,13 @@
-import { counters } from '@/lib/mpp-data';
-import { ADMIN_IPP } from '@/lib/admin-ipp';
+import { getServerToken } from '@/lib/server-token';
+import { getIpps } from '@/services/ipp.service';
+import { getOperators } from '@/services/pegawai.service';
 import PegawaiView from './pegawai-view';
 
-const counterAgencies: Record<string, string> = {
-  '01': 'Disdukcapil',
-  '02': 'Disdukcapil',
-  '03': 'DPMPTSP',
-  '04': 'Disdukcapil',
-  '05': 'Bapenda',
-  '06': 'BPJS Kesehatan',
-};
+export default async function MasterPegawaiPage() {
+  const token = await getServerToken();
+  const [pegawai, ipps] = await Promise.all([getOperators(), getIpps()]);
+  const kodeIpp = token?.kodeIpp;
+  const namaIpp = ipps.find((ipp) => ipp.kodeIpp === kodeIpp)?.ipp;
 
-const operatorDetails: Record<string, { nip: string; email: string }> = {
-  '01': {
-    nip: '199104122019032006',
-    email: 'sinta.rahma@mpp.go.id',
-  },
-  '02': {
-    nip: '199008252018031004',
-    email: 'raka.aditya@mpp.go.id',
-  },
-  '03': {
-    nip: '199306182020122008',
-    email: 'dewi.lestari@mpp.go.id',
-  },
-  '04': {
-    nip: '199209072019032011',
-    email: 'maya.putri@mpp.go.id',
-  },
-  '05': {
-    nip: '198911142017031003',
-    email: 'bagus.wicaksono@mpp.go.id',
-  },
-  '06': {
-    nip: '199507212021122009',
-    email: 'nadia.sari@mpp.go.id',
-  },
-};
-
-export default function MasterPegawaiPage() {
-  return (
-    <PegawaiView
-      initialRows={[
-        {
-          id: 'nadia-puspita',
-          values: [
-            ADMIN_IPP.adminName,
-            '198806152014022002',
-            'nadia.puspita@mpp.go.id',
-            'Admin IPP',
-          ],
-        },
-        ...counters
-          .filter(
-            (counter) => counterAgencies[counter.id] === ADMIN_IPP.name,
-          )
-          .map((counter) => ({
-            id: `operator-${counter.id}`,
-            values: [
-              counter.operator,
-              operatorDetails[counter.id].nip,
-              operatorDetails[counter.id].email,
-              'Operator',
-            ],
-          })),
-      ]}
-    />
-  );
+  return <PegawaiView pegawai={pegawai} namaIpp={namaIpp ?? kodeIpp ?? 'IPP Anda'} />;
 }

@@ -97,7 +97,7 @@ export default async function OperatorPage({
             </span>
             <span className="min-w-0">
               <span className="block truncate text-sm font-semibold tracking-[-0.01em]">
-                MPP Kabupaten Wakanda
+                MPP Kabupaten Ponorogo
               </span>
               <span className="block text-xs text-zinc-500">
                 Meja kerja operator loket

@@ -36,7 +36,7 @@ export default async function DisplayPage({ searchParams }: { searchParams: Prom
               <Landmark className="size-4.75" strokeWidth={1.8} />
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-sm font-semibold tracking-[-0.01em]">MPP Kabupaten Wakanda</span>
+              <span className="block truncate text-sm font-semibold tracking-[-0.01em]">MPP Kabupaten Ponorogo</span>
               <span className="block text-xs text-zinc-500">Display antrean / Zona A</span>
             </span>
           </Link>

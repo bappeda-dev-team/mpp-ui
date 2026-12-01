@@ -114,7 +114,7 @@ export default async function LocationHoursPage({
               >
                 Tujuan kunjungan
               </span>
-              <strong>Gedung MPP Kabupaten Wakanda.</strong>
+              <strong>Gedung MPP Kabupaten Ponorogo.</strong>
               <p>Lantai 1–2 · Kiosk dan helpdesk di lobi utama.</p>
               <div
                 className={

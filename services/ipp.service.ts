@@ -1,3 +1,5 @@
+import type { ApiResponse } from '@/types/api-response.type';
+
 export type Ipp = {
   id: string;
   kodeIpp: string;
@@ -28,19 +30,6 @@ export type IppAvailability = {
   jenisLayanan: string;
 };
 
-type IppListResponse = {
-  statusCode: number;
-  success: boolean;
-  message: string;
-  data: Ipp[];
-};
-
-type IppResponse = Omit<IppListResponse, 'data'> & { data: Ipp };
-
-type IppAvailabilityResponse = Omit<IppListResponse, 'data'> & {
-  data: IppAvailability;
-};
-
 export async function getIpps(): Promise<Ipp[]> {
   const baseUrl = process.env.MPP_API_BASE_URL;
 
@@ -48,26 +37,21 @@ export async function getIpps(): Promise<Ipp[]> {
     throw new Error('MPP_API_BASE_URL belum dikonfigurasi.');
   }
 
-  try {
-    const response = await fetch(`${baseUrl.replace(/\/$/, '')}/api/v1/ipp`, {
-      cache: 'no-store',
-    });
+  const response = await fetch(`${baseUrl.replace(/\/$/, '')}/api/v1/ipp`, {
+    cache: 'no-store',
+  });
 
-    if (!response.ok) {
-      throw new Error(`Gagal mengambil data IPP: ${response.status}.`);
-    }
-
-    const result = (await response.json()) as IppListResponse;
-
-    if (!result.success || !Array.isArray(result.data)) {
-      throw new Error(result.message || 'Respons data IPP tidak valid.');
-    }
-
-    return result.data;
-  } catch (error) {
-    console.error('Gagal mengambil data IPP.', error);
-    throw error;
+  if (!response.ok) {
+    throw new Error(`Gagal mengambil data IPP: ${response.status}.`);
   }
+
+  const result = (await response.json()) as ApiResponse<Ipp[]>;
+
+  if (!result.success || !Array.isArray(result.data)) {
+    throw new Error(result.message || 'Respons data IPP tidak valid.');
+  }
+
+  return result.data;
 }
 
 export async function createIpp(input: CreateIppInput): Promise<Ipp> {
@@ -101,9 +85,9 @@ export async function createIpp(input: CreateIppInput): Promise<Ipp> {
       cache: 'no-store',
     });
 
-    const result = (await response.json().catch(() => null)) as
-      | IppResponse
-      | null;
+    const result = (await response
+      .json()
+      .catch(() => null)) as ApiResponse<Ipp> | null;
 
     if (!response.ok || !result?.success || !result.data) {
       throw new Error(
@@ -146,7 +130,7 @@ export async function checkIppAvailability(
       throw new Error(`Gagal memeriksa ketersediaan IPP: ${response.status}.`);
     }
 
-    const result = (await response.json()) as IppAvailabilityResponse;
+    const result = (await response.json()) as ApiResponse<IppAvailability>;
 
     if (!result.success || !result.data) {
       throw new Error(

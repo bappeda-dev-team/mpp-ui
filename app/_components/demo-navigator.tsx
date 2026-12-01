@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import {
   Building2,
   Check,
@@ -22,19 +22,6 @@ import {
   ExpandableContent,
   ExpandableTrigger,
 } from '@/components/admin/ui/expandable';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/admin/ui/select';
-import {
-  getScenarioData,
-  parseScenario,
-  scenarioHref,
-  scenarios,
-} from '@/lib/mpp-data';
 import { cn } from '@/lib/utils';
 
 type DemoMode = {
@@ -147,11 +134,7 @@ export function DemoNavigator({ activePath }: { activePath?: string }) {
   const [expanded, setExpanded] = React.useState(false);
   const detectedPathname = usePathname();
   const pathname = activePath ?? detectedPathname;
-  const router = useRouter();
-  const searchParams = useSearchParams();
   const activeMode = resolveActiveMode(pathname);
-  const currentScenario = parseScenario(searchParams.get('scenario'));
-  const scenarioData = getScenarioData(currentScenario);
   const activeIndex = modes.findIndex((mode) => mode.id === activeMode.id);
   const activeGroup =
     modeGroups.find((group) =>
@@ -166,12 +149,6 @@ export function DemoNavigator({ activePath }: { activePath?: string }) {
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, []);
-
-  function changeScenario(value: string) {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('scenario', value);
-    router.push(`${detectedPathname}?${params.toString()}`);
-  }
 
   return (
     <div
@@ -310,7 +287,7 @@ export function DemoNavigator({ activePath }: { activePath?: string }) {
                         <Link
                           key={mode.id}
                           aria-current={isActive ? 'page' : undefined}
-                          href={scenarioHref(mode.href, currentScenario)}
+                          href={mode.href}
                           className={cn(
                             'tw-demo-modeLink border-[#d2e0dd] bg-[rgb(255_255_255/62%)] text-[#4f5a57] [transition:color_180ms_ease,background-color_180ms_ease,transform_180ms_ease,box-shadow_180ms_ease] [&:hover]:border-[#9ebfb7] [&:hover]:bg-[rgb(255_255_255/92%)] [&:hover]:text-[#143f38] [&:hover]:shadow-[0_7px_16px_rgb(40_102_93/8%)] [&:hover]:transform-[translateY(-1px)] focus-visible:[outline:2px_solid_#28665d] focus-visible:-outline-offset-2',
                             'interactive group flex min-h-14 items-center gap-3 rounded-xl border px-2.5 py-2 outline-none',
@@ -355,65 +332,6 @@ export function DemoNavigator({ activePath }: { activePath?: string }) {
               ))}
             </nav>
 
-            <div
-              className={cn(
-                'tw-demo-scenario border-[#b8cec9]',
-                'mt-3 border-t pt-3',
-              )}
-            >
-              <label
-                htmlFor="demo-scenario"
-                className="mb-2 block text-xs font-medium text-[#4f5a57]"
-              >
-                Skenario data
-              </label>
-              <Select
-                value={currentScenario}
-                onValueChange={(value) => changeScenario(String(value))}
-              >
-                <SelectTrigger
-                  id="demo-scenario"
-                  className={cn(
-                    'tw-demo-selectTrigger border-[#8fb9af] bg-[rgb(255_255_255/88%)] text-[#143f38] focus-visible:border-[#28665d] focus-visible:ring-[rgb(40_102_93/22%)]',
-                    'h-10 w-full rounded-xl px-3 shadow-xs',
-                  )}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent
-                  align="end"
-                  className={cn(
-                    'tw-demo-selectContent [--color-zinc-50:#f7f8fa] [--color-zinc-100:#f0f2f1] [--color-zinc-200:#d9e1df] [--color-zinc-300:#c0cbc8] [--color-zinc-400:#8a9894] [--color-zinc-500:#65706d] [--color-zinc-600:#4f5a57] [--color-zinc-700:#35413e] [--color-zinc-800:#243530] [--color-zinc-900:#1e514a] [--color-zinc-950:#143f38] scheme-light border-[#c8ddd7] bg-[#ffffff] text-[#143f38] ring-[rgb(30_81_74/12%)]',
-                    'rounded-xl',
-                  )}
-                >
-                  {scenarios.map((scenario) => (
-                    <SelectItem
-                      key={scenario.id}
-                      value={scenario.id}
-                      className={
-                        'tw-demo-selectItem text-[#35413e] focus:bg-[#edf6f3] focus:text-[#143f38]'
-                      }
-                    >
-                      {scenario.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <div
-                className={cn(
-                  'tw-demo-snapshot border border-[rgb(255_255_255/76%)] border-solid bg-[linear-gradient(145deg,rgb(255_255_255/82%),rgb(220_237_234/66%))] shadow-[inset_0_1px_0_#ffffff]',
-                  'mt-2 rounded-xl px-3 py-2.5',
-                )}
-              >
-                <p className="text-[11px] font-medium leading-4 text-[#35413e]">
-                  {scenarioData.description}
-                </p>
-                <p className="tabular mt-1 text-[10px] text-[#8a9894]">
-                  Snapshot {scenarioData.updatedAt}
-                </p>
-              </div>
-            </div>
           </ExpandableContent>
         </ExpandableCard>
       </Expandable>
