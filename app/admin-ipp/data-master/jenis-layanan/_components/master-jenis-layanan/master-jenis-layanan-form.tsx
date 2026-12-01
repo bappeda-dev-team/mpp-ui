@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -16,12 +16,16 @@ import {
 } from '@/components/admin/ui/dialog';
 import { Input } from '@/components/admin/ui/input';
 import { Label } from '@/components/admin/ui/label';
-import { createJenisLayananAction } from '../../actions';
+import {
+  createJenisLayananAction,
+  updateJenisLayananAction,
+} from '../../actions';
 import {
   createJenisLayananSchema,
   type CreateJenisLayananFormValues,
   type CreateJenisLayananValues,
 } from './master-jenis-layanan-schema';
+import type { JenisLayananByIpp } from '@/services/jenis-layanan.service';
 
 const fieldErrorClass = 'text-[11px] font-normal text-red-700';
 const selectClass =
@@ -38,6 +42,7 @@ const HARI = [
 ];
 
 const defaultValues: CreateJenisLayananFormValues = {
+  kodeGerai: '',
   jenisLayanan: '',
   kuota: '',
   jadwal: [{ hari: '', jamBuka: '', jamTutup: '' }],
@@ -45,11 +50,13 @@ const defaultValues: CreateJenisLayananFormValues = {
 
 export default function JenisLayananForm({
   kodeIpp,
+  item,
   open,
   onOpenChange,
   onSuccess,
 }: {
   kodeIpp: string;
+  item?: JenisLayananByIpp;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
@@ -60,6 +67,7 @@ export default function JenisLayananForm({
     register,
     control,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<CreateJenisLayananFormValues, unknown, CreateJenisLayananValues>(
     {
@@ -69,24 +77,50 @@ export default function JenisLayananForm({
       reValidateMode: 'onChange',
     },
   );
+  useEffect(() => {
+    if (open) {
+      reset(
+        item
+          ? {
+              kodeGerai: item.kodeGerai,
+              jenisLayanan: item.jenisLayanan,
+              kuota: String(item.kuota),
+              jadwal: item.jadwal.map((schedule) => ({
+                hari: schedule.hari,
+                jamBuka: schedule.jamBuka,
+                jamTutup: schedule.jamTutup,
+              })),
+            }
+          : defaultValues,
+      );
+    }
+  }, [item, open, reset]);
   const { fields, append, remove } = useFieldArray({ control, name: 'jadwal' });
 
   const onSubmit = handleSubmit(async (values) => {
     setError('');
 
-    const result = await createJenisLayananAction({
-      kodeIpp,
-      jenisLayanan: values.jenisLayanan,
-      kuota: values.kuota,
-      jadwal: values.jadwal,
-    });
+    const result = item
+      ? await updateJenisLayananAction(item.id, {
+          kodeIpp,
+          kodeGerai: values.kodeGerai,
+          jenisLayanan: values.jenisLayanan,
+          kuota: values.kuota,
+          jadwal: values.jadwal,
+        })
+      : await createJenisLayananAction({
+          kodeIpp,
+          jenisLayanan: values.jenisLayanan,
+          kuota: values.kuota,
+          jadwal: values.jadwal,
+        });
 
     if (!result.success) {
       setError(result.message);
       return;
     }
 
-    toast.success('Jenis layanan berhasil ditambahkan', {
+    toast.success(item ? 'Jenis layanan berhasil diubah' : 'Jenis layanan berhasil ditambahkan', {
       description: `${result.data.jenisLayanan} tersimpan untuk ${result.data.namaIpp}.`,
     });
     onOpenChange(false);
@@ -99,13 +133,31 @@ export default function JenisLayananForm({
       <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
         <form onSubmit={onSubmit} className="flex min-h-0 flex-col" noValidate>
           <DialogHeader className="shrink-0 border-b border-border px-5 py-5">
-            <DialogTitle>Tambah Jenis Layanan</DialogTitle>
+             <DialogTitle>{item ? 'Ubah Jenis Layanan' : 'Tambah Jenis Layanan'}</DialogTitle>
             <DialogDescription>
-              Isi nama, kuota, dan jadwal layanan untuk IPP Anda.
+               {item
+                 ? 'Ubah kode gerai, nama, kuota, dan jadwal layanan.'
+                 : 'Isi nama, kuota, dan jadwal layanan untuk IPP Anda.'}
             </DialogDescription>
           </DialogHeader>
 
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5">
+            {item && (
+              <div className="space-y-1.5">
+                <Label htmlFor="jenis-layanan-kode-gerai">Kode gerai</Label>
+                <Input
+                  id="jenis-layanan-kode-gerai"
+                  disabled={isSubmitting}
+                  aria-invalid={Boolean(errors.kodeGerai)}
+                  {...register('kodeGerai')}
+                />
+                {errors.kodeGerai && (
+                  <p role="alert" className={fieldErrorClass}>
+                    {errors.kodeGerai.message}
+                  </p>
+                )}
+              </div>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor="jenis-layanan-name">Nama jenis layanan</Label>
               <Input
@@ -256,7 +308,7 @@ export default function JenisLayananForm({
               disabled={isSubmitting}
               className="interactive h-9 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-[#1e514a] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isSubmitting ? 'Menyimpan...' : 'Simpan Jenis Layanan'}
+               {isSubmitting ? 'Menyimpan...' : item ? 'Simpan Perubahan' : 'Simpan Jenis Layanan'}
             </button>
           </DialogFooter>
         </form>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -16,13 +16,14 @@ import {
 import { Input } from '@/components/admin/ui/input';
 import { Label } from '@/components/admin/ui/label';
 import { Textarea } from '@/components/admin/ui/textarea';
-import { createLayananAction } from '../../actions';
+import { createLayananAction, updateLayananAction } from '../../actions';
 import {
   createLayananSchema,
   type CreateLayananFormValues,
   type CreateLayananValues,
 } from './jenis-layanan-schema';
 import LayananTataCaraCKEditor from './jenis-layanan-tata-cara-ckeditor';
+import type { LayananByJenis } from '@/services/jenis-layanan.service';
 
 const fieldErrorClass = 'text-[11px] font-normal text-red-700';
 const listTextareaClass = 'min-h-24 bg-white px-3 py-2.5 leading-6';
@@ -43,11 +44,13 @@ const defaultValues: CreateLayananFormValues = {
 
 export default function LayananForm({
   jenisId,
+  item,
   open,
   onOpenChange,
   onSuccess,
 }: {
   jenisId: string;
+  item?: LayananByJenis;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
@@ -58,6 +61,7 @@ export default function LayananForm({
     control,
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<CreateLayananFormValues, unknown, CreateLayananValues>({
     resolver: zodResolver(createLayananSchema),
@@ -66,17 +70,48 @@ export default function LayananForm({
     reValidateMode: 'onChange',
   });
 
+  useEffect(() => {
+    if (!open) return;
+    reset(
+      item
+        ? {
+            layanan: item.layanan,
+            deskripsi: item.deskripsi,
+            estimasiDurasi: String(item.estimasiDurasi),
+            persyaratan: {
+              permohonanBaru: item.persyaratan.permohonanBaru.join('\n'),
+              perpanjanganIzin: item.persyaratan.perpanjanganIzin.join('\n'),
+            },
+            standarPelayanan: {
+              tataCara: item.standarPelayanan.tataCara[0]?.includes('<')
+                ? item.standarPelayanan.tataCara[0]
+                : item.standarPelayanan.tataCara.join('\n'),
+              waktuPenyelesaian: item.standarPelayanan.waktuPenyelesaian,
+              biaya: item.standarPelayanan.biaya,
+              produkLayanan: item.standarPelayanan.produkLayanan,
+              pengelolaanPengaduan: item.standarPelayanan.pengelolaanPengaduan,
+            },
+          }
+        : defaultValues,
+    );
+  }, [item, open, reset]);
+
   const onSubmit = handleSubmit(async (values) => {
     setError('');
 
-    const result = await createLayananAction({ jenisId, ...values });
+    const result = item
+      ? await updateLayananAction(item.id, {
+          jenisId,
+          ...values,
+        })
+      : await createLayananAction({ jenisId, ...values });
 
     if (!result.success) {
       setError(result.message);
       return;
     }
 
-    toast.success('Layanan berhasil ditambahkan', {
+    toast.success(item ? 'Layanan berhasil diubah' : 'Layanan berhasil ditambahkan', {
       description: `${result.data.layanan} masuk ke daftar layanan.`,
     });
     onOpenChange(false);
@@ -89,9 +124,11 @@ export default function LayananForm({
       <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
         <form onSubmit={onSubmit} className="flex min-h-0 flex-col" noValidate>
           <DialogHeader className="shrink-0 border-b border-border px-5 py-5">
-            <DialogTitle>Tambah Layanan</DialogTitle>
+            <DialogTitle>{item ? 'Ubah Layanan' : 'Tambah Layanan'}</DialogTitle>
             <DialogDescription>
-              Lengkapi informasi, persyaratan, dan standar pelayanan.
+              {item
+                ? 'Perbarui informasi, persyaratan, dan standar pelayanan.'
+                : 'Lengkapi informasi, persyaratan, dan standar pelayanan.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -131,7 +168,9 @@ export default function LayananForm({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="layanan-estimasi">Estimasi durasi (menit)</Label>
+                <Label htmlFor="layanan-estimasi">
+                  Estimasi durasi (menit)
+                </Label>
                 <Input
                   id="layanan-estimasi"
                   type="number"
@@ -151,7 +190,7 @@ export default function LayananForm({
             </section>
 
             <section className="space-y-4">
-              <h3 className="text-sm font-semibold">Persyaratan</h3>
+              <h3 className="text-sm font-semibold">1. Persyaratan</h3>
 
               <div className="space-y-1.5">
                 <Label htmlFor="layanan-permohonan">
@@ -187,11 +226,9 @@ export default function LayananForm({
             </section>
 
             <section className="space-y-4">
-              <h3 className="text-sm font-semibold">Standar pelayanan</h3>
-
               <div className="space-y-1.5">
                 <Label htmlFor="layanan-tatacara">
-                  Tata cara{' '}
+                  2. Tata cara{' '}
                   <span className="font-normal text-muted-foreground">
                     (tulis langkah-langkahnya)
                   </span>
@@ -216,12 +253,12 @@ export default function LayananForm({
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="layanan-waktu">Waktu penyelesaian</Label>
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="layanan-waktu">3. Waktu penyelesaian</Label>
                   <Input
                     id="layanan-waktu"
                     disabled={isSubmitting}
-                    placeholder="Contoh: 5 hari kerja"
+                    placeholder="Contoh: 5 hari"
                     aria-invalid={Boolean(
                       errors.standarPelayanan?.waktuPenyelesaian,
                     )}
@@ -233,26 +270,26 @@ export default function LayananForm({
                     </p>
                   )}
                 </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="layanan-biaya">Biaya</Label>
-                  <Input
-                    id="layanan-biaya"
-                    disabled={isSubmitting}
-                    placeholder="Contoh: Gratis"
-                    aria-invalid={Boolean(errors.standarPelayanan?.biaya)}
-                    {...register('standarPelayanan.biaya')}
-                  />
-                  {errors.standarPelayanan?.biaya && (
-                    <p role="alert" className={fieldErrorClass}>
-                      {errors.standarPelayanan.biaya.message}
-                    </p>
-                  )}
-                </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="layanan-produk">Produk layanan</Label>
+                <Label htmlFor="layanan-biaya">4. Biaya</Label>
+                <Input
+                  id="layanan-biaya"
+                  disabled={isSubmitting}
+                  placeholder="Contoh: Gratis"
+                  aria-invalid={Boolean(errors.standarPelayanan?.biaya)}
+                  {...register('standarPelayanan.biaya')}
+                />
+                {errors.standarPelayanan?.biaya && (
+                  <p role="alert" className={fieldErrorClass}>
+                    {errors.standarPelayanan.biaya.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="layanan-produk">5. Produk layanan</Label>
                 <Input
                   id="layanan-produk"
                   disabled={isSubmitting}
@@ -268,16 +305,22 @@ export default function LayananForm({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="layanan-pengaduan">Pengelolaan pengaduan</Label>
-                <Textarea
-                  id="layanan-pengaduan"
-                  disabled={isSubmitting}
-                  className="min-h-20 bg-white px-3 py-2.5 leading-6"
-                  placeholder="Mekanisme pengaduan"
-                  aria-invalid={Boolean(
-                    errors.standarPelayanan?.pengelolaanPengaduan,
+                <Label htmlFor="layanan-pengaduan">
+                  6. Pengelolaan pengaduan
+                </Label>
+                <Controller
+                  control={control}
+                  name="standarPelayanan.pengelolaanPengaduan"
+                  render={({ field }) => (
+                    <LayananTataCaraCKEditor
+                      value={field.value}
+                      onChange={field.onChange}
+                      disabled={isSubmitting}
+                      invalid={Boolean(
+                        errors.standarPelayanan?.pengelolaanPengaduan,
+                      )}
+                    />
                   )}
-                  {...register('standarPelayanan.pengelolaanPengaduan')}
                 />
                 {errors.standarPelayanan?.pengelolaanPengaduan && (
                   <p role="alert" className={fieldErrorClass}>
@@ -311,7 +354,7 @@ export default function LayananForm({
               disabled={isSubmitting}
               className="interactive h-9 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-[#1e514a] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isSubmitting ? 'Menyimpan...' : 'Simpan Layanan'}
+              {isSubmitting ? 'Menyimpan...' : item ? 'Simpan Perubahan' : 'Simpan Layanan'}
             </button>
           </DialogFooter>
         </form>

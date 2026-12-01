@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { getLocalTimeZone } from '@/lib/date';
 import { getProfile } from '@/lib/profile';
 import { getServerToken } from '@/lib/server-token';
 import {
@@ -29,7 +28,6 @@ export async function GET(
     const [items, layanan] = await Promise.all([
       getJenisLayananByKodeIpp(
         kodeIpp,
-        getLocalTimeZone(),
         token?.accessToken,
         token?.tokenType,
       ),
@@ -47,7 +45,7 @@ export async function GET(
 
     return NextResponse.json({
       success: true,
-      data: { item, layanan },
+      data: { item: { ...item, kodeIpp }, layanan },
     });
   } catch (error) {
     return NextResponse.json(

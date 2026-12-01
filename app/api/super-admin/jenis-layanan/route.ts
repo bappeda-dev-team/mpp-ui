@@ -1,15 +1,12 @@
 import { NextResponse } from 'next/server';
-import { getLocalTimeZone } from '@/lib/date';
 import { getIpps } from '@/services/ipp.service';
 import { getJenisLayananByKodeIpp } from '@/services/jenis-layanan.service';
 import { getServerToken } from '@/lib/server-token';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: Request) {
+export async function GET() {
   const token = await getServerToken();
-  const { searchParams } = new URL(request.url);
-  const tanggal = searchParams.get('tanggal') ?? getLocalTimeZone();
 
   try {
     const ipps = await getIpps();
@@ -18,7 +15,6 @@ export async function GET(request: Request) {
         ipp,
         jenisLayanan: await getJenisLayananByKodeIpp(
           ipp.kodeIpp,
-          tanggal,
           token?.accessToken,
           token?.tokenType,
         ),

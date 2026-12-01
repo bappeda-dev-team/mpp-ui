@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server';
-import { getLocalTimeZone } from '@/lib/date';
 import { getProfile } from '@/lib/profile';
 import { getServerToken } from '@/lib/server-token';
 import { getJenisLayananByKodeIpp } from '@/services/jenis-layanan.service';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: Request) {
+export async function GET() {
   const token = await getServerToken();
   const profile = await getProfile(token?.accessToken, token?.tokenType);
   const kodeIpp = profile?.kodeIpp;
@@ -18,13 +17,9 @@ export async function GET(request: Request) {
     );
   }
 
-  const { searchParams } = new URL(request.url);
-  const tanggal = searchParams.get('tanggal') ?? getLocalTimeZone();
-
   try {
     const items = await getJenisLayananByKodeIpp(
       kodeIpp,
-      tanggal,
       token?.accessToken,
       token?.tokenType,
     );

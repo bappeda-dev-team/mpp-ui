@@ -12,6 +12,7 @@ export const jadwalSchema = z.object({
 });
 
 export const createJenisLayananSchema = z.object({
+  kodeGerai: z.string().trim().max(30, 'Kode gerai maksimal 30 karakter.'),
   jenisLayanan: z
     .string()
     .trim()

@@ -148,7 +148,7 @@ export default function LayananTataCaraCKEditor({
 
   return (
     <div
-      className={`overflow-hidden rounded-lg border bg-white focus-within:ring-2 focus-within:ring-primary/35 ${
+      className={`overflow-hidden rounded-lg border bg-white focus-within:ring-2 focus-within:ring-primary/35 [&_.ck-editor__editable]:min-h-[360px] ${
         invalid ? 'border-red-400' : 'border-border'
       }`}
     >
@@ -158,10 +158,23 @@ export default function LayananTataCaraCKEditor({
           data={value}
           disabled={disabled}
           config={ck.config}
+          onReady={(editor) => {
+            const insertTable = Array.from(editor.ui.view.toolbar.items)
+              .find((item) => {
+                const itemWithButton = item as {
+                  buttonView?: { label?: string };
+                };
+                return itemWithButton.buttonView?.label === 'Insert table';
+              }) as { panelPosition?: string } | undefined;
+
+            if (insertTable) {
+              insertTable.panelPosition = 's';
+            }
+          }}
           onChange={(_event, editor) => onChange(editor.getData())}
         />
       ) : (
-        <div className="min-h-36" />
+        <div className="min-h-[360px]" />
       )}
     </div>
   );

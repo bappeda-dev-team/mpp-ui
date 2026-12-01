@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Fragment, useState, type SubmitEvent } from 'react';
+import { Fragment, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
@@ -12,7 +12,7 @@ import {
   Pencil,
   Plus,
   Send,
-  Trash2,
+  ShieldCheck,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -36,68 +36,61 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/admin/ui/dialog';
-import { Input } from '@/components/admin/ui/input';
-import { Label } from '@/components/admin/ui/label';
+import { Textarea } from '@/components/admin/ui/textarea';
 import type {
   JenisLayananByIpp,
   LayananByJenis,
 } from '@/services/jenis-layanan.service';
 import { submitJenisLayananAction } from '../../actions';
 import LayananForm from './jenis-layanan-form';
-import { TataCaraContent } from './jenis-layanan-tata-cara-ckeditor';
+import JenisLayananForm from '../master-jenis-layanan/master-jenis-layanan-form';
+import StandardPelayananTable from '@/components/admin/standard-pelayanan-table';
 
 const outlineButton =
   'interactive inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-border bg-white px-3 text-sm font-semibold text-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
-const dangerButton =
-  'interactive inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-3 text-sm font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600';
 const primaryButton =
   'interactive inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-[#1e514a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
-const emptyTypeDraft = { code: '', name: '' };
+type VerificationStatus = 'approved' | 'rejected';
 
 export default function JenisLayananDetail({
   item,
   layanan,
   onRefresh,
+  onVerify,
+  listHref = '/admin-ipp/data-master/jenis-layanan',
+  showSubmissionAction = true,
+  showVerificationAction = false,
+  readOnly = false,
 }: {
   item: JenisLayananByIpp;
   layanan: LayananByJenis[];
   onRefresh?: () => void;
+  onVerify?: (status: VerificationStatus, catatan: string) => Promise<void>;
+  listHref?: string;
+  showSubmissionAction?: boolean;
+  showVerificationAction?: boolean;
+  readOnly?: boolean;
 }) {
   const shouldReduceMotion = useReducedMotion();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [typeEditorOpen, setTypeEditorOpen] = useState(false);
-  const [typeDraft, setTypeDraft] = useState(emptyTypeDraft);
-  const [typeError, setTypeError] = useState('');
+  const [typeEditorKey] = useState(0);
   const [addLayananOpen, setAddLayananOpen] = useState(false);
   const [addLayananKey, setAddLayananKey] = useState(0);
+  const [editingLayanan, setEditingLayanan] = useState<LayananByJenis | null>(null);
+  const [editingLayananKey, setEditingLayananKey] = useState(0);
   const [ajukanTarget, setAjukanTarget] = useState<LayananByJenis | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const listHref = '/admin-ipp/data-master/jenis-layanan';
-
-  function unavailable(action: string) {
-    toast('Penyimpanan belum tersedia', {
-      description: `Endpoint ${action} belum tersedia di backend.`,
-    });
-  }
-
-  function openTypeEditor() {
-    setTypeDraft({ code: item.kodeGerai, name: item.jenisLayanan });
-    setTypeError('');
-    setTypeEditorOpen(true);
-  }
-
-  function saveType(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!typeDraft.code.trim() || !typeDraft.name.trim()) {
-      setTypeError('Isi kode dan nama jenis layanan.');
-      return;
-    }
-    setTypeEditorOpen(false);
-    unavailable('ubah jenis layanan');
-  }
-
+  const [verifying, setVerifying] = useState(false);
+  const [verificationChoiceOpen, setVerificationChoiceOpen] = useState(false);
+  const [rejectionOpen, setRejectionOpen] = useState(false);
+  const [catatan, setCatatan] = useState('');
+  const [catatanError, setCatatanError] = useState('');
+  const isVerified = item.status === 'approved';
+  const isRejected = item.status === 'rejected';
+  const isPending = item.status === 'pending';
   async function confirmAjukan() {
     setSubmitting(true);
     const result = await submitJenisLayananAction(item.id);
@@ -117,6 +110,32 @@ export default function JenisLayananDetail({
     });
   }
 
+  async function confirmVerification(
+    status: VerificationStatus,
+    note: string,
+  ) {
+    if (!onVerify || isVerified || isRejected) return;
+
+    setVerifying(true);
+    try {
+      await onVerify(status, note);
+      setVerificationChoiceOpen(false);
+      setRejectionOpen(false);
+      toast.success(
+        status === 'rejected'
+          ? 'Layanan berhasil ditolak.'
+          : 'Layanan berhasil diverifikasi.',
+      );
+    } catch (error) {
+      toast.error('Gagal memverifikasi layanan.', {
+        description:
+          error instanceof Error ? error.message : 'Silakan coba lagi nanti.',
+      });
+    } finally {
+      setVerifying(false);
+    }
+  }
+
   return (
     <div className="space-y-6 pb-8">
       <header className="space-y-4">
@@ -133,7 +152,8 @@ export default function JenisLayananDetail({
               Jenis layanan
             </p>
             <h1 className="mt-1 text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">
-              {item.jenisLayanan} . {item.kodeGerai} ·{' '} {item.namaIpp} · {layanan.length} layanan
+              {item.jenisLayanan} . {item.kodeGerai} · {item.namaIpp} ·{' '}
+              {layanan.length} layanan
             </h1>
             <p className="mt-2 font-bold tracking-wider text-sm text-foreground/75">
               Kuota {item.kuota} pemohon · Jam aktif{' '}
@@ -141,18 +161,6 @@ export default function JenisLayananDetail({
               {item.jadwal[0]?.jamTutup ?? '-'} · Estimasi durasi{' '}
               {layanan[0]?.estimasiDurasi ?? '-'} menit
             </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={openTypeEditor} className={outlineButton}>
-              <Pencil size={15} aria-hidden="true" /> Ubah jenis
-            </button>
-            <button
-              type="button"
-              onClick={() => unavailable('hapus jenis layanan')}
-              className={dangerButton}
-            >
-              <Trash2 size={15} aria-hidden="true" /> Hapus jenis
-            </button>
           </div>
         </div>
       </header>
@@ -164,19 +172,22 @@ export default function JenisLayananDetail({
               Daftar layanan
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Pilih layanan untuk melihat deskripsi, standar layanan, dan jadwal.
+              Pilih layanan untuk melihat deskripsi, standar layanan, dan
+              jadwal.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              setAddLayananKey((key) => key + 1);
-              setAddLayananOpen(true);
-            }}
-            className={primaryButton}
-          >
-            <Plus size={16} aria-hidden="true" /> Tambah layanan
-          </button>
+          {!readOnly && (
+            <button
+              type="button"
+              onClick={() => {
+                setAddLayananKey((key) => key + 1);
+                setAddLayananOpen(true);
+              }}
+              className={primaryButton}
+            >
+              <Plus size={16} aria-hidden="true" /> Tambah layanan
+            </button>
+          )}
         </div>
 
         {layanan.length === 0 ? (
@@ -220,7 +231,9 @@ export default function JenisLayananDetail({
                         >
                           {entry.layanan}
                         </Td>
-                        <Td className={`px-5 py-4 ${expanded ? 'border-b-0!' : ''}`}>
+                        <Td
+                          className={`px-5 py-4 ${expanded ? 'border-b-0!' : ''}`}
+                        >
                           <Badge
                             className={
                               status === 'approved'
@@ -231,7 +244,9 @@ export default function JenisLayananDetail({
                             {entry.isAktif ? 'Aktif' : 'Nonaktif'}
                           </Badge>
                         </Td>
-                        <Td className={`px-5 py-4 ${expanded ? 'border-b-0!' : ''}`}>
+                        <Td
+                          className={`px-5 py-4 ${expanded ? 'border-b-0!' : ''}`}
+                        >
                           <button
                             type="button"
                             onClick={() =>
@@ -306,23 +321,32 @@ export default function JenisLayananDetail({
                                           {entry.layanan}
                                         </h3>
                                       </div>
-                                      <div className="flex flex-wrap gap-2">
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            unavailable('ubah layanan')
-                                          }
-                                          className={outlineButton}
-                                        >
-                                          <Pencil size={15} aria-hidden="true" />{' '}
-                                          Ubah layanan
-                                        </button>
-                                      </div>
+                                      {!readOnly && (
+                                        <div className="flex flex-wrap gap-2">
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setEditingLayanan(entry);
+                                              setEditingLayananKey((key) => key + 1);
+                                            }}
+                                            className={outlineButton}
+                                          >
+                                            <Pencil
+                                              size={15}
+                                              aria-hidden="true"
+                                            />{' '}
+                                            Ubah layanan
+                                          </button>
+                                        </div>
+                                      )}
                                     </div>
 
                                     <div className="rounded-lg border border-primary/15 bg-white p-4 text-foreground">
                                       <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-primary uppercase">
-                                        <FileText size={15} aria-hidden="true" />
+                                        <FileText
+                                          size={15}
+                                          aria-hidden="true"
+                                        />
                                         Deskripsi
                                       </p>
                                       <p className="mt-1 text-sm leading-6">
@@ -331,7 +355,9 @@ export default function JenisLayananDetail({
                                     </div>
 
                                     <div className="grid gap-6 lg:grid-cols-2">
-                                      <section aria-label={`Standar ${entry.layanan}`}>
+                                      <section
+                                        aria-label={`Standar ${entry.layanan}`}
+                                      >
                                         <h4 className="flex items-center gap-2 font-semibold text-primary-foreground">
                                           <ClipboardList
                                             size={17}
@@ -339,9 +365,12 @@ export default function JenisLayananDetail({
                                           />
                                           Standar layanan
                                         </h4>
-                                        <TataCaraContent
-                                          value={entry.standarPelayanan.tataCara}
-                                        />
+                                        <div className="mt-3">
+                                          <StandardPelayananTable
+                                            persyaratan={entry.persyaratan}
+                                            standar={entry.standarPelayanan}
+                                          />
+                                        </div>
                                       </section>
                                       <section
                                         aria-label={`Jadwal ${entry.layanan}`}
@@ -363,17 +392,25 @@ export default function JenisLayananDetail({
                                             <table className="w-full text-left text-sm">
                                               <thead className="border-b border-border bg-white text-foreground">
                                                 <tr>
-                                                  <th scope="col" className="px-4 py-3">
+                                                  <th
+                                                    scope="col"
+                                                    className="px-4 py-3"
+                                                  >
                                                     Hari
                                                   </th>
-                                                  <th scope="col" className="px-4 py-3">
+                                                  <th
+                                                    scope="col"
+                                                    className="px-4 py-3"
+                                                  >
                                                     Jam
                                                   </th>
                                                 </tr>
                                               </thead>
                                               <tbody className="divide-y divide-border">
                                                 {entry.jadwal.map((j) => (
-                                                  <tr key={`${j.hari}-${j.jamBuka}`}>
+                                                  <tr
+                                                    key={`${j.hari}-${j.jamBuka}`}
+                                                  >
                                                     <td className="px-4 py-3">
                                                       {j.hari}
                                                     </td>
@@ -387,24 +424,6 @@ export default function JenisLayananDetail({
                                           </div>
                                         )}
                                       </section>
-                                    </div>
-
-                                    <div className="flex justify-center">
-                                      {submitted ? (
-                                        <p className="inline-flex h-10 items-center justify-center rounded-lg border border-primary/30 bg-white px-6 text-sm font-semibold text-primary">
-                                          Layanan ini sudah diajukan, tunggu
-                                          verifikasi dari super admin
-                                        </p>
-                                      ) : (
-                                        <button
-                                          type="button"
-                                          onClick={() => setAjukanTarget(entry)}
-                                          className="interactive inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border bg-white px-6 text-sm font-semibold text-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                                        >
-                                          <Send size={16} aria-hidden="true" />{' '}
-                                          Ajukan layanan
-                                        </button>
-                                      )}
                                     </div>
                                   </div>
                                 </div>
@@ -420,68 +439,178 @@ export default function JenisLayananDetail({
             </Table>
           </div>
         )}
+
+        {showSubmissionAction && layanan.length > 0 && (
+          <div className="flex justify-end">
+            {isVerified ? (
+              <p className="inline-flex h-12 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-8 text-base font-semibold text-emerald-700">
+                Layanan sudah disetujui
+              </p>
+            ) : isRejected ? (
+              <p className="inline-flex h-12 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-8 text-base font-semibold text-red-700">
+                Layanan ditolak
+              </p>
+            ) : submitted || isPending ? (
+              <p className="inline-flex h-12 items-center justify-center rounded-xl border border-primary/30 bg-white px-8 text-base font-semibold text-primary">
+                Layanan ini sudah diajukan, tunggu verifikasi dari super admin
+              </p>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAjukanTarget(layanan[0])}
+                className="interactive inline-flex h-12 items-center justify-center gap-2.5 rounded-xl border border-border bg-white px-8 text-base font-semibold text-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <Send size={20} aria-hidden="true" /> Ajukan layanan
+              </button>
+            )}
+          </div>
+        )}
+
+        {showVerificationAction && layanan.length > 0 && (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                if (!onVerify || isVerified || isRejected) return;
+                setVerificationChoiceOpen(true);
+              }}
+              disabled={verifying || isVerified || isRejected}
+              className="interactive inline-flex h-12 items-center justify-center gap-2.5 rounded-xl border border-border bg-white px-8 text-base font-semibold text-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <ShieldCheck size={20} aria-hidden="true" />
+              {isVerified
+                ? 'Layanan ini sudah diverifikasi'
+                : isRejected
+                  ? 'Layanan ditolak'
+                : verifying
+                  ? 'Memverifikasi...'
+                  : 'Verifikasi layanan'}
+            </button>
+          </div>
+        )}
       </section>
 
-      <Dialog open={typeEditorOpen} onOpenChange={setTypeEditorOpen}>
+      <Dialog
+        open={verificationChoiceOpen}
+        onOpenChange={setVerificationChoiceOpen}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Verifikasi layanan</DialogTitle>
+            <DialogDescription>
+              Pilih keputusan verifikasi untuk layanan ini.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button
+              type="button"
+              onClick={() => {
+                setCatatan('');
+                setCatatanError('');
+                setVerificationChoiceOpen(false);
+                setRejectionOpen(true);
+              }}
+              disabled={verifying}
+              className="interactive h-9 rounded-lg border border-red-200 bg-white px-4 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Rejected
+            </button>
+            <button
+              type="button"
+              onClick={() => void confirmVerification('approved', '')}
+              disabled={verifying}
+              className="interactive h-9 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-[#1e514a] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Approved
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={rejectionOpen} onOpenChange={setRejectionOpen}>
         <DialogContent className="sm:max-w-lg">
-          <form onSubmit={saveType}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const note = catatan.trim();
+              if (!note) {
+                setCatatanError('Catatan wajib diisi.');
+                return;
+              }
+              void confirmVerification('rejected', note);
+            }}
+          >
             <DialogHeader>
-              <DialogTitle>Ubah Jenis Layanan</DialogTitle>
+              <DialogTitle>Rejected</DialogTitle>
               <DialogDescription>
-                {`Ubah kode atau nama jenis gerai untuk ${item.namaIpp}.`}
+                Isi catatan alasan penolakan layanan.
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4 py-5">
-              <div className="space-y-1.5">
-                <Label htmlFor="type-code">Kode Gerai</Label>
-                <Input
-                  id="type-code"
-                  required
-                  maxLength={30}
-                  value={typeDraft.code}
-                  onChange={(e) => {
-                    setTypeDraft((c) => ({ ...c, code: e.target.value }));
-                    setTypeError('');
-                  }}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="type-name">Nama jenis layanan</Label>
-                <Input
-                  id="type-name"
-                  required
-                  maxLength={150}
-                  value={typeDraft.name}
-                  onChange={(e) => {
-                    setTypeDraft((c) => ({ ...c, name: e.target.value }));
-                    setTypeError('');
-                  }}
-                />
-              </div>
-              {typeError && (
+            <div className="space-y-1.5 py-5">
+              <label htmlFor="verification-catatan" className="text-sm font-medium">
+                Catatan
+              </label>
+              <Textarea
+                id="verification-catatan"
+                value={catatan}
+                onChange={(event) => {
+                  setCatatan(event.target.value);
+                  setCatatanError('');
+                }}
+                placeholder="Masukkan catatan penolakan"
+                disabled={verifying}
+                aria-invalid={Boolean(catatanError)}
+              />
+              {catatanError && (
                 <p role="alert" className="text-xs text-destructive">
-                  {typeError}
+                  {catatanError}
                 </p>
               )}
             </div>
             <DialogFooter>
               <button
                 type="button"
-                onClick={() => setTypeEditorOpen(false)}
-                className="interactive h-9 rounded-lg border border-border bg-white px-4 text-sm font-semibold"
+                onClick={() => setRejectionOpen(false)}
+                disabled={verifying}
+                className="interactive h-9 rounded-lg border border-border bg-white px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="interactive h-9 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-[#1e514a]"
+                disabled={verifying}
+                className="interactive h-9 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-[#1e514a] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Simpan Jenis Layanan
+                {verifying ? 'Mengirim...' : 'Kirim Rejected'}
               </button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
+
+      {!readOnly && (
+        <JenisLayananForm
+          key={typeEditorKey}
+          kodeIpp={item.kodeIpp ?? ''}
+          item={item}
+          open={typeEditorOpen}
+          onOpenChange={setTypeEditorOpen}
+          onSuccess={onRefresh}
+        />
+      )}
+
+      {!readOnly && (
+        <LayananForm
+          key={editingLayananKey}
+          jenisId={item.id}
+          item={editingLayanan ?? undefined}
+          open={editingLayanan !== null}
+          onOpenChange={(open) => {
+            if (!open) setEditingLayanan(null);
+          }}
+          onSuccess={onRefresh}
+        />
+      )}
 
       <Dialog
         open={ajukanTarget !== null}
@@ -517,13 +646,15 @@ export default function JenisLayananDetail({
         </DialogContent>
       </Dialog>
 
-      <LayananForm
-        key={addLayananKey}
-        jenisId={item.id}
-        open={addLayananOpen}
-        onOpenChange={setAddLayananOpen}
-        onSuccess={onRefresh}
-      />
+      {!readOnly && (
+        <LayananForm
+          key={addLayananKey}
+          jenisId={item.id}
+          open={addLayananOpen}
+          onOpenChange={setAddLayananOpen}
+          onSuccess={onRefresh}
+        />
+      )}
     </div>
   );
 }
