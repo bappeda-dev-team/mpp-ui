@@ -6,10 +6,11 @@ import { Button } from "@/components/admin/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/admin/ui/card"
 import { Separator } from "@/components/admin/ui/separator"
 import type { AntrianResult } from "./types"
+import { QRCodeSVG } from 'qrcode.react'
 
 export default function StepHasil({
   results,
-  visitCode,
+  visitCode: _visitCode,
   qrCodeDataUrl,
   onPrint,
   onLanjutRating,
@@ -36,20 +37,18 @@ export default function StepHasil({
               pendaftaran Berhasil
             </CardDescription>
             <CardTitle className="text-3xl leading-tight sm:text-4xl lg:text-5xl">
-              {results.length > 1 ? `${results.length} Layanan` : firstResult.opd.nama}
+              {results.length > 1 ? `${results.length} Layanan` : firstResult.opd.ipp}
             </CardTitle>
           </div>
 
           <div className="flex w-full flex-col items-center gap-8 rounded-3xl border border-emerald-100 bg-linear-to-b from-emerald-50 to-white px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
             <div className="flex flex-col items-center gap-4 rounded-2xl bg-white px-6 py-6 shadow-sm ring-1 ring-slate-200 sm:px-8 sm:py-8">
               {qrCodeDataUrl && (
-                <Image
-                  src={qrCodeDataUrl}
-                  alt="QR Code Kunjungan"
-                  width={256}
-                  height={256}
-                  unoptimized
-                  className="h-48 w-48 sm:h-56 sm:w-56 lg:h-64 lg:w-64"
+                <QRCodeSVG
+                  value={qrCodeDataUrl}
+                  size={200}
+                  level="M"
+                  marginSize={2}
                 />
               )}
               <span className="text-sm font-medium uppercase tracking-wide text-slate-500 sm:text-base">
@@ -71,8 +70,8 @@ export default function StepHasil({
                         {index + 1}
                       </span>
                       <div>
-                        <p className="text-sm text-slate-400">{result.opd.nama}</p>
-                        <p className="text-xl font-semibold sm:text-2xl">{result.layanan.nama}</p>
+                        <p className="text-sm text-slate-400">{result.opd.ipp}</p>
+                        <p className="text-xl font-semibold sm:text-2xl">{result.layanan.layanan}</p>
                       </div>
                     </div>
                     {/* <span className="tabular w-fit rounded-xl bg-emerald-400/15 px-4 py-2 text-2xl font-semibold tracking-tight text-emerald-300 sm:text-3xl">
@@ -82,7 +81,7 @@ export default function StepHasil({
                   <div className="grid grid-cols-1 gap-4 px-5 py-5 sm:grid-cols-2 sm:px-6">
                     <div className="flex flex-col gap-1">
                       <span className="text-sm text-slate-500">Jenis Layanan</span>
-                      <span className="text-base font-semibold text-slate-900">{result.jenisLayanan.nama}</span>
+                      <span className="text-base font-semibold text-slate-900">{result.jenisLayanan.jenisLayanan}</span>
                     </div>
                     <div className="flex flex-col gap-1">
                       <span className="text-sm text-slate-500">Kode Antrian</span>
@@ -90,13 +89,13 @@ export default function StepHasil({
                     </div>
                     <div className="flex flex-col gap-1">
                       <span className="text-sm text-slate-500">Kode Layanan</span>
-                      <span className="text-base font-semibold text-slate-900">{result.layanan.kode}</span>
+                      <span className="text-base font-semibold text-slate-900">{result.layanan.kodeGerai}</span>
                     </div>
                     <div className="flex flex-col gap-1">
                       <span className="text-sm text-slate-500">Estimasi Waktu</span>
                       <span className="text-base font-semibold text-slate-900">
-                        {result.layanan.estimasiMenit !== undefined
-                          ? `± ${result.layanan.estimasiMenit} menit`
+                        {result.layanan.estimasiDurasi !== undefined
+                          ? `± ${result.layanan.estimasiDurasi} menit`
                           : "-"}
                       </span>
                     </div>
@@ -115,15 +114,18 @@ export default function StepHasil({
                     <span className="font-medium text-slate-900">Nama:</span> {firstResult.formData.nama}
                   </span>
                   <span>
+                    <span className="font-medium text-slate-900">NIK:</span> {firstResult.formData.nik}
+                  </span>
+                  <span>
                     <span className="font-medium text-slate-900">Jenis Kelamin:</span>{" "}
-                    {firstResult.formData.jenisKelamin === "laki-laki" ? "Laki-laki" : "Perempuan"}
+                    {firstResult.formData.jenis_kelamin === "laki-laki" ? "Laki-laki" : "Perempuan"}
                   </span>
                   <span>
                     <span className="font-medium text-slate-900">Alamat:</span> {firstResult.formData.alamat}
                   </span>
                   <span>
-                    <span className="font-medium text-slate-900">TTL:</span> {firstResult.formData.tempatLahir},{" "}
-                    {new Date(firstResult.formData.tanggalLahir).toLocaleDateString("id-ID", {
+                    <span className="font-medium text-slate-900">TTL:</span> {firstResult.formData.tempat_lahir},{" "}
+                    {new Date(firstResult.formData.tanggal_lahir).toLocaleDateString("id-ID", {
                       day: "2-digit",
                       month: "long",
                       year: "numeric",
@@ -133,7 +135,7 @@ export default function StepHasil({
                     <span className="font-medium text-slate-900">Email:</span> {firstResult.formData.email}
                   </span>
                   <span>
-                    <span className="font-medium text-slate-900">No. Telepon:</span> {firstResult.formData.noTelp}
+                    <span className="font-medium text-slate-900">No. Telepon:</span> {firstResult.formData.nomor_telepon}
                   </span>
                 </div>
               </div>
@@ -159,12 +161,12 @@ export default function StepHasil({
                 </span>
               </div>
 
-              <div className="flex flex-col gap-2 rounded-2xl bg-white px-5 py-5 shadow-sm ring-1 ring-slate-200 sm:px-6 sm:py-6">
+              {/* <div className="flex flex-col gap-2 rounded-2xl bg-white px-5 py-5 shadow-sm ring-1 ring-slate-200 sm:px-6 sm:py-6">
                 <span className="text-sm font-medium uppercase tracking-wide text-slate-500 sm:text-base lg:text-lg">
                   Waktu Pengambilan
                 </span>
                 <span className="text-lg font-medium text-slate-900 sm:text-xl lg:text-2xl">{firstResult.waktu} WIB</span>
-              </div>
+              </div> */}
             </div>
 
             <p className="max-w-3xl text-center text-base text-slate-600 sm:text-lg lg:text-xl">

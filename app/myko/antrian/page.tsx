@@ -7,18 +7,21 @@ import QRCode from "qrcode"
 
 import { Button } from "@/components/admin/ui/button"
 import { clearAccount, useAccount } from "@/app/myko/_lib/auth-session"
+import { usePengunjung } from "@/hooks/use-pengunjung"
 
 import { DATA_LAYANAN, DATA_OPD, DATA_JENIS_LAYANAN } from "./comp/data"
 import type {
   AntrianResult,
-  FormData,
-  JenisLayanan,
-  Layanan,
-  OPD,
+  DataAntrian,
+  DataDiri,
   PilihanLayanan,
   Step,
   UserAccount,
 } from "./comp/types"
+import type { CreatePengunjungInput, JenisKelamin } from "./comp/types/index"
+import { IppFindall } from "./comp/types/ipp"
+import { LayananFindall } from "./comp/types/layanan"
+import { JenisLayananFindall } from "./comp/types/jenis-layanan"
 import {
   formatDateTime,
   generateKodeKunjungan,
@@ -33,49 +36,70 @@ import StepRekap from "./comp/StepRekap"
 import StepHasil from "./comp/StepHasil"
 import StepRating from "./comp/StepRating"
 import ConfirmAntrianDialog from "./comp/ConfirmAntrianDialog"
+import { PengajuanResponse } from "./comp/types/pengajuan"
 
-const emptyForm: FormData = {
+const emptyForm: DataDiri = {
+  nik: "",
   nama: "",
   alamat: "",
-  tempatLahir: "",
-  tanggalLahir: "",
-  tanggalKehadiran: "",
+  tempat_lahir: "",
+  tanggal_lahir: "",
   email: "",
-  noTelp: "",
-  jenisKelamin: "",
+  nomor_telepon: "",
+  jenis_kelamin: "",
 }
 
-function formDataFromAccount(account: UserAccount): FormData {
+function formDataFromAccount(account: UserAccount): DataDiri {
   return {
     nama: account.nama,
     alamat: account.alamat,
-    tempatLahir: account.tempatLahir,
-    tanggalLahir: account.tanggalLahir,
-    tanggalKehadiran: "",
     email: account.email,
-    noTelp: account.noTelp,
-    jenisKelamin: account.jenisKelamin,
+    nik: "",
+    jenis_kelamin: account.jenisKelamin,
+    tempat_lahir: account.tempatLahir,
+    tanggal_lahir: account.tanggalLahir,
+    nomor_telepon: account.noTelp,
+  }
+}
+
+function pengunjungPayload(data: DataAntrian, visitCode: string): CreatePengunjungInput {
+  return {
+    visitCode,
+    nik: data.nik,
+    nama: data.nama,
+    alamat: data.alamat,
+    tempatLahir: data.tempat_lahir,
+    tanggalLahir: data.tanggal_lahir,
+    tanggalKehadiran: data.tanggalKehadiran,
+    email: data.email,
+    noTelp: data.nomor_telepon,
+    jenisKelamin: data.jenis_kelamin as JenisKelamin,
   }
 }
 
 export default function AntrianPage() {
   const router = useRouter()
   const account = useAccount()
+  const pengunjung = usePengunjung()
   const [step, setStep] = useState<Step>(1)
-  const [selectedOPD, setSelectedOPD] = useState<OPD | null>(null)
-  const [selectedJenis, setSelectedJenis] = useState<JenisLayanan | null>(null)
-  const [selectedLayanan, setSelectedLayanan] = useState<Layanan | null>(null)
+  const [selectedOPD, setSelectedOPD] = useState<IppFindall | null>(null)
+  const [selectedJenis, setSelectedJenis] = useState<JenisLayananFindall | null>(null)
+  const [selectedLayanan, setSelectedLayanan] = useState<LayananFindall | null>(null)
   const [pilihan, setPilihan] = useState<PilihanLayanan[]>([])
-  const [formData, setFormData] = useState<FormData>(emptyForm)
+  const [formData, setFormData] = useState<DataDiri>(emptyForm)
+  const [tanggalKehadiran, setTanggalKehadiran] = useState("")
   const [results, setResults] = useState<AntrianResult[]>([])
   const [visitCode, setVisitCode] = useState<string>("")
-  const [queueCounter, setQueueCounter] = useState<number>(1)
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>("")
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [rating, setRating] = useState(0)
   const [hoveredRating, setHoveredRating] = useState(0)
   const [saran, setSaran] = useState("")
   const [ratingSubmitted, setRatingSubmitted] = useState(false)
+  const [queueCounter, setQueueCounter] = useState<number>(1)
+
+  const [LoadingPengajuan, setLoadingPengajuan] = useState<boolean>(false);
+  const [ErrorPengajuan, setErrorPengajuan] = useState<boolean>(false);
 
   const jenisList = useMemo(() => {
     if (!selectedOPD) return []
@@ -91,34 +115,31 @@ export default function AntrianPage() {
 
   const canNext = useMemo(() => {
     if (step === 1) return !!selectedOPD
-    if (step === 2) return !!selectedJenis
+    if (step === 2) return !!selectedJenis && tanggalKehadiran !== ""
     if (step === 3) return !!selectedLayanan
     if (step === 4) {
-      if (account) return formData.tanggalKehadiran !== ""
+      if (account) return true
       return (
+        /^\d{16,}$/.test(formData.nik.trim()) &&
         formData.nama.trim() !== "" &&
         formData.alamat.trim() !== "" &&
-        formData.tempatLahir.trim() !== "" &&
-        formData.tanggalLahir !== "" &&
-        formData.tanggalKehadiran !== "" &&
+        formData.tempat_lahir.trim() !== "" &&
+        formData.tanggal_lahir !== "" &&
         formData.email.trim() !== "" &&
-        formData.noTelp.trim() !== "" &&
-        (formData.jenisKelamin === "laki-laki" || formData.jenisKelamin === "perempuan")
+        formData.nomor_telepon.trim() !== "" &&
+        (formData.jenis_kelamin === "L" || formData.jenis_kelamin === "P")
       )
     }
     if (step === 5) return pilihan.length > 0
     return false
-  }, [step, selectedOPD, selectedJenis, selectedLayanan, formData, pilihan, account])
+  }, [step, selectedOPD, selectedJenis, selectedLayanan, formData, tanggalKehadiran, pilihan, account])
 
-  const effectiveFormData = useMemo(
-    () =>
-      account
-        ? {
-            ...formDataFromAccount(account),
-            tanggalKehadiran: formData.tanggalKehadiran,
-          }
-        : formData,
-    [account, formData],
+  const effectiveFormData = useMemo<DataAntrian>(
+    () => ({
+      ...(account ? formDataFromAccount(account) : formData),
+      tanggalKehadiran,
+    }),
+    [account, formData, tanggalKehadiran],
   )
 
   const stepTitles = [
@@ -133,7 +154,7 @@ export default function AntrianPage() {
 
   const stepDescriptions = [
     "Pilih Instansi / OPD yang Anda tuju",
-    "Pilih jenis pelayanan berdasarkan OPD terpilih",
+    "Pilih tanggal kehadiran dan jenis pelayanan berdasarkan OPD terpilih",
     "Pilih layanan yang akan Anda ambil",
     "Isi Nama, Alamat, dan TTL untuk mendapatkan nomor antrian",
     "Periksa daftar layanan dalam kunjungan Anda",
@@ -185,7 +206,7 @@ export default function AntrianPage() {
     if (!selectedOPD || !selectedJenis || !selectedLayanan) return
 
     const item: PilihanLayanan = {
-      id: pilihanKey(selectedOPD.id, selectedLayanan.id),
+      id: pilihanKey(selectedLayanan.id),
       opd: selectedOPD,
       jenisLayanan: selectedJenis,
       layanan: selectedLayanan,
@@ -220,54 +241,126 @@ export default function AntrianPage() {
     }
     if (step === 5) {
       setConfirmOpen(true)
+      // console.log("PILIHAN OPD : ", selectedOPD);
+      // console.log("PILIHAN JENIS : ", selectedJenis);
+      // console.log("PILIHAN LAYANAN : ", pilihan);
+      // console.log("TANGGAL : ", tanggalKehadiran);
       return
     }
   }
 
-  function handleConfirmAntrian() {
+  const handleConfirmAntrian = async () => {
     if (pilihan.length === 0) return
 
-    const now = new Date()
-    const { tanggal, waktu } = formatDateTime(now)
-    const nextVisitCode = generateKodeKunjungan(queueCounter)
-    let counter = queueCounter
+    // console.log("LAYANAN : ", pilihan);
+    // console.log("PEMOHON : ", effectiveFormData);
 
-    const nextResults = pilihan.map((item) => {
-      const nomorAntrian = generateNomorAntrian(counter)
-      counter += 1
-      return {
-        visitCode: nextVisitCode,
-        nomorAntrian,
-        kodeAntrian: `${item.opd.kode}-${item.jenisLayanan.kode}-${item.layanan.kode}-${nomorAntrian}`,
-        opd: item.opd,
-        jenisLayanan: item.jenisLayanan,
-        layanan: item.layanan,
-        tanggal,
-        waktu,
-        formData: effectiveFormData,
+    const username = process.env.MPP_API_BASIC_USERNAME;
+    const password = process.env.MPP_API_BASIC_PASSWORD;
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? '';
+
+    // const payload = {
+    //   pemohon: {
+    //     nama: "Anwar Ibrahim",
+    //     alamat: "Jl. Majapahit No. 109, Kel. Winongo, Kec. Manguharjo, Kota Madiun",
+    //     email: "wordpalace72@gmail.com",
+    //     nik: "3577020704980002",
+    //     jenis_kelamin: "L",
+    //     tempat_lahir: "Madiun",
+    //     tanggal_lahir: "1998-04-07",
+    //     nomor_telepon: "081234567890"
+    //   },
+    //   tanggal_kunjungan: "2026-12-01",
+    //   layanan_ids: ["314aad11e00a3ed330e63c8eb1ceccbb0877bc955af9c914e195dcd836a11201", "b506d9e09f42a1611d0f80af85ea5a3e3a9dbabd541dfe3c47df11570ed71786"]
+    // }
+    const payload = {
+      pemohon: {
+        nama: effectiveFormData.nama || "unknown nama",
+        alamat: effectiveFormData.alamat || "unknown alamat",
+        email: effectiveFormData.email || "unknown email",
+        nik: effectiveFormData.nik || "unknown NIK",
+        jenis_kelamin: effectiveFormData.jenis_kelamin || "unknown",
+        tempat_lahir: effectiveFormData.tempat_lahir || "unknown tempat lahir",
+        tanggal_lahir: effectiveFormData.tanggal_lahir || "unknwon tanggal lahir",
+        nomor_telepon: effectiveFormData.nomor_telepon || "",
+      },
+      tanggal_kunjungan: effectiveFormData.tanggalKehadiran || "unknown tanggal kehadiran",
+      layanan_ids: pilihan.map((l) => (l.id))
+    }
+    // console.log(payload);
+    try {
+      setLoadingPengajuan(true);
+      const authorization = `Basic ${btoa(`${username}:${password}`)}`;
+      const response = await fetch(`${baseUrl}/pendaftaran`, {
+        method: "POST",
+        headers: { Authorization: authorization },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (result.success) {
+        const now = new Date()
+        const { tanggal, waktu } = formatDateTime(now)
+        const nextVisitCode = generateKodeKunjungan(queueCounter)
+        let counter = queueCounter
+
+        const nextResults = pilihan.map((item) => {
+          const nomorAntrian = generateNomorAntrian(counter)
+          counter += 1
+          return {
+            visitCode: nextVisitCode,
+            nomorAntrian,
+            kodeAntrian: `${result.data.manualCode}`,
+            opd: item.opd,
+            jenisLayanan: item.jenisLayanan,
+            layanan: item.layanan,
+            tanggal,
+            waktu,
+            formData: effectiveFormData,
+          }
+        })
+
+        setQrCodeDataUrl(result.data.barcodeToken);
+        setVisitCode(nextVisitCode)
+        setResults(nextResults)
+        setQueueCounter(counter)
+        goToStep(6)
+
+        void pengunjung
+          .post({
+            ...pengunjungPayload(effectiveFormData, nextVisitCode),
+            step: 6,
+          })
+          .catch(() => undefined)
+      } else {
+        alert("ERROR PENGAJUAN PENGUNJUNG");
+        console.log(result);
       }
-    })
-
-    setVisitCode(nextVisitCode)
-    setResults(nextResults)
-    setQueueCounter(counter)
-    goToStep(6)
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setLoadingPengajuan(false);
+    }
   }
 
-  function handleSelectOPD(opd: OPD) {
+  function handleSelectOPD(opd: IppFindall) {
     setSelectedOPD(opd)
     setSelectedJenis(null)
     setSelectedLayanan(null)
     goToStep(2)
   }
 
-  function handleSelectJenis(jenis: JenisLayanan) {
+  function handleSelectJenis(jenis: JenisLayananFindall) {
     setSelectedJenis(jenis)
     setSelectedLayanan(null)
-    goToStep(3)
   }
 
-  function handleSelectLayanan(layanan: Layanan) {
+  function handleTanggalKehadiranChange(value: string) {
+    setTanggalKehadiran(value)
+    setSelectedJenis(null)
+    setSelectedLayanan(null)
+  }
+
+  function handleSelectLayanan(layanan: LayananFindall) {
     setSelectedLayanan(layanan)
     goToStep(4)
   }
@@ -286,12 +379,12 @@ export default function AntrianPage() {
     goToStep(5)
   }
 
-  function handleInputChange(field: keyof FormData, value: string) {
+  function handleInputChange(field: keyof DataDiri, value: string) {
     setFormData((prev) => ({ ...prev, [field]: value }))
   }
 
-  function handleJenisKelaminChange(value: "laki-laki" | "perempuan") {
-    setFormData((prev) => ({ ...prev, jenisKelamin: value }))
+  function handleJenisKelaminChange(value: "L" | "P") {
+    setFormData((prev) => ({ ...prev, jenis_kelamin: value }))
   }
 
   function handlePrint() {
@@ -300,44 +393,13 @@ export default function AntrianPage() {
     }
   }
 
-  useEffect(() => {
-    async function generateQr() {
-      if (results.length === 0) {
-        setQrCodeDataUrl("")
-        return
-      }
-
-      try {
-        const qrText = [
-          "KUNJUNGAN",
-          `KODE:${visitCode}`,
-          `TANGGAL:${results[0].tanggal}`,
-          `WAKTU:${results[0].waktu}`,
-          `KEHADIRAN:${results[0].formData.tanggalKehadiran}`,
-          `TIKET:${results
-            .map((result) => `${result.kodeAntrian}@${result.opd.kode}`)
-            .join(",")}`,
-        ].join("|")
-        const dataUrl = await QRCode.toDataURL(qrText, {
-          width: 256,
-          margin: 1,
-          errorCorrectionLevel: "M",
-        })
-        setQrCodeDataUrl(dataUrl)
-      } catch {
-        setQrCodeDataUrl("")
-      }
-    }
-
-    void generateQr()
-  }, [results, visitCode])
-
   function resetQueue() {
     setSelectedOPD(null)
     setSelectedJenis(null)
     setSelectedLayanan(null)
     setPilihan([])
     setFormData(emptyForm)
+    setTanggalKehadiran("")
     setResults([])
     setVisitCode("")
     setQrCodeDataUrl("")
@@ -350,6 +412,20 @@ export default function AntrianPage() {
 
   function handleBuatBaru() {
     resetQueue()
+  }
+
+  function handleSubmitRating() {
+    setRatingSubmitted(true)
+    if (!visitCode) return
+
+    void pengunjung
+      .put(visitCode, {
+        ...pengunjungPayload(effectiveFormData, visitCode),
+        rating,
+        saran,
+        step: 7,
+      })
+      .catch(() => undefined)
   }
 
   function handleResetEntry() {
@@ -365,6 +441,13 @@ export default function AntrianPage() {
         ? `Dapatkan ${pilihan.length} Nomor Antrian`
         : "Dapatkan Nomor Antrian"
       : "Lanjut"
+
+  if (LoadingPengajuan) {
+    return <h1>Loading...</h1>
+  }
+  if (ErrorPengajuan) {
+    return <h1 className="text-red-500">ERROR</h1>
+  }
 
   return (
     <div className="min-h-screen bg-linear-to-b from-slate-50 to-white print:bg-white">
@@ -438,7 +521,7 @@ export default function AntrianPage() {
               </Button>
             )}
 
-            {step < 7 && step !== 6 && step !== 1 && step !== 2 && step !== 3 && (
+            {step < 7 && step !== 6 && step !== 1 && step !== 3 && (
               <Button
                 size="lg"
                 onClick={handleNext}
@@ -464,7 +547,7 @@ export default function AntrianPage() {
               </h2>
               <p className="mt-1 text-base text-slate-600 sm:text-lg">
                 {step === 4 && account
-                  ? "Data diri sudah terisi dari akun Anda. Pilih tanggal kehadiran untuk melanjutkan"
+                  ? "Data diri sudah terisi dari akun Anda. Periksa kembali sebelum melanjutkan"
                   : stepDescriptions[step - 1]}
               </p>
             </div>
@@ -476,21 +559,19 @@ export default function AntrianPage() {
                 return (
                   <div key={s} className="flex items-center gap-2 sm:gap-3">
                     <div
-                      className={`flex h-12 w-12 items-center justify-center rounded-full border-2 text-lg font-semibold transition sm:h-14 sm:w-14 sm:text-xl lg:h-16 lg:w-16 lg:text-2xl ${
-                        isDone
-                          ? "border-emerald-600 bg-emerald-600 text-white shadow-sm"
-                          : isActive
-                            ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                            : "border-slate-300 bg-white text-slate-400"
-                      }`}
+                      className={`flex h-12 w-12 items-center justify-center rounded-full border-2 text-lg font-semibold transition sm:h-14 sm:w-14 sm:text-xl lg:h-16 lg:w-16 lg:text-2xl ${isDone
+                        ? "border-emerald-600 bg-emerald-600 text-white shadow-sm"
+                        : isActive
+                          ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                          : "border-slate-300 bg-white text-slate-400"
+                        }`}
                     >
                       {isDone ? <ArrowRight className="h-6 w-6 sm:h-7 sm:w-7 lg:h-8 lg:w-8" /> : s}
                     </div>
                     {s < 7 && (
                       <div
-                        className={`hidden h-1 w-10 rounded-full sm:block md:w-14 lg:w-16 ${
-                          s < step ? "bg-emerald-600" : "bg-slate-300"
-                        }`}
+                        className={`hidden h-1 w-10 rounded-full sm:block md:w-14 lg:w-16 ${s < step ? "bg-emerald-600" : "bg-slate-300"
+                          }`}
                       />
                     )}
                   </div>
@@ -511,7 +592,14 @@ export default function AntrianPage() {
         <main className="flex flex-1 flex-col">
           {step === 1 && <StepPilihOpd dataOpd={DATA_OPD} selectedOPD={selectedOPD} onSelect={handleSelectOPD} />}
           {step === 2 && selectedOPD && (
-            <StepPilihJenis selectedOPD={selectedOPD} jenisList={jenisList} selectedJenis={selectedJenis} onSelect={handleSelectJenis} />
+            <StepPilihJenis
+              selectedOPD={selectedOPD}
+              jenisList={jenisList}
+              selectedJenis={selectedJenis}
+              tanggalKehadiran={tanggalKehadiran}
+              onTanggalKehadiranChange={handleTanggalKehadiranChange}
+              onSelect={handleSelectJenis}
+            />
           )}
           {step === 3 && selectedOPD && selectedJenis && (
             <StepPilihLayanan
@@ -559,7 +647,7 @@ export default function AntrianPage() {
               saran={saran}
               setSaran={setSaran}
               ratingSubmitted={ratingSubmitted}
-              onSubmit={() => setRatingSubmitted(true)}
+              onSubmit={handleSubmitRating}
               onBuatBaru={handleBuatBaru}
             />
           )}
@@ -591,7 +679,7 @@ export default function AntrianPage() {
                 Kembali ke Rekap
               </Button>
             )}
-            {step < 7 && step !== 6 && step !== 1 && step !== 2 && step !== 3 && (
+            {step < 7 && step !== 6 && step !== 1 && step !== 3 && (
               <Button
                 size="lg"
                 onClick={handleNext}

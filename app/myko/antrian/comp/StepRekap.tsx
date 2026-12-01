@@ -3,7 +3,7 @@
 import { Clock3, Plus, Trash2 } from "lucide-react"
 import { Button } from "@/components/admin/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/admin/ui/card"
-import type { FormData, PilihanLayanan } from "./types"
+import type { DataAntrian, PilihanLayanan } from "./types"
 
 export default function StepRekap({
   pilihan,
@@ -12,11 +12,11 @@ export default function StepRekap({
   onTambahLayanan,
 }: {
   pilihan: PilihanLayanan[]
-  formData: FormData
+  formData: DataAntrian
   onRemove: (id: string) => void
   onTambahLayanan: () => void
 }) {
-  const totalEstimasi = pilihan.reduce((total, item) => total + (item.layanan.estimasiMenit ?? 0), 0)
+  const totalEstimasi = pilihan.reduce((total, item) => total + (item.layanan.estimasiDurasi ?? 0), 0)
 
   return (
     <section className="flex flex-1 flex-col items-center justify-center gap-8">
@@ -50,16 +50,16 @@ export default function StepRekap({
                   </span>
                   <div className="min-w-0">
                     <span className="text-sm font-medium uppercase tracking-wide text-slate-500 sm:text-base">
-                      {item.opd.nama} • {item.jenisLayanan.nama}
+                      {item.opd.singkatan} • {item.jenisLayanan.jenisLayanan}
                     </span>
                     <p className="mt-1 truncate text-xl font-semibold text-slate-900 sm:text-2xl">
-                      {item.layanan.nama}
+                      {item.layanan.layanan}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600 sm:text-base">
-                      <span>Kode: {item.layanan.kode}</span>
-                      {item.layanan.estimasiMenit !== undefined && (
+                      <span>Kode: {item.layanan.kodeGerai}</span>
+                      {item.layanan.estimasiDurasi !== undefined && (
                         <span className="inline-flex items-center gap-1">
-                          <Clock3 className="h-4 w-4" /> ± {item.layanan.estimasiMenit} menit
+                          <Clock3 className="h-4 w-4" /> ± {item.layanan.estimasiDurasi} menit
                         </span>
                       )}
                     </div>
@@ -111,16 +111,20 @@ export default function StepRekap({
                 <span className="text-lg font-semibold text-slate-900 sm:text-xl">{formData.nama}</span>
               </div>
               <div className="flex flex-col gap-1">
+                <span className="text-base text-slate-500 sm:text-lg">NIK</span>
+                <span className="text-lg font-semibold text-slate-900 sm:text-xl">{formData.nik}</span>
+              </div>
+              <div className="flex flex-col gap-1">
                 <span className="text-base text-slate-500 sm:text-lg">Jenis Kelamin</span>
                 <span className="text-lg font-semibold text-slate-900 sm:text-xl">
-                  {formData.jenisKelamin === "laki-laki" ? "Laki-laki" : "Perempuan"}
+                  {formData.jenis_kelamin === "L" ? "Laki-laki" : "Perempuan"}
                 </span>
               </div>
               <div className="flex flex-col gap-1">
                 <span className="text-base text-slate-500 sm:text-lg">Tempat, Tanggal Lahir</span>
                 <span className="text-lg font-semibold text-slate-900 sm:text-xl">
-                  {formData.tempatLahir},{" "}
-                  {new Date(formData.tanggalLahir).toLocaleDateString("id-ID", {
+                  {formData.tempat_lahir},{" "}
+                  {new Date(formData.tanggal_lahir).toLocaleDateString("id-ID", {
                     day: "2-digit",
                     month: "long",
                     year: "numeric",
@@ -133,7 +137,7 @@ export default function StepRekap({
               </div>
               <div className="flex flex-col gap-1">
                 <span className="text-base text-slate-500 sm:text-lg">Nomor Telepon</span>
-                <span className="text-lg font-semibold text-slate-900 sm:text-xl">{formData.noTelp}</span>
+                <span className="text-lg font-semibold text-slate-900 sm:text-xl">{formData.nomor_telepon}</span>
               </div>
               <div className="flex flex-col gap-1">
                 <span className="text-base text-slate-500 sm:text-lg">Tanggal Kehadiran</span>

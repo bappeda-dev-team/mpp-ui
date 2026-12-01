@@ -1,19 +1,16 @@
 "use client"
 
-import {
-  BadgeCheck,
-  CalendarDays,
-  Mail,
-  MapPin,
-  Phone,
-  UserRound,
-} from "lucide-react"
+import { BadgeCheck, CalendarDays, Mail, MapPin, Phone, UserRound } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/admin/ui/card"
 import { Input } from "@/components/admin/ui/input"
 import { Label } from "@/components/admin/ui/label"
-import type { FormData, JenisLayanan, Layanan, OPD, UserAccount } from "./types"
+import type { UserAccount } from "./types"
+import { LayananFindall } from "./types/layanan";
+import { DataDiri } from "./types/pengajuan"
+import { IppFindall } from "./types/ipp"
+import { JenisLayananFindall } from "./types/jenis-layanan"
 
 function formatTanggal(value: string) {
   if (value === "") return "-"
@@ -44,7 +41,7 @@ function ProfileItem({
         <span className="text-xs font-medium tracking-wide text-slate-500 uppercase">
           {label}
         </span>
-        <span className="text-base font-semibold break-words text-slate-900">
+        <span className="text-base font-semibold wrap-break-words text-slate-900">
           {value}
         </span>
       </div>
@@ -61,21 +58,21 @@ export default function StepFormData({
   onChange,
   onJenisKelaminChange,
 }: {
-  selectedOPD: OPD
-  selectedJenis: JenisLayanan
-  selectedLayanan: Layanan
-  formData: FormData
+  selectedOPD: IppFindall
+  selectedJenis: JenisLayananFindall
+  selectedLayanan: LayananFindall
+  formData: DataDiri
   account?: UserAccount | null
-  onChange: (field: keyof FormData, value: string) => void
-  onJenisKelaminChange: (value: "laki-laki" | "perempuan") => void
+  onChange: (field: keyof DataDiri, value: string) => void
+  onJenisKelaminChange: (value: "L" | "P") => void
 }) {
   const initials = account
     ? account.nama
-        .split(" ")
-        .slice(0, 2)
-        .map((part) => part[0])
-        .join("")
-        .toUpperCase()
+      .split(" ")
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase()
     : ""
 
   return (
@@ -91,23 +88,31 @@ export default function StepFormData({
             </CardTitle>
             <p className="text-lg text-slate-600 sm:text-xl">
               {account
-                ? "Data diri diambil dari akun Anda. Anda hanya perlu memilih tanggal kehadiran."
+                ? "Data diri diambil dari akun Anda. Periksa kembali sebelum melanjutkan."
                 : "Silakan lengkapi data berikut untuk melanjutkan pengambilan nomor antrian"}
             </p>
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-slate-50 px-6 py-5 sm:px-8 sm:py-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 text-lg font-bold text-white shadow-sm sm:h-16 sm:w-16 sm:text-xl lg:h-20 lg:w-20 lg:text-2xl">
+                <img
+                  src={selectedOPD.logoImg ?? null}
+                  alt={selectedOPD.singkatan ?? null}
+                  width={150}
+                  height={150}
+                  style={{ objectFit: "contain" }}
+                />
+              </div>
               <div className="flex flex-col gap-1">
                 <span className="text-base font-medium uppercase tracking-wide text-slate-500 sm:text-lg">
                   Layanan Dipilih
                 </span>
                 <span className="text-xl font-semibold text-slate-900 sm:text-2xl lg:text-3xl">
-                  {selectedOPD.nama} · {selectedJenis.nama} · {selectedLayanan.nama}
+                  {selectedOPD.singkatan} ·
+                  <span className="text-green-400">{selectedJenis.jenisLayanan}</span> ·
+                  <span className="text-blue-400">{selectedLayanan.layanan}</span> ·
                 </span>
-              </div>
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 text-lg font-bold text-white shadow-sm sm:h-16 sm:w-16 sm:text-xl lg:h-20 lg:w-20 lg:text-2xl">
-                {selectedLayanan.kode}
               </div>
             </div>
           </div>
@@ -153,24 +158,6 @@ export default function StepFormData({
                   />
                 </div>
               </div>
-
-              <div className="flex flex-col gap-3">
-                <Label htmlFor="tanggalKehadiran" className="text-lg font-medium text-slate-900 sm:text-xl">
-                  Tanggal Kehadiran
-                </Label>
-                <Input
-                  id="tanggalKehadiran"
-                  type="date"
-                  value={formData.tanggalKehadiran}
-                  onChange={(event) => onChange("tanggalKehadiran", event.target.value)}
-                  min={new Date().toISOString().split("T")[0]}
-                  className="h-14 text-lg shadow-sm sm:h-16 sm:text-xl"
-                />
-                <p className="text-base text-slate-600 sm:text-lg">
-                  Pilih tanggal kunjungan Anda. Data diri tidak perlu diisi ulang
-                  karena sudah tersimpan pada akun.
-                </p>
-              </div>
             </div>
           ) : (
             <div className="flex flex-col gap-6">
@@ -186,6 +173,24 @@ export default function StepFormData({
                   placeholder="Masukkan nama lengkap sesuai identitas"
                   className="h-14 text-lg shadow-sm sm:h-16 sm:text-xl"
                   autoComplete="name"
+                />
+              </div>
+
+              <div className="flex flex-col gap-3">
+                <Label htmlFor="nik" className="text-lg font-medium text-slate-900 sm:text-xl">
+                  NIK
+                </Label>
+                <Input
+                  id="nik"
+                  type="text"
+                  inputMode="numeric"
+                  minLength={16}
+                  pattern="[0-9]{16,}"
+                  value={formData.nik}
+                  onChange={(e) => onChange("nik", e.target.value.replace(/\D/g, ""))}
+                  placeholder="Masukkan NIK minimal 16 digit"
+                  className="h-14 text-lg shadow-sm sm:h-16 sm:text-xl"
+                  autoComplete="off"
                 />
               </div>
 
@@ -206,42 +211,28 @@ export default function StepFormData({
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <div className="flex flex-col gap-3">
-                  <Label htmlFor="tempatLahir" className="text-lg font-medium text-slate-900 sm:text-xl">
+                  <Label htmlFor="tempat_lahir" className="text-lg font-medium text-slate-900 sm:text-xl">
                     Tempat Lahir
                   </Label>
                   <Input
-                    id="tempatLahir"
+                    id="tempat_lahir"
                     type="text"
-                    value={formData.tempatLahir}
-                    onChange={(e) => onChange("tempatLahir", e.target.value)}
+                    value={formData.tempat_lahir}
+                    onChange={(e) => onChange("tempat_lahir", e.target.value)}
                     placeholder="Contoh: Jakarta"
                     className="h-14 text-lg shadow-sm sm:h-16 sm:text-xl"
                   />
                 </div>
 
                 <div className="flex flex-col gap-3">
-                  <Label htmlFor="tanggalLahir" className="text-lg font-medium text-slate-900 sm:text-xl">
+                  <Label htmlFor="tanggal_lahir" className="text-lg font-medium text-slate-900 sm:text-xl">
                     Tanggal Lahir
                   </Label>
                   <Input
-                    id="tanggalLahir"
+                    id="tanggal_lahir"
                     type="date"
-                    value={formData.tanggalLahir}
-                    onChange={(e) => onChange("tanggalLahir", e.target.value)}
-                    className="h-14 text-lg shadow-sm sm:h-16 sm:text-xl"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-3">
-                  <Label htmlFor="tanggalKehadiran" className="text-lg font-medium text-slate-900 sm:text-xl">
-                    Tanggal Kehadiran
-                  </Label>
-                  <Input
-                    id="tanggalKehadiran"
-                    type="date"
-                    value={formData.tanggalKehadiran}
-                    onChange={(e) => onChange("tanggalKehadiran", e.target.value)}
-                    min={new Date().toISOString().split("T")[0]}
+                    value={formData.tanggal_lahir}
+                    onChange={(e) => onChange("tanggal_lahir", e.target.value)}
                     className="h-14 text-lg shadow-sm sm:h-16 sm:text-xl"
                   />
                 </div>
@@ -263,14 +254,14 @@ export default function StepFormData({
               </div>
 
               <div className="flex flex-col gap-3">
-                <Label htmlFor="noTelp" className="text-lg font-medium text-slate-900 sm:text-xl">
+                <Label htmlFor="nomor_telepon" className="text-lg font-medium text-slate-900 sm:text-xl">
                   Nomor Telepon
                 </Label>
                 <Input
-                  id="noTelp"
+                  id="nomor_telepon"
                   type="tel"
-                  value={formData.noTelp}
-                  onChange={(e) => onChange("noTelp", e.target.value)}
+                  value={formData.nomor_telepon}
+                  onChange={(e) => onChange("nomor_telepon", e.target.value)}
                   placeholder="Masukkan nomor telepon"
                   className="h-14 text-lg shadow-sm sm:h-16 sm:text-xl"
                   autoComplete="tel"
@@ -283,8 +274,8 @@ export default function StepFormData({
                   <label className="flex items-center gap-3 text-lg font-medium text-slate-900 sm:text-xl">
                     <input
                       type="checkbox"
-                      checked={formData.jenisKelamin === "laki-laki"}
-                      onChange={() => onJenisKelaminChange("laki-laki")}
+                      checked={formData.jenis_kelamin === "L"}
+                      onChange={() => onJenisKelaminChange("L")}
                       className="h-6 w-6 rounded border-slate-300 text-primary focus:ring-primary sm:h-7 sm:w-7"
                     />
                     Laki-laki
@@ -292,8 +283,8 @@ export default function StepFormData({
                   <label className="flex items-center gap-3 text-lg font-medium text-slate-900 sm:text-xl">
                     <input
                       type="checkbox"
-                      checked={formData.jenisKelamin === "perempuan"}
-                      onChange={() => onJenisKelaminChange("perempuan")}
+                      checked={formData.jenis_kelamin === "P"}
+                      onChange={() => onJenisKelaminChange("P")}
                       className="h-6 w-6 rounded border-slate-300 text-primary focus:ring-primary sm:h-7 sm:w-7"
                     />
                     Perempuan

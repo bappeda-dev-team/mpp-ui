@@ -23,6 +23,6 @@ export function generateKodeKunjungan(counter: number) {
   return `K-${padNumber(counter, 4)}`
 }
 
-export function pilihanKey(opdId: string, layananId: string) {
-  return `${opdId}:${layananId}`
+export function pilihanKey(layananId: string) {
+  return `${layananId}`
 }
