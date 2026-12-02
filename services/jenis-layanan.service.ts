@@ -45,6 +45,7 @@ export type JenisLayananByIpp = {
   kuota: number;
   jadwal: JadwalLayanan[];
   status: string;
+  statusVerifikasi?: string;
   kuotaTerpakai: number;
   sisaKuota: number;
 };

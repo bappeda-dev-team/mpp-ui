@@ -16,6 +16,13 @@ import {
 import { Input } from '@/components/admin/ui/input';
 import { Label } from '@/components/admin/ui/label';
 import { Textarea } from '@/components/admin/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/admin/ui/select';
 import { createLayananAction, updateLayananAction } from '../../actions';
 import {
   createLayananSchema,
@@ -28,6 +35,15 @@ import type { LayananByJenis } from '@/services/jenis-layanan.service';
 const fieldErrorClass = 'text-[11px] font-normal text-red-700';
 const listTextareaClass = 'min-h-24 bg-white px-3 py-2.5 leading-6';
 
+function splitCompletionDuration(value: string) {
+  const match = value.trim().match(/^(.*?)\s*(menit|jam|hari)$/i);
+  if (!match) return { value, unit: 'menit' as const };
+  return {
+    value: match[1].trim(),
+    unit: match[2].toLowerCase() as 'menit' | 'jam' | 'hari',
+  };
+}
+
 const defaultValues: CreateLayananFormValues = {
   layanan: '',
   deskripsi: '',
@@ -35,6 +51,7 @@ const defaultValues: CreateLayananFormValues = {
   persyaratan: { permohonanBaru: '', perpanjanganIzin: '' },
   standarPelayanan: {
     tataCara: '',
+    completionUnit: 'menit',
     waktuPenyelesaian: '',
     biaya: '',
     produkLayanan: '',
@@ -72,6 +89,9 @@ export default function LayananForm({
 
   useEffect(() => {
     if (!open) return;
+    const completionDuration = item
+      ? splitCompletionDuration(item.standarPelayanan.waktuPenyelesaian)
+      : null;
     reset(
       item
         ? {
@@ -86,7 +106,8 @@ export default function LayananForm({
               tataCara: item.standarPelayanan.tataCara[0]?.includes('<')
                 ? item.standarPelayanan.tataCara[0]
                 : item.standarPelayanan.tataCara.join('\n'),
-              waktuPenyelesaian: item.standarPelayanan.waktuPenyelesaian,
+              completionUnit: completionDuration?.unit ?? 'menit',
+              waktuPenyelesaian: completionDuration?.value ?? '',
               biaya: item.standarPelayanan.biaya,
               produkLayanan: item.standarPelayanan.produkLayanan,
               pengelolaanPengaduan: item.standarPelayanan.pengelolaanPengaduan,
@@ -99,21 +120,40 @@ export default function LayananForm({
   const onSubmit = handleSubmit(async (values) => {
     setError('');
 
+    const { estimasiDurasi, standarPelayanan, ...rest } = values;
+    const { completionUnit, waktuPenyelesaian, ...standardPelayananRest } =
+      standarPelayanan;
     const result = item
       ? await updateLayananAction(item.id, {
           jenisId,
-          ...values,
+          ...rest,
+          estimasiDurasi,
+          standarPelayanan: {
+            ...standardPelayananRest,
+            waktuPenyelesaian: `${waktuPenyelesaian} ${completionUnit}`,
+          },
         })
-      : await createLayananAction({ jenisId, ...values });
+      : await createLayananAction({
+          jenisId,
+          ...rest,
+          estimasiDurasi,
+          standarPelayanan: {
+            ...standardPelayananRest,
+            waktuPenyelesaian: `${waktuPenyelesaian} ${completionUnit}`,
+          },
+        });
 
     if (!result.success) {
       setError(result.message);
       return;
     }
 
-    toast.success(item ? 'Layanan berhasil diubah' : 'Layanan berhasil ditambahkan', {
-      description: `${result.data.layanan} masuk ke daftar layanan.`,
-    });
+    toast.success(
+      item ? 'Layanan berhasil diubah' : 'Layanan berhasil ditambahkan',
+      {
+        description: `${result.data.layanan} masuk ke daftar layanan.`,
+      },
+    );
     onOpenChange(false);
     onSuccess?.();
     router.refresh();
@@ -124,7 +164,9 @@ export default function LayananForm({
       <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
         <form onSubmit={onSubmit} className="flex min-h-0 flex-col" noValidate>
           <DialogHeader className="shrink-0 border-b border-border px-5 py-5">
-            <DialogTitle>{item ? 'Ubah Layanan' : 'Tambah Layanan'}</DialogTitle>
+            <DialogTitle>
+              {item ? 'Ubah Layanan' : 'Tambah Layanan'}
+            </DialogTitle>
             <DialogDescription>
               {item
                 ? 'Perbarui informasi, persyaratan, dan standar pelayanan.'
@@ -169,7 +211,7 @@ export default function LayananForm({
 
               <div className="space-y-1.5">
                 <Label htmlFor="layanan-estimasi">
-                  Estimasi durasi (menit)
+                  Estimasi durasi (hari)
                 </Label>
                 <Input
                   id="layanan-estimasi"
@@ -252,13 +294,16 @@ export default function LayananForm({
                 )}
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5 sm:col-span-2">
+              <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_10rem]">
+                <div className="space-y-1.5">
                   <Label htmlFor="layanan-waktu">3. Waktu penyelesaian</Label>
                   <Input
                     id="layanan-waktu"
+                    type="number"
+                    min={1}
+                    step={1}
                     disabled={isSubmitting}
-                    placeholder="Contoh: 5 hari"
+                    placeholder="Contoh: 5"
                     aria-invalid={Boolean(
                       errors.standarPelayanan?.waktuPenyelesaian,
                     )}
@@ -269,6 +314,34 @@ export default function LayananForm({
                       {errors.standarPelayanan.waktuPenyelesaian.message}
                     </p>
                   )}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="layanan-satuan">Satuan</Label>
+                  <Controller
+                    name="standarPelayanan.completionUnit"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        value={field.value}
+                        onValueChange={(value) =>
+                          field.onChange(value ?? 'menit')
+                        }
+                        disabled={isSubmitting}
+                      >
+                        <SelectTrigger
+                          id="layanan-satuan"
+                          className="h-10 w-full bg-white"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="menit">Menit</SelectItem>
+                          <SelectItem value="jam">Jam</SelectItem>
+                          <SelectItem value="hari">Hari</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
                 </div>
               </div>
 
@@ -354,7 +427,11 @@ export default function LayananForm({
               disabled={isSubmitting}
               className="interactive h-9 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-[#1e514a] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isSubmitting ? 'Menyimpan...' : item ? 'Simpan Perubahan' : 'Simpan Layanan'}
+              {isSubmitting
+                ? 'Menyimpan...'
+                : item
+                  ? 'Simpan Perubahan'
+                  : 'Simpan Layanan'}
             </button>
           </DialogFooter>
         </form>

@@ -77,7 +77,6 @@ export default function MasterServiceTypesPage() {
               item.jenisLayanan ?? '—',
               item.namaIpp ?? '—',
               item.kuotaHarian != null ? String(item.kuotaHarian) : '—',
-              item.revision != null ? String(item.revision) : '—',
               formatSubmittedDate(item.submittedAt),
               item.statusVerifikasi ?? '—',
             ],
@@ -109,7 +108,6 @@ export default function MasterServiceTypesPage() {
         'Jenis Layanan',
         'IPP',
         'Kuota',
-        'Sisa Kuota',
         'Tanggal Diajukan',
         'Status',
       ]}
@@ -117,7 +115,7 @@ export default function MasterServiceTypesPage() {
       itemLabel="pengajuan"
       searchPlaceholder="Cari jenis layanan atau IPP"
       renderCell={(value, valueIndex) => {
-        if (valueIndex !== 5) return value;
+        if (valueIndex !== 4) return value;
         if (value === 'pending') {
           return (
             <Clock3
