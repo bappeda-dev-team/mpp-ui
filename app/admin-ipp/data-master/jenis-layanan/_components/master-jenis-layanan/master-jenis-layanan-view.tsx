@@ -114,7 +114,6 @@ export default function JenisLayananView({
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <ThNumber>No.</ThNumber>
-              <Th>ID jenis layanan</Th>
               <Th>Nama jenis layanan</Th>
               <Th>Aksi</Th>
             </TableRow>
@@ -128,7 +127,6 @@ export default function JenisLayananView({
                 className="cursor-pointer hover:bg-[#eff7f4] focus-within:bg-[#eff7f4]"
               >
                 <TdNumber>{(currentPage - 1) * pageSize + index + 1}</TdNumber>
-                <Td mono>{item.id}</Td>
                 <Td className="min-w-52 font-medium">{item.jenisLayanan}</Td>
                 <Td className="whitespace-nowrap">
                   <Link

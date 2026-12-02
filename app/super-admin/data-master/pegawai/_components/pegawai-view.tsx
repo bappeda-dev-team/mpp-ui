@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type SubmitEvent } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import MasterDataView from '@/components/admin/master-data-view';
@@ -14,35 +14,125 @@ import {
 } from '@/components/admin/ui/dialog';
 import { Input } from '@/components/admin/ui/input';
 import { Label } from '@/components/admin/ui/label';
-import { masterOpds } from '@/lib/service-types';
+import type { ApiResponse } from '@/types/api-response.type';
+import type { Ipp } from '@/services/ipp.service';
+import type { Pegawai } from '@/types/pegawai.type';
 
 type EmployeeRow = { id: string; values: string[] };
-type EmployeeRole = 'Operator' | 'Admin IPP';
 type EmployeeDraft = {
   name: string;
   nip: string;
   email: string;
-  opdId: string;
-  role: EmployeeRole;
+  password: string;
+  kodeIpp: string;
 };
 
 const emptyDraft: EmployeeDraft = {
   name: '',
   nip: '',
   email: '',
-  opdId: masterOpds[0]?.id ?? '',
-  role: 'Operator',
+  password: '',
+  kodeIpp: '',
 };
 
-export default function PegawaiView({
-  initialRows,
-}: {
-  initialRows: EmployeeRow[];
-}) {
-  const [rows, setRows] = useState(initialRows);
+export default function PegawaiView() {
+  const [rows, setRows] = useState<EmployeeRow[]>([]);
+  const [ipps, setIpps] = useState<Ipp[]>([]);
   const [editorOpen, setEditorOpen] = useState(false);
   const [draft, setDraft] = useState<EmployeeDraft>(emptyDraft);
   const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadPegawai() {
+      try {
+        const [pegawaiResponse, ippResponse] = await Promise.all([
+          fetch('/api/super-admin/pegawai', { cache: 'no-store' }),
+          fetch('/api/super-admin/ipp', { cache: 'no-store' }),
+        ]);
+        const result = (await pegawaiResponse.json()) as ApiResponse<Pegawai[]>;
+        const ippResult = (await ippResponse.json()) as ApiResponse<Ipp[]>;
+
+        if (
+          !pegawaiResponse.ok ||
+          !result.success ||
+          !Array.isArray(result.data)
+        ) {
+          throw new Error(result.message || 'Gagal memuat data pegawai.');
+        }
+        if (!ippResponse.ok || !ippResult.success || !Array.isArray(ippResult.data)) {
+          throw new Error(ippResult.message || 'Gagal memuat data IPP.');
+        }
+
+        if (!cancelled) {
+          setIpps(ippResult.data);
+          const rowsWithDecryptedNip = await Promise.all(
+            result.data.map(async (pegawai) => {
+              let nip = '—';
+              let email = pegawai.email ?? '—';
+              try {
+                const [decryptResponse, hashResponse] = await Promise.all([
+                  fetch('/api/super-admin/decrypt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nip: pegawai.nip }),
+                  }),
+                  pegawai.email?.startsWith('h1:')
+                    ? fetch('/api/super-admin/hash-read', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ hash: pegawai.email }),
+                      })
+                    : null,
+                ]);
+                const decryptResult = (await decryptResponse.json()) as ApiResponse<string>;
+                if (decryptResponse.ok && decryptResult.success && decryptResult.data) {
+                  nip = decryptResult.data;
+                }
+                if (hashResponse) {
+                  const hashResult = (await hashResponse.json()) as ApiResponse<string>;
+                  if (hashResponse.ok && hashResult.success && hashResult.data) {
+                    email = hashResult.data;
+                  }
+                }
+              } catch {
+                // Keep the row visible when a single NIP cannot be decrypted.
+              }
+
+              return {
+                id: pegawai.id,
+                values: [
+                  pegawai.nama,
+                  nip,
+                  email,
+                  pegawai.ipp,
+                  pegawai.role === 'admin_ipp' ? 'Admin IPP' : pegawai.role,
+                ],
+              };
+            }),
+          );
+
+          if (!cancelled) setRows(rowsWithDecryptedNip);
+        }
+      } catch (loadError) {
+        if (!cancelled) {
+          setLoadError(
+            loadError instanceof Error
+              ? loadError.message
+              : 'Gagal memuat data pegawai.',
+          );
+        }
+      }
+    }
+
+    void loadPegawai();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function updateDraft<K extends keyof EmployeeDraft>(
     field: K,
@@ -57,10 +147,16 @@ export default function PegawaiView({
     const name = draft.name.trim().replace(/\s+/g, ' ');
     const nip = draft.nip.trim();
     const email = draft.email.trim().toLowerCase();
-    const selectedOpd = masterOpds.find((opd) => opd.id === draft.opdId);
+    const selectedIpp = ipps.find((ipp) => ipp.kodeIpp === draft.kodeIpp);
 
-    if (!name || !/^[0-9]{18}$/.test(nip) || !email || !selectedOpd) {
-      setError('Lengkapi nama, NIP 18 angka, email, dan IPP pegawai.');
+    if (
+      !name ||
+      !/^[0-9]{18}$/.test(nip) ||
+      !email ||
+      !draft.password ||
+      !selectedIpp
+    ) {
+      setError('Lengkapi nama, NIP 18 angka, email, password, dan IPP pegawai.');
       return;
     }
     if (rows.some((row) => row.values[1] === nip)) {
@@ -72,17 +168,56 @@ export default function PegawaiView({
       return;
     }
 
-    setRows((current) => [
-      {
-        id: crypto.randomUUID(),
-        values: [name, nip, email, selectedOpd.name, draft.role],
-      },
-      ...current,
-    ]);
-    setEditorOpen(false);
-    toast.success('Pegawai berhasil ditambahkan', {
-      description: `${name} masuk ke daftar Master Pegawai ${selectedOpd.name}.`,
-    });
+    void (async () => {
+      try {
+        const response = await fetch('/api/super-admin/pegawai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nama: name,
+            email,
+            nip,
+            password: draft.password,
+            kode_ipp: selectedIpp.kodeIpp,
+          }),
+        });
+        const result = (await response.json()) as ApiResponse<{
+          nama: string;
+          email: string;
+          role: string;
+          namaIpp: string;
+        }>;
+
+        if (!response.ok || !result.success || !result.data) {
+          throw new Error(result.message || 'Pegawai belum dapat ditambahkan.');
+        }
+        const createdPegawai = result.data;
+
+        setRows((current) => [
+          {
+            id: crypto.randomUUID(),
+            values: [
+              createdPegawai.nama,
+              nip,
+              createdPegawai.email,
+              createdPegawai.namaIpp,
+              'Admin IPP',
+            ],
+          },
+          ...current,
+        ]);
+        setEditorOpen(false);
+        toast.success('Pegawai berhasil ditambahkan', {
+          description: `${createdPegawai.nama} masuk ke daftar Master Pegawai.`,
+        });
+      } catch (saveError) {
+        setError(
+          saveError instanceof Error
+            ? saveError.message
+            : 'Pegawai belum dapat ditambahkan.',
+        );
+      }
+    })();
   }
 
   return (
@@ -93,6 +228,13 @@ export default function PegawaiView({
         columns={['Nama pegawai', 'NIP', 'Email', 'IPP', 'Role']}
         rows={rows}
         searchPlaceholder="Cari nama, NIP, email, IPP, atau role"
+        searchAction={
+          loadError ? (
+            <span className="text-xs text-destructive" role="alert">
+              {loadError}
+            </span>
+          ) : undefined
+        }
         headerAction={
           <button
             type="button"
@@ -159,34 +301,37 @@ export default function PegawaiView({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="employee-opd">IPP</Label>
-                <select
-                  id="employee-opd"
+                <Label htmlFor="employee-password">Password</Label>
+                <Input
+                  id="employee-password"
                   required
-                  value={draft.opdId}
-                  onChange={(event) => updateDraft('opdId', event.target.value)}
-                  className="h-8 w-full rounded-lg border border-input bg-white px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  {masterOpds.map((opd) => (
-                    <option key={opd.id} value={opd.id}>
-                      {opd.id} — {opd.name}
-                    </option>
-                  ))}
-                </select>
+                  type="password"
+                  minLength={6}
+                  autoComplete="new-password"
+                  placeholder="Minimal 6 karakter"
+                  value={draft.password}
+                  onChange={(event) =>
+                    updateDraft('password', event.target.value)
+                  }
+                />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="employee-role">Role</Label>
+                <Label htmlFor="employee-ipp">IPP</Label>
                 <select
-                  id="employee-role"
+                  id="employee-ipp"
                   required
-                  value={draft.role}
+                  value={draft.kodeIpp}
                   onChange={(event) =>
-                    updateDraft('role', event.target.value as EmployeeRole)
+                    updateDraft('kodeIpp', event.target.value)
                   }
                   className="h-8 w-full rounded-lg border border-input bg-white px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
-                  <option value="Operator">Operator</option>
-                  <option value="Admin IPP">Admin IPP</option>
+                  <option value="">Pilih IPP</option>
+                  {ipps.map((ipp) => (
+                    <option key={ipp.id} value={ipp.kodeIpp}>
+                      {ipp.kodeIpp} — {ipp.ipp}
+                    </option>
+                  ))}
                 </select>
               </div>
               {error && (

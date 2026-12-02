@@ -34,6 +34,7 @@ export const createLayananSchema = z.object({
       .refine((value) => value.length >= 1, {
         message: 'Minimal satu tata cara layanan.',
       }),
+    completionUnit: z.enum(['menit', 'jam', 'hari']),
     waktuPenyelesaian: z
       .string()
       .trim()

@@ -4,6 +4,7 @@ export type Pegawai = {
   nip: string;
   email: string | null;
   kodeIpp: string;
+  ipp: string;
   role: string;
   aktif: boolean;
 };

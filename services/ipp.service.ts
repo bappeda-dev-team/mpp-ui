@@ -54,7 +54,11 @@ export async function getIpps(): Promise<Ipp[]> {
   return result.data;
 }
 
-export async function createIpp(input: CreateIppInput): Promise<Ipp> {
+export async function createIpp(
+  input: CreateIppInput,
+  accessToken?: string,
+  tokenType?: string,
+): Promise<Ipp> {
   const baseUrl = process.env.MPP_API_BASE_URL;
   const kodeIpp = input.kodeIpp.trim();
   const ipp = input.ipp.trim().replace(/\s+/g, ' ');
@@ -70,12 +74,17 @@ export async function createIpp(input: CreateIppInput): Promise<Ipp> {
   }
 
   try {
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    };
+    if (accessToken) {
+      headers.Authorization = `${tokenType ?? 'Bearer'} ${accessToken}`;
+    }
+
     const response = await fetch(`${baseUrl.replace(/\/$/, '')}/api/v1/ipp`, {
       method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify({
         kode_ipp: kodeIpp,
         ipp,

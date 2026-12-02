@@ -88,9 +88,12 @@ export default function JenisLayananDetail({
   const [rejectionOpen, setRejectionOpen] = useState(false);
   const [catatan, setCatatan] = useState('');
   const [catatanError, setCatatanError] = useState('');
-  const isVerified = item.status === 'approved';
-  const isRejected = item.status === 'rejected';
-  const isPending = item.status === 'pending';
+  const verificationStatus = (
+    item.statusVerifikasi ?? item.status
+  )?.toLowerCase();
+  const isVerified = verificationStatus === 'approved';
+  const isRejected = verificationStatus === 'rejected';
+  const isPending = verificationStatus === 'pending';
   async function confirmAjukan() {
     setSubmitting(true);
     const result = await submitJenisLayananAction(item.id);

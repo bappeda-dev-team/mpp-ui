@@ -1,6 +1,11 @@
 'use client';
 
-import { useState, useTransition, type SubmitEvent } from 'react';
+import {
+  useEffect,
+  useState,
+  useTransition,
+  type SubmitEvent,
+} from 'react';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import MasterDataView from '@/components/admin/master-data-view';
@@ -14,8 +19,8 @@ import {
 } from '@/components/admin/ui/dialog';
 import { Input } from '@/components/admin/ui/input';
 import { Label } from '@/components/admin/ui/label';
-import { createIppAction } from '../actions';
 import type { CreateIppInput, Ipp } from '@/services/ipp.service';
+import type { ApiResponse } from '@/types/api-response.type';
 
 const emptyDraft: CreateIppInput = {
   kodeIpp: '',
@@ -24,12 +29,46 @@ const emptyDraft: CreateIppInput = {
   kodeGerai: '',
 };
 
-export default function IppView({ initialIpps }: { initialIpps: Ipp[] }) {
-  const [ipps, setIpps] = useState(initialIpps);
+export default function IppView() {
+  const [ipps, setIpps] = useState<Ipp[]>([]);
   const [editorOpen, setEditorOpen] = useState(false);
   const [draft, setDraft] = useState<CreateIppInput>(emptyDraft);
   const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadIpps() {
+      try {
+        const response = await fetch('/api/super-admin/ipp', {
+          cache: 'no-store',
+        });
+        const result = (await response.json()) as ApiResponse<Ipp[]>;
+
+        if (!response.ok || !result.success || !Array.isArray(result.data)) {
+          throw new Error(result.message || 'Gagal memuat data IPP.');
+        }
+
+        if (!cancelled) setIpps(result.data);
+      } catch (loadError) {
+        if (!cancelled) {
+          setLoadError(
+            loadError instanceof Error
+              ? loadError.message
+              : 'Gagal memuat data IPP.',
+          );
+        }
+      }
+    }
+
+    void loadIpps();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function updateDraft<K extends keyof CreateIppInput>(
     field: K,
@@ -53,17 +92,27 @@ export default function IppView({ initialIpps }: { initialIpps: Ipp[] }) {
     }
 
     startTransition(async () => {
-      const result = await createIppAction(draft);
+      const response = await fetch('/api/super-admin/ipp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          kode_ipp: draft.kodeIpp,
+          ipp: draft.ipp,
+          singkatan: draft.singkatan,
+          kode_gerai: draft.kodeGerai,
+        }),
+      });
+      const result = (await response.json()) as ApiResponse<Ipp>;
 
-      if (!result.success) {
-        setError(result.message);
+      if (!response.ok || !result.success || !result.data) {
+        setError(result.message || 'IPP belum dapat ditambahkan.');
         return;
       }
 
-      setIpps((current) => [result.ipp, ...current]);
+      setIpps((current) => [result.data as Ipp, ...current]);
       setEditorOpen(false);
       toast.success('IPP berhasil ditambahkan', {
-        description: `${result.ipp.ipp} masuk ke daftar Master IPP.`,
+        description: `${result.data.ipp} masuk ke daftar Master IPP.`,
       });
     });
   }
@@ -73,12 +122,20 @@ export default function IppView({ initialIpps }: { initialIpps: Ipp[] }) {
       <MasterDataView
         title="Master IPP"
         description="Daftar kode dan nama seluruh perangkat daerah yang terhubung ke MPP."
-        columns={['Kode IPP', 'Nama IPP']}
-        searchPlaceholder="Cari kode atau nama IPP"
+        columns={['Kode IPP', 'Nama IPP', 'Kode Gerai']}
+        searchPlaceholder="Cari kode, nama, atau kode gerai"
+        itemLabel="IPP"
         rows={ipps.map((ipp) => ({
           id: ipp.id,
-          values: [ipp.kodeIpp, ipp.ipp],
+          values: [ipp.kodeIpp, ipp.ipp, ipp.kodeGerai],
         }))}
+        searchAction={
+          loadError ? (
+            <span className="text-xs text-destructive" role="alert">
+              {loadError}
+            </span>
+          ) : undefined
+        }
         headerAction={
           <button
             type="button"
