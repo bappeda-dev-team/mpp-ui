@@ -1,18 +1,25 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
-import { authOptions } from '@/lib/auth';
 import { roleDestination } from '@/lib/auth-redirect';
+import { getServerToken } from '@/lib/server-token';
+import { hasActiveAccessToken } from '@/lib/workspace-access';
 import LoginForm from './_components/login-form';
 
 export const metadata: Metadata = { title: 'Masuk | MPP Kabupaten Ponorogo' };
 
-export default async function LoginPage() {
-  const session = await getServerSession(authOptions);
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ reauth?: string | string[] }>;
+}) {
+  const { reauth } = await searchParams;
+  if (reauth !== '1') {
+    const token = await getServerToken();
 
-  if (session?.user) {
-    redirect(roleDestination(session.user.role));
+    if (hasActiveAccessToken(token)) {
+      redirect(roleDestination(token.role));
+    }
   }
 
   return (
