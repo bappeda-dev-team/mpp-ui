@@ -10,7 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/admin/ui/alert-dialog"
-import type { FormData, PilihanLayanan } from "./types"
+import type { DataAntrian, PilihanLayanan } from "./types"
 
 export default function ConfirmAntrianDialog({
   open,
@@ -23,7 +23,7 @@ export default function ConfirmAntrianDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
   pilihan: PilihanLayanan[]
-  formData: FormData
+  formData: DataAntrian
   onCancel: () => void
   onConfirm: () => void
 }) {
@@ -50,14 +50,14 @@ export default function ConfirmAntrianDialog({
                     {index + 1}
                   </span>
                   <span>
-                    {item.opd.nama} • {item.jenisLayanan.nama} • {item.layanan.nama}
+                    {item.opd.singkatan} • {item.jenisLayanan.jenisLayanan} • {item.layanan.layanan}
                   </span>
                 </li>
               ))}
             </ol>
             <span className="text-slate-700">
-              {formData.nama} • {formData.jenisKelamin === "laki-laki" ? "Laki-laki" : "Perempuan"} •{" "}
-              {formData.noTelp}
+              {formData.nama} • {formData.jenis_kelamin === "laki-laki" ? "Laki-laki" : "Perempuan"} •{" "}
+              {formData.nomor_telepon}
             </span>
           </div>
         )}
