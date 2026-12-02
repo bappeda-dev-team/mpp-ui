@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { toast } from 'sonner';
 import {
   Building2,
   Check,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Badge } from '@/components/admin/ui/badge';
+import { buttonVariants } from '@/components/admin/ui/button';
 import {
   Expandable,
   ExpandableCard,
@@ -23,6 +25,8 @@ import {
   ExpandableTrigger,
 } from '@/components/admin/ui/expandable';
 import { cn } from '@/lib/utils';
+import { loginPath } from '@/lib/auth-redirect';
+import { workspaceRoleForPath } from '@/lib/workspace-access';
 
 type DemoMode = {
   id: string;
@@ -125,6 +129,26 @@ const modeGroups = [
 ] as const satisfies readonly ModeGroup[];
 
 const modes = modeGroups.flatMap<DemoMode>((group) => group.modes);
+const protectedWorkspaceToastId = 'demo-protected-workspace';
+
+function showProtectedWorkspace(mode: DemoMode) {
+  toast.info(`Akses ${mode.label} diproteksi`, {
+    id: protectedWorkspaceToastId,
+    duration: 10_000,
+    description: (
+      <div className="flex flex-col items-start gap-2">
+        <span>Masuk dengan akun {mode.label} untuk membuka halaman ini.</span>
+        <Link
+          href={loginPath(mode.href)}
+          className={buttonVariants({ size: 'sm' })}
+          onClick={() => toast.dismiss(protectedWorkspaceToastId)}
+        >
+          Login
+        </Link>
+      </div>
+    ),
+  });
+}
 
 function resolveActiveMode(pathname: string) {
   return modes.find((mode) => mode.matches(pathname)) ?? modes[0];
@@ -283,18 +307,14 @@ export function DemoNavigator({ activePath }: { activePath?: string }) {
                     {group.modes.map((mode) => {
                       const Icon = mode.icon;
                       const isActive = mode.id === activeMode.id;
-                      return (
-                        <Link
-                          key={mode.id}
-                          aria-current={isActive ? 'page' : undefined}
-                          href={mode.href}
-                          className={cn(
-                            'tw-demo-modeLink border-[#d2e0dd] bg-[rgb(255_255_255/62%)] text-[#4f5a57] [transition:color_180ms_ease,background-color_180ms_ease,transform_180ms_ease,box-shadow_180ms_ease] [&:hover]:border-[#9ebfb7] [&:hover]:bg-[rgb(255_255_255/92%)] [&:hover]:text-[#143f38] [&:hover]:shadow-[0_7px_16px_rgb(40_102_93/8%)] [&:hover]:transform-[translateY(-1px)] focus-visible:[outline:2px_solid_#28665d] focus-visible:-outline-offset-2',
-                            'interactive group flex min-h-14 items-center gap-3 rounded-xl border px-2.5 py-2 outline-none',
-                            isActive &&
-                              'tw-demo-activeMode border-[#75aa9e] bg-[linear-gradient(120deg,#ffffff,#e4f0ec)] text-[#1e514a] shadow-[0_7px_18px_rgb(40_102_93/9%),inset_0_0_0_1px_rgb(255_255_255/76%)]',
-                          )}
-                        >
+                      const className = cn(
+                        'tw-demo-modeLink border-[#d2e0dd] bg-[rgb(255_255_255/62%)] text-[#4f5a57] [transition:color_180ms_ease,background-color_180ms_ease,transform_180ms_ease,box-shadow_180ms_ease] [&:hover]:border-[#9ebfb7] [&:hover]:bg-[rgb(255_255_255/92%)] [&:hover]:text-[#143f38] [&:hover]:shadow-[0_7px_16px_rgb(40_102_93/8%)] [&:hover]:transform-[translateY(-1px)] focus-visible:[outline:2px_solid_#28665d] focus-visible:-outline-offset-2',
+                        'interactive group flex min-h-14 w-full items-center gap-3 rounded-xl border px-2.5 py-2 text-left outline-none',
+                        isActive &&
+                          'tw-demo-activeMode border-[#75aa9e] bg-[linear-gradient(120deg,#ffffff,#e4f0ec)] text-[#1e514a] shadow-[0_7px_18px_rgb(40_102_93/9%),inset_0_0_0_1px_rgb(255_255_255/76%)]',
+                      );
+                      const content = (
+                        <>
                           <span
                             className={cn(
                               'tw-demo-itemIcon border-[#b8cfca] bg-[rgb(255_255_255/84%)] text-[#65706d]',
@@ -324,6 +344,31 @@ export function DemoNavigator({ activePath }: { activePath?: string }) {
                               strokeWidth={2}
                             />
                           ) : null}
+                        </>
+                      );
+
+                      if (workspaceRoleForPath(mode.href)) {
+                        return (
+                          <button
+                            key={mode.id}
+                            type="button"
+                            aria-current={isActive ? 'page' : undefined}
+                            className={className}
+                            onClick={() => showProtectedWorkspace(mode)}
+                          >
+                            {content}
+                          </button>
+                        );
+                      }
+
+                      return (
+                        <Link
+                          key={mode.id}
+                          aria-current={isActive ? 'page' : undefined}
+                          href={mode.href}
+                          className={className}
+                        >
+                          {content}
                         </Link>
                       );
                     })}
@@ -331,7 +376,6 @@ export function DemoNavigator({ activePath }: { activePath?: string }) {
                 </section>
               ))}
             </nav>
-
           </ExpandableContent>
         </ExpandableCard>
       </Expandable>
