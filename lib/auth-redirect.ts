@@ -20,6 +20,19 @@ export function safeCallbackUrl(
   value: string | null | undefined,
 ): string | null {
   if (!value) return null;
-  if (!value.startsWith('/') || value.startsWith('//')) return null;
+  if (
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    /[\\\r\n\t]/.test(value)
+  ) {
+    return null;
+  }
   return value;
+}
+
+export function loginPath(callbackUrl?: string | null) {
+  const params = new URLSearchParams({ reauth: '1' });
+  const callback = safeCallbackUrl(callbackUrl);
+  if (callback) params.set('callbackUrl', callback);
+  return `/login?${params}`;
 }

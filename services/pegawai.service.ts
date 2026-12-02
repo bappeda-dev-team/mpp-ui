@@ -1,4 +1,5 @@
 import { getServerToken } from '@/lib/server-token';
+import { hasActiveAccessToken } from '@/lib/workspace-access';
 import type { ApiResponse } from '@/types/api-response.type';
 import type {
   CreateAdminIppInput,
@@ -6,6 +7,15 @@ import type {
   CreatedPegawai,
   Pegawai,
 } from '@/types/pegawai.type';
+
+export class PegawaiApiError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
 
 async function requestPegawai<T>(
   method: 'GET' | 'POST',
@@ -17,10 +27,13 @@ async function requestPegawai<T>(
   }
 
   const token = await getServerToken();
-  const headers: Record<string, string> = { Accept: 'application/json' };
-  if (token?.accessToken) {
-    headers.Authorization = `${token.tokenType ?? 'Bearer'} ${token.accessToken}`;
+  if (!hasActiveAccessToken(token)) {
+    throw new PegawaiApiError(401, 'Sesi berakhir. Silakan masuk kembali.');
   }
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    Authorization: `${token.tokenType ?? 'Bearer'} ${token.accessToken}`,
+  };
   const request: RequestInit = { method, headers, cache: 'no-store' };
   if (method === 'POST') {
     headers['Content-Type'] = 'application/json';
@@ -36,7 +49,8 @@ async function requestPegawai<T>(
     .catch(() => null)) as ApiResponse<T> | null;
 
   if (!response.ok || !result?.success || result.data == null) {
-    throw new Error(
+    throw new PegawaiApiError(
+      response.ok ? (result?.statusCode ?? response.status) : response.status,
       result?.message || `Permintaan pegawai gagal (${response.status}).`,
     );
   }

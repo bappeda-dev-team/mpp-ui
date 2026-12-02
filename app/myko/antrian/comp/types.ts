@@ -1,3 +1,10 @@
+import { IppFindall } from "./types/ipp"
+import { JenisLayananFindall } from "./types/jenis-layanan"
+import { LayananFindall } from "./types/layanan"
+import type { DataDiri } from "./types/pengajuan"
+
+export type { DataDiri } from "./types/pengajuan"
+
 export type Step = 1 | 2 | 3 | 4 | 5 | 6 | 7
 
 export type OPD = {
@@ -25,15 +32,8 @@ export type Layanan = {
   estimasiMenit?: number
 }
 
-export type FormData = {
-  nama: string
-  alamat: string
-  tempatLahir: string
-  tanggalLahir: string
+export type DataAntrian = DataDiri & {
   tanggalKehadiran: string
-  email: string
-  noTelp: string
-  jenisKelamin: "laki-laki" | "perempuan" | ""
 }
 
 export type UserAccount = {
@@ -48,19 +48,19 @@ export type UserAccount = {
 
 export type PilihanLayanan = {
   id: string
-  opd: OPD
-  jenisLayanan: JenisLayanan
-  layanan: Layanan
+  opd: IppFindall
+  jenisLayanan: JenisLayananFindall
+  layanan: LayananFindall
 }
 
 export type AntrianResult = {
   visitCode: string
   nomorAntrian: string
   kodeAntrian: string
-  opd: OPD
-  jenisLayanan: JenisLayanan
-  layanan: Layanan
+  opd: IppFindall
+  jenisLayanan: JenisLayananFindall
+  layanan: LayananFindall
   tanggal: string
   waktu: string
-  formData: FormData
+  formData: DataAntrian
 }

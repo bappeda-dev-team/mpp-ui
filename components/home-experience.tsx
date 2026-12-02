@@ -424,9 +424,11 @@ export function HomeHero({
                 if (query) setOpen(true);
               }}
             />
-            <button type="submit">
-              Cari layanan <ArrowRight aria-hidden="true" />
-            </button>
+            <Link href="/myko">
+              <button type="button" >
+                Cari layanan <ArrowRight aria-hidden="true" />
+              </button>
+            </Link>
           </form>
           {open && (
             <div
