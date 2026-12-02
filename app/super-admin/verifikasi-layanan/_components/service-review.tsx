@@ -16,7 +16,7 @@ import { toast } from 'sonner';
 import { useServiceTypes } from '@/hooks/use-service-types';
 import { masterOpds } from '@/lib/service-types';
 import { useVerificationQueue } from './verification-queue-provider';
-import StandardProcedureContent from '@/components/admin/standard-procedure-content';
+import StandardServiceTable from '@/components/admin/standard-service-table';
 
 const listHref = '/super-admin/verifikasi-layanan';
 
@@ -175,7 +175,11 @@ export default function ServiceReview({ serviceId }: { serviceId: string }) {
           </div>
         ) : (
           <div className="px-5 py-5 sm:px-6">
-            <StandardProcedureContent value={standards[0].procedure} />
+            <StandardServiceTable
+              procedure={standards[0].procedure}
+              duration={`${service.estimatedDuration} menit`}
+              product={service.serviceName}
+            />
           </div>
         )}
       </section>

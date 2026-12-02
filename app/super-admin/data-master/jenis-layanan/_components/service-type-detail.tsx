@@ -4,26 +4,19 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Fragment,
-  useCallback,
-  useEffect,
-  useRef,
   useState,
   useSyncExternalStore,
   type SubmitEvent,
 } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
   CalendarDays,
   ChevronDown,
   ClipboardList,
-  Clock3,
   FileText,
   Pencil,
   Plus,
-  Timer,
   Trash2,
-  UsersRound,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -45,8 +38,9 @@ import { masterOpds } from '@/lib/service-types';
 import { ADMIN_IPP } from '@/lib/admin-ipp';
 import type { AdminWorkspace } from '@/components/admin/sidebar-items';
 import { validateServiceForm } from '@/lib/service-form';
-import StandardProcedureContent from '@/components/admin/standard-procedure-content';
 import type { ServiceRecord } from '@/lib/service-catalog';
+import StandardServiceTable from '@/components/admin/standard-service-table';
+import type { PengajuanVerifikasi } from '@/services/jenis-layanan.service';
 import ServiceRelationsEditor, {
   newScheduleDraft,
   newStandardDraft,
@@ -123,7 +117,6 @@ export default function ServiceTypeDetail({
   const { serviceTypes, saveServiceType, deleteServiceType } =
     useServiceTypes();
   const { catalog, saveService, removeServices } = useServiceCatalog();
-  const shouldReduceMotion = useReducedMotion();
   const serviceType = serviceTypes.find(
     (item) =>
       item.id === serviceTypeId &&
@@ -145,58 +138,14 @@ export default function ServiceTypeDetail({
   const [deletingServiceId, setDeletingServiceId] = useState<string | null>(
     null,
   );
-  const [expandedServiceId, setExpandedServiceId] = useState<string | null>(
-    null,
-  );
-  const pageRef = useRef<HTMLDivElement>(null);
-  const servicesRef = useRef<HTMLElement>(null);
-  const [preservedPageHeight, setPreservedPageHeight] = useState<number | null>(
-    null,
-  );
-  const [canReleaseHeight, setCanReleaseHeight] = useState(false);
   const deletingService = services.find(
     (item) => item.id === deletingServiceId,
   );
-
-  const releaseUnusedHeight = useCallback(() => {
-    const page = pageRef.current;
-    const section = servicesRef.current;
-    const main = page?.closest<HTMLElement>('#main-content');
-    if (!page || !section || !main) return;
-
-    const naturalHeight =
-      section.getBoundingClientRect().bottom -
-      page.getBoundingClientRect().top +
-      32;
-    const availableSpace = Math.max(
-      0,
-      main.scrollHeight - main.scrollTop - main.clientHeight,
-    );
-    setPreservedPageHeight((current) => {
-      if (current === null) return null;
-      const next = Math.max(naturalHeight, current - availableSpace);
-      return next <= naturalHeight + 1 ? null : next;
-    });
-  }, []);
-
-  useEffect(() => {
-    if (preservedPageHeight === null || !canReleaseHeight) return;
-    const main = pageRef.current?.closest<HTMLElement>('#main-content');
-    if (!main) return;
-    main.addEventListener('scroll', releaseUnusedHeight, { passive: true });
-    return () => main.removeEventListener('scroll', releaseUnusedHeight);
-  }, [preservedPageHeight, canReleaseHeight, releaseUnusedHeight]);
-
-  function toggleServiceDetail(serviceId: string) {
-    if (expandedServiceId !== null) {
-      const height = pageRef.current?.getBoundingClientRect().height;
-      if (height) setPreservedPageHeight(Math.ceil(height));
-      setCanReleaseHeight(false);
-    }
-    setExpandedServiceId((current) =>
-      current === serviceId ? null : serviceId,
-    );
-  }
+  const [expandedServiceId, setExpandedServiceId] = useState<string | null>(
+    null,
+  );
+  const verifikasi: PengajuanVerifikasi[] = [];
+  const verifikasiError = '';
 
   if (!hydrated) {
     return (
@@ -359,21 +308,11 @@ export default function ServiceTypeDetail({
       return;
     }
     setDeletingServiceId(null);
-    setExpandedServiceId((current) =>
-      current === deletingService.id ? null : current,
-    );
     toast.success('Layanan berhasil dihapus');
   }
 
   return (
-    <div
-      ref={pageRef}
-      className="space-y-6 pb-8"
-      style={{
-        minHeight: preservedPageHeight ?? undefined,
-        overflowAnchor: 'none',
-      }}
-    >
+    <div className="space-y-6 pb-8">
       <header className="space-y-4">
         <Link
           href={listHref}
@@ -417,11 +356,7 @@ export default function ServiceTypeDetail({
         </div>
       </header>
 
-      <section
-        ref={servicesRef}
-        className="space-y-4"
-        aria-labelledby="services-heading"
-      >
+      <section className="space-y-4" aria-labelledby="services-heading">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 id="services-heading" className="text-xl font-semibold">
@@ -444,326 +379,162 @@ export default function ServiceTypeDetail({
           <div className="rounded-xl border border-border bg-white p-7">
             <p className="font-semibold">Belum ada layanan dalam jenis ini.</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Gunakan Tambah layanan untuk mengisi rincian, standar, dan jadwal.
+              Tambahkan layanan untuk mengisi rincian, standar, dan jadwal.
             </p>
           </div>
         )}
         {services.length > 0 && (
           <div className="border-table-nav-border! overflow-hidden rounded-xl border bg-white">
-            <Table className="min-w-170">
+            <Table className="min-w-190">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <ThNumber>No.</ThNumber>
-                  <Th className="w-32 px-5">ID</Th>
                   <Th className="px-5">Nama layanan</Th>
-                  <Th className="w-52 px-5">Status</Th>
+                  <Th className="px-5">Status</Th>
                   <Th className="w-44 px-5">Aksi</Th>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {services.map((service, index) => {
+                  const expanded = expandedServiceId === service.id;
                   const standards = catalog.standards.filter(
                     (item) => item.serviceId === service.id,
                   );
                   const schedules = catalog.schedules.filter(
                     (item) => item.serviceId === service.id,
                   );
-                  const status = catalog.statuses[service.id];
-                  const expanded = expandedServiceId === service.id;
-                  const detailId = `service-detail-${service.id}`;
                   return (
                     <Fragment key={service.id}>
-                      <TableRow
-                        className={
-                          expanded
-                            ? 'border-b-0! bg-[#f7faf8]'
-                            : 'hover:bg-muted/25'
-                        }
-                      >
-                        <TdNumber className={expanded ? 'border-b-0!' : ''}>
-                          {index + 1}
-                        </TdNumber>
-                        <Td
-                          mono
-                          className={`px-5 py-4 text-xs font-semibold text-muted-foreground ${expanded ? 'border-b-0!' : ''}`}
-                        >
-                          {service.id}
-                        </Td>
-                        <Td
-                          className={`px-5 py-4 font-semibold ${expanded ? 'border-b-0!' : ''}`}
-                        >
+                      <TableRow className={expanded ? 'border-b-0! bg-[#f7faf8]' : 'hover:bg-muted/25'}>
+                        <TdNumber className={expanded ? 'border-b-0!' : ''}>{index + 1}</TdNumber>
+                        <Td className={`px-5 py-4 font-semibold ${expanded ? 'border-b-0!' : ''}`}>
                           {service.serviceName}
                         </Td>
-                        <Td
-                          className={`px-5 py-4 ${expanded ? 'border-b-0!' : ''}`}
-                        >
-                          <Badge
-                            className={
-                              status === 'pending'
-                                ? 'border-amber-200 bg-amber-50 text-amber-800'
-                                : status === 'approved'
-                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                                  : 'border-red-200 bg-red-50 text-red-700'
-                            }
-                          >
-                            {status === 'pending'
-                              ? 'Menunggu verifikasi'
-                              : status === 'approved'
-                                ? 'Disetujui'
-                                : 'Ditolak'}
-                          </Badge>
+                        <Td className={`px-5 py-4 ${expanded ? 'border-b-0!' : ''}`}>
+                          <Badge className="border-emerald-200 bg-emerald-50 text-emerald-800">Aktif</Badge>
                         </Td>
-                        <Td
-                          className={`px-5 py-4 ${expanded ? 'border-b-0!' : ''}`}
-                        >
+                        <Td className={`px-5 py-4 ${expanded ? 'border-b-0!' : ''}`}>
                           <button
                             type="button"
-                            onClick={() => toggleServiceDetail(service.id)}
+                            onClick={() => setExpandedServiceId((current) => current === service.id ? null : service.id)}
                             aria-expanded={expanded}
-                            aria-controls={detailId}
                             className="interactive inline-flex items-center gap-1.5 font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                           >
                             {expanded ? 'Tutup detail' : 'Lihat detail'}
-                            <motion.span
-                              animate={{ rotate: expanded ? 180 : 0 }}
-                              transition={
-                                shouldReduceMotion
-                                  ? { duration: 0 }
-                                  : {
-                                      type: 'spring',
-                                      stiffness: 260,
-                                      damping: 24,
-                                    }
-                              }
-                              className="inline-flex"
-                            >
-                              <ChevronDown size={16} aria-hidden="true" />
-                            </motion.span>
+                            <ChevronDown className={`transition-transform ${expanded ? 'rotate-180' : ''}`} size={16} aria-hidden="true" />
                           </button>
                         </Td>
                       </TableRow>
-                      <TableRow
-                        className={
-                          expanded
-                            ? 'hover:bg-transparent'
-                            : 'border-0 hover:bg-transparent'
-                        }
-                      >
-                        <Td
-                          id={detailId}
-                          colSpan={5}
-                          aria-label={`Rincian ${service.serviceName}`}
-                          aria-hidden={!expanded}
-                          className="border-0! bg-[#f7faf8] p-0! whitespace-normal"
-                        >
-                          <AnimatePresence
-                            initial={false}
-                            onExitComplete={() => {
-                              setCanReleaseHeight(true);
-                            }}
-                          >
-                            {expanded && (
-                              <motion.div
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: 'auto', opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                transition={
-                                  shouldReduceMotion
-                                    ? { duration: 0 }
-                                    : {
-                                        height: {
-                                          duration: 0.28,
-                                          ease: [0.22, 1, 0.36, 1],
-                                        },
-                                        opacity: { duration: 0.14 },
-                                      }
-                                }
-                                className="overflow-hidden"
-                              >
-                                <div className="bg-[#f7faf8] px-4 py-4 sm:px-5 sm:py-5">
-                                  <div className="space-y-6 rounded-xl border border-primary bg-primary p-4 text-primary-foreground sm:p-6">
-                                    <div className="flex flex-wrap items-start justify-between gap-3">
-                                      <div>
-                                        <p className="text-xs font-bold tracking-wide text-white/85 uppercase">
-                                          Detail layanan · {service.id}
-                                        </p>
-                                        <h3 className="mt-1 text-lg font-semibold">
-                                          {service.serviceName}
-                                        </h3>
-                                      </div>
-                                      <div className="flex flex-wrap gap-2">
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            openServiceEditor(service)
-                                          }
-                                          className={outlineButton}
-                                          aria-label={`Ubah ${service.serviceName}`}
-                                        >
-                                          <Pencil
-                                            size={15}
-                                            aria-hidden="true"
-                                          />{' '}
-                                          Ubah layanan
-                                        </button>
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            setDeletingServiceId(service.id)
-                                          }
-                                          className={dangerButton}
-                                          aria-label={`Hapus ${service.serviceName}`}
-                                        >
-                                          <Trash2
-                                            size={15}
-                                            aria-hidden="true"
-                                          />{' '}
-                                          Hapus layanan
-                                        </button>
-                                      </div>
-                                    </div>
-                                    <div className="rounded-lg border border-primary/15 bg-white p-4 text-foreground">
-                                      <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-primary uppercase">
-                                        <FileText
-                                          size={15}
-                                          aria-hidden="true"
-                                        />
-                                        Deskripsi
-                                      </p>
-                                      <p className="mt-1 text-sm leading-6">
-                                        {service.description}
-                                      </p>
-                                    </div>
-                                    <dl className="grid overflow-hidden rounded-lg border border-primary/15 bg-white text-sm text-foreground sm:grid-cols-2 lg:grid-cols-4">
-                                      <div className="min-w-0 p-4">
-                                        <dt className="flex items-center gap-2 text-muted-foreground">
-                                          <UsersRound
-                                            size={16}
-                                            aria-hidden="true"
-                                          />
-                                          Kuota
-                                        </dt>
-                                        <dd className="mt-1 font-semibold text-primary">
-                                          {service.quota} pemohon
-                                        </dd>
-                                      </div>
-                                      <div className="min-w-0 border-t border-border p-4 sm:border-t-0 sm:border-l">
-                                        <dt className="flex items-center gap-2 text-muted-foreground">
-                                          <Clock3
-                                            size={16}
-                                            aria-hidden="true"
-                                          />
-                                          Jam aktif
-                                        </dt>
-                                        <dd className="mt-1 font-semibold">
-                                          {service.opensAt}
-                                        </dd>
-                                      </div>
-                                      <div className="min-w-0 border-t border-border p-4 lg:border-t-0 lg:border-l">
-                                        <dt className="flex items-center gap-2 text-muted-foreground">
-                                          <Clock3
-                                            size={16}
-                                            aria-hidden="true"
-                                          />
-                                          Jam tutup
-                                        </dt>
-                                        <dd className="mt-1 font-semibold">
-                                          {service.closesAt}
-                                        </dd>
-                                      </div>
-                                      <div className="min-w-0 border-t border-border p-4 sm:border-l lg:border-t-0">
-                                        <dt className="flex items-center gap-2 text-muted-foreground">
-                                          <Timer size={16} aria-hidden="true" />
-                                          Estimasi durasi
-                                        </dt>
-                                        <dd className="mt-1 font-semibold text-primary">
-                                          {service.estimatedDuration} menit
-                                        </dd>
-                                      </div>
-                                    </dl>
-                                    <div className="grid gap-6 lg:grid-cols-2">
-                                      <section
-                                        aria-label={`Standar ${service.serviceName}`}
-                                      >
-                                        <h4 className="flex items-center gap-2 font-semibold text-primary-foreground">
-                                          <ClipboardList
-                                            size={17}
-                                            aria-hidden="true"
-                                          />
-                                          Standar layanan
-                                        </h4>
-                                        {standards.length === 0 ? (
-                                          <p className="mt-2 text-sm text-white/85">
-                                            Belum ada standar layanan.
-                                          </p>
-                                        ) : (
-                                          <div className="mt-3 rounded-lg border border-primary/15 bg-white p-4 text-foreground">
-                                            <StandardProcedureContent
-                                              value={standards[0].procedure}
-                                            />
-                                          </div>
-                                        )}
-                                      </section>
-                                      <section
-                                        aria-label={`Jadwal ${service.serviceName}`}
-                                      >
-                                        <h4 className="flex items-center gap-2 font-semibold text-primary-foreground">
-                                          <CalendarDays
-                                            size={17}
-                                            aria-hidden="true"
-                                          />{' '}
-                                          Jadwal layanan
-                                        </h4>
-                                        {schedules.length === 0 ? (
-                                          <p className="mt-2 text-sm text-white/85">
-                                            Belum ada jadwal layanan.
-                                          </p>
-                                        ) : (
-                                          <div className="mt-3 overflow-hidden rounded-lg border border-border bg-white text-foreground">
-                                            <table className="w-full text-left text-sm">
-                                              <thead className="border-b border-border bg-white text-foreground">
-                                                <tr>
-                                                  <th
-                                                    scope="col"
-                                                    className="px-4 py-3"
-                                                  >
-                                                    Hari
-                                                  </th>
-                                                  <th
-                                                    scope="col"
-                                                    className="px-4 py-3"
-                                                  >
-                                                    Jam
-                                                  </th>
-                                                </tr>
-                                              </thead>
-                                              <tbody className="divide-y divide-border">
-                                                {schedules.map((schedule) => (
-                                                  <tr key={schedule.id}>
-                                                    <td className="px-4 py-3">
-                                                      {schedule.days}
-                                                    </td>
-                                                    <td className="px-4 py-3 font-mono font-semibold text-primary">
-                                                      {schedule.hours}
-                                                    </td>
-                                                  </tr>
-                                                ))}
-                                              </tbody>
-                                            </table>
-                                          </div>
-                                        )}
-                                      </section>
-                                    </div>
-                                  </div>
+                      {expanded && (
+                        <TableRow className="hover:bg-transparent">
+                          <Td colSpan={4} className="border-0! bg-[#f7faf8] p-0! whitespace-normal">
+                            <div className="bg-[#f7faf8] px-4 py-4 sm:px-5 sm:py-5">
+                              <div className="space-y-6 rounded-xl border border-primary bg-primary p-4 text-primary-foreground sm:p-6">
+                                <div>
+                                  <p className="text-xs font-bold tracking-wide text-white/85 uppercase">Detail layanan</p>
+                                  <h3 className="mt-1 text-lg font-semibold">{service.serviceName}</h3>
                                 </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </Td>
-                      </TableRow>
+                                <div className="rounded-lg border border-primary/15 bg-white p-4 text-foreground">
+                                  <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-primary uppercase">
+                                    <FileText size={15} aria-hidden="true" /> Deskripsi
+                                  </p>
+                                  <p className="mt-1 text-sm leading-6">{service.description || '—'}</p>
+                                </div>
+                                <div className="grid gap-6 lg:grid-cols-2">
+                                  <section aria-label={`Standar ${service.serviceName}`}>
+                                    <h4 className="flex items-center gap-2 font-semibold text-primary-foreground">
+                                      <ClipboardList size={17} aria-hidden="true" /> Standar layanan
+                                    </h4>
+                                    <div className="mt-3">
+                                      {standards[0] ? (
+                                        <StandardServiceTable
+                                          procedure={standards[0].procedure}
+                                          duration={`${service.estimatedDuration} menit`}
+                                          product={service.serviceName}
+                                        />
+                                      ) : <p className="text-sm text-white/85">Belum ada standar layanan.</p>}
+                                    </div>
+                                  </section>
+                                  <section aria-label={`Jadwal ${service.serviceName}`} className="flex flex-col items-center text-center">
+                                    <h4 className="flex items-center gap-2 font-semibold text-primary-foreground">
+                                      <CalendarDays size={17} aria-hidden="true" /> Jadwal layanan
+                                    </h4>
+                                    {schedules.length === 0 ? (
+                                      <p className="mt-2 text-sm text-white/85">Belum ada jadwal layanan.</p>
+                                    ) : (
+                                      <div className="mt-3 overflow-hidden rounded-lg border border-border bg-white text-foreground">
+                                        <table className="w-full text-left text-sm">
+                                          <thead className="border-b border-border bg-white text-foreground"><tr><th scope="col" className="px-4 py-3">Hari</th><th scope="col" className="px-4 py-3">Jam</th></tr></thead>
+                                          <tbody className="divide-y divide-border">
+                                            {schedules.map((schedule) => {
+                                              const [startsAt, endsAt] = schedule.hours.split(' - ');
+                                              return <tr key={schedule.id}><td className="px-4 py-3">{schedule.days}</td><td className="px-4 py-3 font-mono font-semibold text-primary">{startsAt} - {endsAt}</td></tr>;
+                                            })}
+                                          </tbody>
+                                        </table>
+                                      </div>
+                                    )}
+                                  </section>
+                                </div>
+                              </div>
+                            </div>
+                          </Td>
+                        </TableRow>
+                      )}
                     </Fragment>
                   );
                 })}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+        {Boolean(verifikasiError) && (
+          <div className="rounded-xl border border-border bg-white p-7">
+            <p className="font-semibold">Gagal memuat pengajuan verifikasi.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {verifikasiError}
+            </p>
+          </div>
+        )}
+        {Boolean(verifikasi === null) && (
+          <div className="rounded-xl border border-border bg-white p-7">
+            <p className="text-sm text-muted-foreground">
+              Memuat pengajuan verifikasi…
+            </p>
+          </div>
+        )}
+        {Boolean(verifikasi !== null && verifikasi.length === 0) && (
+          <div className="rounded-xl border border-border bg-white p-7">
+            <p className="font-semibold">Belum ada pengajuan verifikasi.</p>
+          </div>
+        )}
+        {Boolean(verifikasi !== null && verifikasi.length > 0) && (
+          <div className="border-table-nav-border! overflow-hidden rounded-xl border bg-white">
+            <Table className="min-w-170">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <ThNumber>No.</ThNumber>
+                  <Th className="px-5">Jenis Layanan</Th>
+                  <Th className="px-5">IPP</Th>
+                  <Th className="px-5">Kuota</Th>
+                  <Th className="px-5">Sisa Kuota</Th>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {verifikasi.map((item, index) => (
+                  <TableRow
+                    key={`${item.jenisLayananId ?? item.namaIpp ?? 'pengajuan'}-${index}`}
+                    className="hover:bg-muted/25"
+                  >
+                    <TdNumber>{index + 1}</TdNumber>
+                    <Td className="px-5 py-4 font-semibold">
+                      {item.jenisLayanan ?? '—'}
+                    </Td>
+                    <Td className="px-5 py-4">{item.namaIpp ?? '—'}</Td>
+                    <Td className="px-5 py-4">{item.kuotaHarian ?? '—'}</Td>
+                    <Td className="px-5 py-4">{item.revision ?? '—'}</Td>
+                  </TableRow>
+                ))}
               </TableBody>
             </Table>
           </div>

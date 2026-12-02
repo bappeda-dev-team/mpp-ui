@@ -11,7 +11,7 @@ import { masterOpds } from '@/lib/service-types';
 import type { ServiceRecord } from '@/lib/service-catalog';
 import { validateServiceForm } from '@/lib/service-form';
 import { procedureText } from '@/lib/standard-procedure';
-import StandardProcedureContent from '@/components/admin/standard-procedure-content';
+import StandardServiceTable from '@/components/admin/standard-service-table';
 import ServiceRelationsEditor, {
   newStandardDraft,
   newScheduleDraft,
@@ -113,8 +113,7 @@ export default function ManageServicesPage() {
         const serviceType = serviceTypes.find(
           (item) => item.id === service.serviceTypeId,
         );
-        if (!serviceType || serviceType.opdId !== ADMIN_IPP.id)
-          return [];
+        if (!serviceType || serviceType.opdId !== ADMIN_IPP.id) return [];
         return [
           {
             ...service,
@@ -563,11 +562,7 @@ export default function ManageServicesPage() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="service-opd">IPP</Label>
-                <Input
-                  id="service-opd"
-                  readOnly
-                  value={ADMIN_IPP.name}
-                />
+                <Input id="service-opd" readOnly value={ADMIN_IPP.name} />
               </div>
               <Field label="Nama layanan" htmlFor="service-name">
                 <Input
@@ -691,12 +686,16 @@ export default function ManageServicesPage() {
               </p>
             )}
             {detailService?.standards.map((standard) => (
-              <div
+              <StandardServiceTable
                 key={standard.id}
-                className="rounded-lg border border-border bg-white p-4"
-              >
-                <StandardProcedureContent value={standard.procedure} />
-              </div>
+                procedure={standard.procedure}
+                duration={
+                  detailService?.estimatedDuration === undefined
+                    ? undefined
+                    : `${detailService.estimatedDuration} menit`
+                }
+                product={detailService?.serviceName}
+              />
             ))}
           </section>
           <section className="space-y-3" aria-label="Jadwal layanan">

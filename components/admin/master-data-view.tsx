@@ -20,6 +20,9 @@ export default function MasterDataView({
   rows,
   headerAction,
   searchPlaceholder,
+  searchAction,
+  renderCell,
+  onRowClick,
   itemLabel = 'pegawai',
 }: {
   title: string;
@@ -28,6 +31,13 @@ export default function MasterDataView({
   rows: MasterRow[];
   headerAction?: ReactNode;
   searchPlaceholder?: string;
+  searchAction?: ReactNode;
+  renderCell?: (
+    value: string,
+    valueIndex: number,
+    row: MasterRow,
+  ) => ReactNode;
+  onRowClick?: (row: MasterRow) => void;
   itemLabel?: string;
 }) {
   const [page, setPage] = useState(1);
@@ -73,23 +83,26 @@ export default function MasterDataView({
       >
         {searchPlaceholder && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-[#f7f8fa] px-4 py-3">
-            <div className="relative w-full sm:max-w-md">
-              <Search
-                size={15}
-                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setPage(1);
-                }}
-                placeholder={searchPlaceholder}
-                className="h-9 w-full rounded-lg border border-border bg-white pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
-                aria-label={`Cari ${title.toLowerCase()}`}
-              />
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+              <div className="relative w-full sm:max-w-md">
+                <Search
+                  size={15}
+                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setPage(1);
+                  }}
+                  placeholder={searchPlaceholder}
+                  className="h-9 w-full rounded-lg border border-border bg-white pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
+                  aria-label={`Cari ${title.toLowerCase()}`}
+                />
+              </div>
+              {searchAction}
             </div>
             <span className="text-xs text-muted-foreground" aria-live="polite">
               <strong className="font-semibold text-foreground">
@@ -113,7 +126,22 @@ export default function MasterDataView({
               <EmptyState colSpan={columns.length + 1} />
             )}
             {visibleRows.map((row, index) => (
-              <TableRow key={row.id}>
+              <TableRow
+                key={row.id}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                onKeyDown={
+                  onRowClick
+                    ? (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          onRowClick(row);
+                        }
+                      }
+                    : undefined
+                }
+                tabIndex={onRowClick ? 0 : undefined}
+                className={onRowClick ? 'cursor-pointer hover:bg-[#eff7f4]' : undefined}
+              >
                 <Td mono className="text-center">
                   {(currentPage - 1) * pageSize + index + 1}
                 </Td>
@@ -122,7 +150,9 @@ export default function MasterDataView({
                     key={`${row.id}-${valueIndex}`}
                     className={valueIndex === 0 ? 'font-medium' : undefined}
                   >
-                    {value}
+                    {renderCell
+                      ? renderCell(value, valueIndex, row)
+                      : value}
                   </Td>
                 ))}
               </TableRow>
