@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { getServerToken } from '@/lib/server-token';
+import { workspaceAccessStatus } from '@/lib/workspace-access';
 import { createOperator } from '@/services/pegawai.service';
 
 export async function createPegawaiAction(input: {
@@ -10,8 +11,10 @@ export async function createPegawaiAction(input: {
   email: string;
   password: string;
 }) {
-  const token = await getServerToken();
-  if (!token?.accessToken) return { error: 'Sesi berakhir. Silakan masuk kembali.' };
+  const status = workspaceAccessStatus(await getServerToken(), 'admin_ipp');
+  if (status === 401) return { error: 'Sesi berakhir. Silakan masuk kembali.' };
+  if (status === 403)
+    return { error: 'Role akun Anda tidak memiliki izin menambah pegawai.' };
 
   const nama = input.nama.trim();
   const nip = input.nip.trim();
@@ -25,6 +28,9 @@ export async function createPegawaiAction(input: {
     revalidatePath('/admin-ipp/data-master/pegawai');
     return { success: true };
   } catch (error) {
-    return { error: error instanceof Error ? error.message : 'Gagal menambahkan pegawai.' };
+    return {
+      error:
+        error instanceof Error ? error.message : 'Gagal menambahkan pegawai.',
+    };
   }
 }
