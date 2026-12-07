@@ -27,7 +27,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   'verifikasi-layanan': 'Verifikasi Layanan',
   'kelola-layanan': 'Kelola Layanan',
   'registrasi-loket': 'Registrasi Loket',
-  'alokasi-shift': 'Penugasan Shift',
+  'penugasan-shift': 'Penugasan Shift',
   'rating-masukan': 'Rating dan Masukan Pelanggan',
 };
 
@@ -41,7 +41,7 @@ const SEGMENT_ICONS: Record<string, LucideIcon> = {
   'verifikasi-layanan': ClipboardCheck,
   'kelola-layanan': ListTree,
   'registrasi-loket': Store,
-  'alokasi-shift': CalendarClock,
+  'penugasan-shift': CalendarClock,
   'rating-masukan': MessageSquareText,
 };
 
