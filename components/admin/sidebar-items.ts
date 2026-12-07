@@ -87,9 +87,9 @@ export const ADMIN_IPP_NAV_ITEMS: NavItem[] = [
     label: 'Registrasi Loket',
   },
   {
-    href: '/admin-ipp/alokasi-shift',
+    href: '/admin-ipp/penugasan-shift',
     icon: CalendarClock,
-    label: 'Alokasi Shift',
+    label: 'Penugasan Shift',
   },
   {
     href: '/admin-ipp/rating-masukan',
