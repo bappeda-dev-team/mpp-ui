@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { getProfile } from '@/lib/profile';
 import { getServerToken } from '@/lib/server-token';
 import { workspaceAccessStatus } from '@/lib/workspace-access';
+import { getLokets } from '@/services/loket.service';
 import { getOperators } from '@/services/pegawai.service';
 import { createPenugasan, createShift } from '@/services/penugasan.service';
 import { createShiftDay } from '@/services/shift-hari.service';
@@ -25,7 +26,7 @@ const shiftSchema = z.object({
   jamSelesai: shiftTimeSchema,
 });
 
-export async function getPenugasanEmployeesAction() {
+export async function getPenugasanOptionsAction() {
   const token = await getServerToken();
   const status = workspaceAccessStatus(token, 'admin_ipp');
   if (status === 401) return { error: 'Sesi berakhir. Silakan masuk kembali.' };
@@ -38,16 +39,22 @@ export async function getPenugasanEmployeesAction() {
       (await getProfile(token?.accessToken, token?.tokenType))?.kodeIpp;
     if (!kodeIpp) return { error: 'Akun Anda belum terhubung dengan IPP.' };
 
-    const employees = await getOperators();
+    const [employees, lokets] = await Promise.all([
+      getOperators(),
+      getLokets(),
+    ]);
     return {
       employees: employees
         .filter((employee) => employee.kodeIpp === kodeIpp)
         .map(({ id, nama }) => ({ id, nama })),
+      lokets,
     };
   } catch (error) {
     return {
       error:
-        error instanceof Error ? error.message : 'Gagal memuat daftar pegawai.',
+        error instanceof Error
+          ? error.message
+          : 'Gagal memuat daftar pegawai dan loket.',
     };
   }
 }

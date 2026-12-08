@@ -13,63 +13,58 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/admin/ui/dialog';
-import { Input } from '@/components/admin/ui/input';
 import { Label } from '@/components/admin/ui/label';
 import {
   NativeSelect,
   NativeSelectOption,
 } from '@/components/admin/ui/native-select';
+import type { Loket } from '@/services/loket.service';
 import type { PenugasanShift } from '@/services/penugasan.service';
 import type { ShiftDay } from '@/services/shift-hari.service';
-import { createPenugasanAction, getPenugasanEmployeesAction } from './actions';
-
-const manualCounter = '__manual__';
+import { createPenugasanAction, getPenugasanOptionsAction } from './actions';
 
 export default function AssignEmployeeDialog({
   selectedDay,
   shift,
-  counters,
 }: {
   selectedDay: ShiftDay;
   shift: PenugasanShift;
-  counters: { id: string; number: string }[];
 }) {
   const [open, setOpen] = useState(false);
   const fieldId = useId();
-  const [employees, setEmployees] = useState<{ id: string; nama: string }[]>(
-    [],
-  );
-  const [employeeError, setEmployeeError] = useState('');
+  const [options, setOptions] = useState<{
+    employees: { id: string; nama: string }[];
+    lokets: Loket[];
+  } | null>(null);
+  const [optionsError, setOptionsError] = useState('');
   const [error, setError] = useState('');
-  const [counterId, setCounterId] = useState('');
   const [isLoading, startLoading] = useTransition();
   const [isSaving, startSaving] = useTransition();
 
-  const usesManualCounter =
-    counters.length === 0 || counterId === manualCounter;
+  const employees = options?.employees ?? [];
+  const lokets = options?.lokets ?? [];
 
-  function loadEmployees() {
-    setEmployeeError('');
-    setEmployees([]);
+  function loadOptions() {
+    setOptionsError('');
+    setOptions(null);
     startLoading(async () => {
       try {
-        const result = await getPenugasanEmployeesAction();
-        if (result.error) {
-          setEmployeeError(result.error);
+        const result = await getPenugasanOptionsAction();
+        if (result.error !== undefined) {
+          setOptionsError(result.error);
           return;
         }
-        setEmployees(result.employees ?? []);
+        setOptions(result);
       } catch {
-        setEmployeeError('Gagal memuat daftar pegawai.');
+        setOptionsError('Gagal memuat daftar pegawai dan loket.');
       }
     });
   }
 
   function openDialog() {
-    setCounterId('');
     setError('');
     setOpen(true);
-    if (!isLoading) loadEmployees();
+    if (!isLoading) loadOptions();
   }
 
   function saveAssignment(event: SubmitEvent<HTMLFormElement>) {
@@ -82,7 +77,7 @@ export default function AssignEmployeeDialog({
       try {
         const result = await createPenugasanAction({
           pegawaiId: form.get('pegawai'),
-          loketId: usesManualCounter ? form.get('loket-manual') : counterId,
+          loketId: form.get('loket'),
           shiftId: shift.id,
           shiftDayId: selectedDay.id,
         });
@@ -148,63 +143,51 @@ export default function AssignEmployeeDialog({
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
-                {employeeError ? (
-                  <div className="space-y-2">
-                    <p role="alert" className="text-sm text-destructive">
-                      {employeeError}
-                    </p>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={loadEmployees}
-                    >
-                      Muat ulang pegawai
-                    </Button>
-                  </div>
-                ) : !isLoading && employees.length === 0 ? (
+                {options && employees.length === 0 && (
                   <p className="text-sm text-muted-foreground">
                     Belum ada pegawai untuk IPP ini.
                   </p>
-                ) : null}
+                )}
               </div>
               <div className="space-y-2">
-                {counters.length > 0 && (
-                  <>
-                    <Label htmlFor={`${fieldId}-counter`}>Loket</Label>
-                    <NativeSelect
-                      id={`${fieldId}-counter`}
-                      className="w-full"
-                      required
-                      value={counterId}
-                      onChange={(event) => setCounterId(event.target.value)}
+                <Label htmlFor={`${fieldId}-counter`}>Loket</Label>
+                <NativeSelect
+                  id={`${fieldId}-counter`}
+                  className="w-full"
+                  name="loket"
+                  defaultValue=""
+                  required
+                  disabled={isLoading || lokets.length === 0}
+                >
+                  <NativeSelectOption value="" disabled>
+                    {isLoading ? 'Memuat loket…' : 'Pilih loket'}
+                  </NativeSelectOption>
+                  {lokets.map((loket) => (
+                    <NativeSelectOption
+                      key={loket.loketId}
+                      value={loket.loketId}
                     >
-                      <NativeSelectOption value="" disabled>
-                        Pilih loket
-                      </NativeSelectOption>
-                      {counters.map((counter) => (
-                        <NativeSelectOption key={counter.id} value={counter.id}>
-                          Loket {counter.number}
-                        </NativeSelectOption>
-                      ))}
-                      <NativeSelectOption value={manualCounter}>
-                        Masukkan ID loket
-                      </NativeSelectOption>
-                    </NativeSelect>
-                  </>
-                )}
-                {usesManualCounter && (
-                  <div className="space-y-2">
-                    <Label htmlFor={`${fieldId}-counter-id`}>ID loket</Label>
-                    <Input
-                      id={`${fieldId}-counter-id`}
-                      name="loket-manual"
-                      placeholder="Masukkan ID loket"
-                      required
-                    />
-                  </div>
+                      Loket {loket.nomorLoket} · {loket.kodeGerai}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+                {options && lokets.length === 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    Belum ada loket terdaftar.
+                  </p>
                 )}
               </div>
             </div>
+            {optionsError && (
+              <div className="space-y-2">
+                <p role="alert" className="text-sm text-destructive">
+                  {optionsError}
+                </p>
+                <Button type="button" variant="outline" onClick={loadOptions}>
+                  Muat ulang pilihan
+                </Button>
+              </div>
+            )}
             <dl className="space-y-2">
               <dt className="text-sm font-medium">Hari penugasan</dt>
               <dd className="inline-flex rounded-lg border bg-white px-3 py-2">
@@ -228,7 +211,12 @@ export default function AssignEmployeeDialog({
             </Button>
             <Button
               type="submit"
-              disabled={isSaving || isLoading || employees.length === 0}
+              disabled={
+                isSaving ||
+                isLoading ||
+                employees.length === 0 ||
+                lokets.length === 0
+              }
             >
               {isSaving ? 'Menyimpan…' : 'Simpan Penugasan'}
             </Button>
