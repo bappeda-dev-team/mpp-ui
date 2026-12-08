@@ -15,7 +15,7 @@ import {
 } from '@/components/admin/ui/dialog';
 import { Input } from '@/components/admin/ui/input';
 import { Label } from '@/components/admin/ui/label';
-import type { Pegawai } from '@/types/pegawai.type';
+import type { PegawaiIdentity } from '@/services/pegawai-identitas.service';
 import { createPegawaiAction } from './actions';
 
 type EmployeeDraft = {
@@ -36,7 +36,7 @@ export default function PegawaiView({
   pegawai,
   namaIpp,
 }: {
-  pegawai: Pegawai[];
+  pegawai: PegawaiIdentity[];
   namaIpp: string;
 }) {
   const router = useRouter();
@@ -178,7 +178,9 @@ export default function PegawaiView({
                   required
                   autoComplete="new-password"
                   value={draft.password}
-                  onChange={(event) => updateDraft('password', event.target.value)}
+                  onChange={(event) =>
+                    updateDraft('password', event.target.value)
+                  }
                 />
               </div>
               {error && (
