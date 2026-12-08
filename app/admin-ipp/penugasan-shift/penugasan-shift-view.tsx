@@ -112,16 +112,6 @@ export default function PenugasanShiftView({
   const availableDays = SHIFT_DAY_NAMES.filter(
     (name) => !registeredDays.includes(name),
   );
-  const counters = new Map<string, string>();
-  for (const shift of shifts) {
-    for (const { loketId, nomorLoket } of shift.pegawai) {
-      if (loketId && nomorLoket) counters.set(loketId, nomorLoket);
-    }
-  }
-  const counterOptions = Array.from(counters, ([id, number]) => ({
-    id,
-    number,
-  }));
   const selectedDay = schedule.find((day) => day.id === selectedDayId);
   const normalizedQuery = query.trim().toLowerCase();
   const filteredShifts = (selectedDay?.shifts ?? []).filter((shift) => {
@@ -311,7 +301,6 @@ export default function PenugasanShiftView({
                         key={selectedDay.id}
                         selectedDay={selectedDay}
                         shift={shift}
-                        counters={counterOptions}
                       />
                     </Td>
                   </TableRow>
