@@ -240,7 +240,7 @@ export function HomeHeader({ scenario }: { scenario: Scenario }) {
         }
       >
         <Link
-          href={scenarioHref('/login', scenario)}
+          href="/login"
           className="interactive inline-flex h-10 items-center rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-sm hover:-translate-y-0.5 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 sm:px-4 sm:text-sm"
         >
           Masuk
