@@ -28,10 +28,12 @@ import {
 import { Input } from "@/components/admin/ui/input"
 import { Label } from "@/components/admin/ui/label"
 import type { UserAccount } from "@/app/myko/antrian/comp/types"
-import { clearAccount, leaveMykoAccount, saveAccount } from "@/app/myko/_lib/auth-session"
+import { clearAccount, leaveMykoAccount } from "@/app/myko/_lib/auth-session"
+import { registerMykoAction } from "@/app/myko/actions"
 
-type RegisterState = Omit<UserAccount, "jenisKelamin"> & {
+type RegisterState = Omit<UserAccount, "jenisKelamin" | "nik"> & {
   jenisKelamin: "laki-laki" | "perempuan" | ""
+  nik: string
   password: string
 }
 
@@ -42,6 +44,7 @@ const emptyRegister: RegisterState = {
   tanggalLahir: "",
   email: "",
   noTelp: "",
+  nik: "",
   jenisKelamin: "",
   password: "",
 }
@@ -60,6 +63,10 @@ export default function AuthEntry() {
   const [isLoginPending, startLogin] = useTransition()
   const [register, setRegister] = useState<RegisterState>(emptyRegister)
   const [registerError, setRegisterError] = useState("")
+  const [registerCaptchaId, setRegisterCaptchaId] = useState("")
+  const [registerCaptchaAnswer, setRegisterCaptchaAnswer] = useState("")
+  const [registerCaptchaKey, setRegisterCaptchaKey] = useState(0)
+  const [isRegisterPending, startRegister] = useTransition()
 
   function handleCaptchaIdChange(id: string) {
     setCaptchaId(id)
@@ -120,36 +127,61 @@ export default function AuthEntry() {
     })
   }
 
+  function handleRegisterCaptchaIdChange(id: string) {
+    setRegisterCaptchaId(id)
+    setRegisterCaptchaAnswer("")
+  }
+
+  function resetRegisterCaptcha() {
+    handleRegisterCaptchaIdChange("")
+    setRegisterCaptchaKey((key) => key + 1)
+  }
+
   function openRegister() {
     setRegisterError("")
+    resetRegisterCaptcha()
     setDialog("register")
   }
 
-  function handleRegister() {
+  function handleRegister(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (isRegisterPending || !registerCaptchaId) return
+
     if (register.jenisKelamin === "") {
       setRegisterError("Pilih jenis kelamin terlebih dahulu.")
       return
     }
 
     setRegisterError("")
-    const account: UserAccount = {
-      nama: register.nama,
-      alamat: register.alamat,
-      tempatLahir: register.tempatLahir,
-      tanggalLahir: register.tanggalLahir,
-      email: register.email,
-      noTelp: register.noTelp,
-      jenisKelamin: register.jenisKelamin,
-    }
-    void leaveMykoAccount().then(
-      () => {
-        saveAccount(account)
-        setDialog(null)
-        setRegister(emptyRegister)
-        router.push("/myko/antrian")
-      },
-      () => toast.error("Gagal mengakhiri sesi warga. Silakan coba lagi."),
-    )
+    startRegister(async () => {
+      try {
+        const result = await registerMykoAction({
+          nama: register.nama,
+          alamat: register.alamat,
+          email: register.email,
+          nik: register.nik,
+          jenis_kelamin: register.jenisKelamin === "laki-laki" ? "L" : "P",
+          tempat_lahir: register.tempatLahir,
+          tanggal_lahir: register.tanggalLahir,
+          nomor_telepon: register.noTelp,
+          password: register.password,
+          captcha_id: registerCaptchaId,
+          captcha_answer: registerCaptchaAnswer,
+        })
+
+        if (result.ok) {
+          setRegister(emptyRegister)
+          setLoginEmail(register.email.trim())
+          toast.success("Akun berhasil dibuat. Silakan masuk.")
+          openLogin()
+          return
+        }
+        setRegisterError(result.message)
+      } catch {
+        setRegisterError("Gagal menghubungi layanan pendaftaran. Silakan coba lagi.")
+      }
+      resetRegisterCaptcha()
+    })
   }
 
   function handleGuest() {
@@ -359,27 +391,30 @@ export default function AuthEntry() {
 
       <Dialog
         open={dialog === "register"}
-        onOpenChange={(open) => setDialog(open ? "register" : null)}
+        onOpenChange={(open) => {
+          if (isRegisterPending) return
+          if (open) openRegister()
+          else setDialog(null)
+        }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl p-6 sm:max-w-2xl sm:p-8">
+        <DialogContent
+          className="max-h-[90vh] overflow-y-auto rounded-2xl p-6 sm:max-w-2xl sm:p-8"
+          showCloseButton={!isRegisterPending}
+        >
           <DialogHeader className="gap-2">
             <DialogTitle className="text-2xl font-semibold tracking-tight">
               Daftar akun baru
             </DialogTitle>
             <DialogDescription className="text-base text-slate-600">
-              Lengkapi data diri Anda. Data ini akan terisi otomatis pada
-              langkah 4.
+              Lengkapi data diri untuk membuat akun warga.
             </DialogDescription>
           </DialogHeader>
 
           <form
-            onSubmit={(event) => {
-              event.preventDefault()
-              handleRegister()
-            }}
+            onSubmit={handleRegister}
             className="mt-2 flex flex-col gap-5"
           >
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <fieldset disabled={isRegisterPending} className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-2 sm:col-span-2">
                 <Label htmlFor="register-nama" className="text-sm font-medium text-slate-900">
                   Nama lengkap
@@ -391,6 +426,24 @@ export default function AuthEntry() {
                   onChange={(event) => updateRegister("nama", event.target.value)}
                   placeholder="Sesuai identitas"
                   autoComplete="name"
+                  className="h-11 rounded-xl text-base"
+                  required
+                />
+              </div>
+
+              <div className="flex flex-col gap-2 sm:col-span-2">
+                <Label htmlFor="register-nik" className="text-sm font-medium text-slate-900">
+                  NIK
+                </Label>
+                <Input
+                  id="register-nik"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]{16}"
+                  maxLength={16}
+                  value={register.nik}
+                  onChange={(event) => updateRegister("nik", event.target.value.replace(/\D/g, ""))}
+                  placeholder="16 digit NIK"
                   className="h-11 rounded-xl text-base"
                   required
                 />
@@ -496,9 +549,6 @@ export default function AuthEntry() {
                     </button>
                   ))}
                 </div>
-                {registerError !== "" && (
-                  <p className="text-sm text-red-600">{registerError}</p>
-                )}
               </div>
 
               <div className="flex flex-col gap-2 sm:col-span-2">
@@ -517,13 +567,31 @@ export default function AuthEntry() {
                   required
                 />
               </div>
-            </div>
+            </fieldset>
+
+            <CaptchaField
+              key={registerCaptchaKey}
+              disabled={isRegisterPending}
+              onCaptchaIdChange={handleRegisterCaptchaIdChange}
+              captchaInputProps={{
+                name: "captcha_answer",
+                "aria-label": "Kode captcha",
+                value: registerCaptchaAnswer,
+                onChange: (event) => setRegisterCaptchaAnswer(event.target.value),
+                required: true,
+              }}
+            />
+
+            {registerError && (
+              <p role="alert" className="text-sm text-destructive">{registerError}</p>
+            )}
 
             <Button
               type="submit"
+              disabled={isRegisterPending || !registerCaptchaId}
               className="h-12 w-full gap-2 rounded-xl text-base font-semibold"
             >
-              Daftar & lanjutkan
+              {isRegisterPending ? "Sedang mendaftar…" : "Daftar"}
               <ArrowRight className="h-5 w-5" />
             </Button>
 
@@ -531,6 +599,7 @@ export default function AuthEntry() {
               Sudah punya akun?{" "}
               <button
                 type="button"
+                disabled={isRegisterPending}
                 onClick={openLogin}
                 className="font-semibold text-primary underline-offset-4 hover:underline"
               >
