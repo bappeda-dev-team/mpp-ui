@@ -66,7 +66,11 @@ export const authOptions: NextAuthOptions = {
       credentials: credentialFields,
       async authorize(credentials) {
         const parsed = citizenCredentialsSchema.safeParse(credentials);
-        if (!parsed.success) return null;
+        if (!parsed.success) {
+          throw new Error(
+            'Format data login warga tidak valid. Periksa isian Anda.',
+          );
+        }
 
         const result = await loginMyko({
           email: parsed.data.email,

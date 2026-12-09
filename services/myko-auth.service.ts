@@ -6,7 +6,8 @@ import { getBasicAuthHeader } from '@/services/auth.service';
 
 const loginEnvelopeSchema = z.object({
   success: z.boolean(),
-  data: z.unknown(),
+  message: z.string().optional(),
+  data: z.unknown().optional(),
 });
 const loginResponseSchema = z.object({
   accessToken: z.string().min(1),
@@ -118,6 +119,33 @@ export async function registerMyko(
   };
 }
 
+function getLoginErrorMessage(response: Response, message = '') {
+  if (response.status === 429) {
+    return 'Terlalu banyak percobaan masuk. Silakan coba lagi nanti.';
+  }
+  if (response.status >= 500) {
+    return `Layanan login warga sedang bermasalah (HTTP ${response.status}).`;
+  }
+  if (
+    /^Basic\b/i.test(response.headers.get('www-authenticate') ?? '') ||
+    /\bbasic auth/i.test(message)
+  ) {
+    return 'API login menolak Basic Auth aplikasi.';
+  }
+  if (/captcha/i.test(message)) {
+    return 'API login menolak kode CAPTCHA. Masukkan kode yang baru.';
+  }
+  if (
+    /\b(?:email|password|kata sandi) (?:atau|or|tidak valid|salah|tidak sesuai)\b|\binvalid (?:email|password|credentials)\b/i.test(
+      message,
+    )
+  ) {
+    return 'Email atau kata sandi tidak valid.';
+  }
+
+  return `API login menolak permintaan (HTTP ${response.status}).`;
+}
+
 export async function loginMyko({
   email,
   password,
@@ -131,7 +159,9 @@ export async function loginMyko({
 }) {
   const baseUrl = process.env.MPP_API_BASE_URL;
   const authorization = getBasicAuthHeader();
-  if (!baseUrl) throw new Error('Layanan login warga belum tersedia.');
+  if (!baseUrl) throw new Error('Alamat API login warga belum dikonfigurasi.');
+  if (!authorization)
+    throw new Error('Basic Auth aplikasi belum dikonfigurasi.');
 
   let response: Response;
   try {
@@ -142,7 +172,7 @@ export async function loginMyko({
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          ...(authorization ? { Authorization: authorization } : {}),
+          Authorization: authorization,
         },
         body: JSON.stringify({ email, password, captcha_id, captcha_answer }),
         cache: 'no-store',
@@ -152,18 +182,21 @@ export async function loginMyko({
     throw new Error('Tidak dapat menghubungi layanan login warga.');
   }
 
-  if (response.status === 401 || response.status === 403) {
-    throw new Error('Email, kata sandi, atau kode captcha salah.');
-  }
-  if (response.status === 429) {
-    throw new Error('Terlalu banyak percobaan masuk. Silakan coba lagi nanti.');
-  }
-
   const result: unknown = await response.json().catch(() => null);
   const envelope = loginEnvelopeSchema.safeParse(result);
-  if (!response.ok || !envelope.success || !envelope.data.success) {
-    throw new Error('Gagal masuk. Periksa email, kata sandi, dan kode captcha.');
+  if (!response.ok || (envelope.success && !envelope.data.success)) {
+    const message = getLoginErrorMessage(
+      response,
+      envelope.success ? envelope.data.message : undefined,
+    );
+    console.warn('[login warga] Permintaan ditolak oleh API', {
+      status: response.status,
+      message,
+    });
+    throw new Error(message);
   }
+  if (!envelope.success)
+    throw new Error('Respons API login warga tidak valid.');
 
   const parsed = loginResponseSchema.safeParse(envelope.data.data);
   if (!parsed.success) throw new Error('Data akun warga tidak lengkap.');
