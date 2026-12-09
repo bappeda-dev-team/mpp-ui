@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
+import Image from 'next/image';
 import { RefreshCw } from 'lucide-react';
 import type { Captcha } from '@/services/auth.service';
 import { fetchCaptchaAction } from '../actions';
@@ -64,6 +65,7 @@ export default function CaptchaField({
   }, [refreshKey]);
 
   function handleRefresh() {
+    captchaIdChangeRef.current?.('');
     setStatus('loading');
     setErrorMessage('');
     setRefreshKey((key) => key + 1);
@@ -73,20 +75,22 @@ export default function CaptchaField({
     <div className="grid gap-2 text-[12px] font-semibold text-(--home-ink)">
       <span>Kode captcha</span>
       <div className="flex items-center gap-2">
-        <div className="grid min-h-12 flex-1 place-items-center overflow-hidden rounded-xl border border-(--home-line) bg-white">
+        <div className="relative grid min-h-12 flex-1 place-items-center overflow-hidden rounded-xl border border-(--home-line) bg-white">
           {status === 'loading' && (
             <span className="text-[12px] font-normal text-(--home-muted)">
               Memuat captcha...
             </span>
           )}
-          {status === 'ready' &&
-            captcha && (
-              <img
-                src={captcha.image}
-                alt="Gambar kode captcha"
-                className="h-12 w-full object-contain"
-              />
-            )}
+          {status === 'ready' && captcha && (
+            <Image
+              src={captcha.image}
+              alt="Gambar kode captcha"
+              className="object-contain"
+              fill
+              unoptimized
+              loading="eager"
+            />
+          )}
           {status === 'error' && (
             <span className="px-3 text-center text-[12px] font-normal text-(--home-muted)">
               {errorMessage}

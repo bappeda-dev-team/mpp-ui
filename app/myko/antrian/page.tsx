@@ -4,9 +4,10 @@ import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, ArrowRight, LogIn, LogOut, UserRound, X } from "lucide-react"
 import QRCode from "qrcode"
+import { toast } from "sonner"
 
 import { Button } from "@/components/admin/ui/button"
-import { clearAccount, useAccount } from "@/app/myko/_lib/auth-session"
+import { leaveMykoAccount, useAccount } from "@/app/myko/_lib/auth-session"
 import { usePengunjung } from "@/hooks/use-pengunjung"
 
 import { DATA_LAYANAN, DATA_OPD, DATA_JENIS_LAYANAN } from "./comp/data"
@@ -54,7 +55,7 @@ function formDataFromAccount(account: UserAccount): DataDiri {
     nama: account.nama,
     alamat: account.alamat,
     email: account.email,
-    nik: "",
+    nik: account.nik ?? "",
     jenis_kelamin: account.jenisKelamin,
     tempat_lahir: account.tempatLahir,
     tanggal_lahir: account.tanggalLahir,
@@ -279,7 +280,9 @@ export default function AntrianPage() {
         alamat: effectiveFormData.alamat || "unknown alamat",
         email: effectiveFormData.email || "unknown email",
         nik: effectiveFormData.nik || "unknown NIK",
-        jenis_kelamin: effectiveFormData.jenis_kelamin || "unknown",
+        jenis_kelamin: account
+          ? (account.jenisKelamin === "laki-laki" ? "L" : "P")
+          : effectiveFormData.jenis_kelamin || "unknown",
         tempat_lahir: effectiveFormData.tempat_lahir || "unknown tempat lahir",
         tanggal_lahir: effectiveFormData.tanggal_lahir || "unknwon tanggal lahir",
         nomor_telepon: effectiveFormData.nomor_telepon || "",
@@ -429,8 +432,10 @@ export default function AntrianPage() {
   }
 
   function handleResetEntry() {
-    clearAccount()
-    router.push("/myko")
+    void leaveMykoAccount().then(
+      () => router.push("/myko"),
+      () => toast.error("Gagal mengakhiri sesi warga. Silakan coba lagi."),
+    )
   }
 
   const progressValue = ((step - 1) / 6) * 100

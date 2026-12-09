@@ -1,4 +1,5 @@
 import type { DefaultSession } from 'next-auth';
+import type { UserAccount } from '@/app/myko/antrian/comp/types';
 
 declare module 'next-auth' {
   interface Session {
@@ -6,6 +7,7 @@ declare module 'next-auth' {
       id?: string;
       role?: string;
       kodeIpp?: string | null;
+      citizenAccount?: UserAccount;
     } & DefaultSession['user'];
   }
 
@@ -18,6 +20,7 @@ declare module 'next-auth' {
     loketId?: string | null;
     nomorLoket?: string | null;
     jamMasuk?: string | null;
+    citizenAccount?: UserAccount;
   }
 }
 
@@ -32,5 +35,6 @@ declare module 'next-auth/jwt' {
     loketId?: string | null;
     nomorLoket?: string | null;
     jamMasuk?: string | null;
+    citizenAccount?: UserAccount;
   }
 }

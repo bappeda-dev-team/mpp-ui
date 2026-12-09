@@ -18,7 +18,7 @@ export default async function LoginPage({
   if (reauth !== '1') {
     const token = await getServerToken();
 
-    if (hasActiveAccessToken(token)) {
+    if (hasActiveAccessToken(token) && token.role !== 'citizen') {
       redirect(roleDestination(token.role));
     }
   }

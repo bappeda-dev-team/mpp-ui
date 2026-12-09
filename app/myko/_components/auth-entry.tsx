@@ -1,17 +1,22 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useTransition, type SubmitEvent } from "react"
 import { useRouter } from "next/navigation"
+import { getSession, signIn } from "next-auth/react"
 import {
   ArrowRight,
+  Eye,
+  EyeOff,
   LogIn,
   Sparkles,
   UserPlus,
   UserRound,
 } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
+import { toast } from "sonner"
 
 import styles from "@/app/home.module.css"
+import CaptchaField from "@/app/login/_components/captcha-field"
 import { Button } from "@/components/admin/ui/button"
 import {
   Dialog,
@@ -23,17 +28,7 @@ import {
 import { Input } from "@/components/admin/ui/input"
 import { Label } from "@/components/admin/ui/label"
 import type { UserAccount } from "@/app/myko/antrian/comp/types"
-import { clearAccount, saveAccount } from "@/app/myko/_lib/auth-session"
-
-const demoAccount: UserAccount = {
-  nama: "Budi Santoso",
-  alamat: "Jl. Diponegoro No. 12, Ponorogo",
-  tempatLahir: "Ponorogo",
-  tanggalLahir: "1995-04-12",
-  email: "budi.santoso@email.com",
-  noTelp: "0812 3456 7890",
-  jenisKelamin: "laki-laki",
-}
+import { clearAccount, leaveMykoAccount, saveAccount } from "@/app/myko/_lib/auth-session"
 
 type RegisterState = Omit<UserAccount, "jenisKelamin"> & {
   jenisKelamin: "laki-laki" | "perempuan" | ""
@@ -57,21 +52,77 @@ export default function AuthEntry() {
   const [dialog, setDialog] = useState<"login" | "register" | null>(null)
   const [loginEmail, setLoginEmail] = useState("")
   const [loginPassword, setLoginPassword] = useState("")
+  const [showLoginPassword, setShowLoginPassword] = useState(false)
+  const [captchaId, setCaptchaId] = useState("")
+  const [captchaAnswer, setCaptchaAnswer] = useState("")
+  const [captchaKey, setCaptchaKey] = useState(0)
+  const [loginError, setLoginError] = useState("")
+  const [isLoginPending, startLogin] = useTransition()
   const [register, setRegister] = useState<RegisterState>(emptyRegister)
   const [registerError, setRegisterError] = useState("")
 
-  function completeAuth(account: UserAccount) {
-    saveAccount(account)
-    setDialog(null)
-    router.push("/myko/antrian")
+  function handleCaptchaIdChange(id: string) {
+    setCaptchaId(id)
+    setCaptchaAnswer("")
   }
 
-  function handleLogin() {
-    completeAuth({
-      ...demoAccount,
-      email: loginEmail.trim() === "" ? demoAccount.email : loginEmail.trim(),
-    })
+  function clearLoginFields() {
     setLoginPassword("")
+    setShowLoginPassword(false)
+    handleCaptchaIdChange("")
+  }
+
+  function openLogin() {
+    clearLoginFields()
+    setLoginError("")
+    setCaptchaKey((key) => key + 1)
+    setDialog("login")
+  }
+
+  function handleLogin(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (isLoginPending || !captchaId) return
+
+    setLoginError("")
+    startLogin(async () => {
+      try {
+        const result = await signIn("user-credentials", {
+          redirect: false,
+          callbackUrl: "/myko/antrian",
+          email: loginEmail,
+          password: loginPassword,
+          captchaId,
+          captchaAnswer,
+        })
+
+        if (!result?.ok || result.error) {
+          setLoginError(
+            result?.error && result.error !== "CredentialsSignin"
+              ? result.error
+              : "Email, kata sandi, atau kode captcha salah.",
+          )
+        } else {
+          const session = await getSession({ broadcast: false })
+          if (session?.user?.citizenAccount) {
+            clearAccount()
+            clearLoginFields()
+            setDialog(null)
+            router.push("/myko/antrian")
+            return
+          }
+          setLoginError("Sesi login tidak tersedia. Silakan masuk kembali.")
+        }
+      } catch {
+        setLoginError("Gagal menghubungi layanan login. Silakan coba lagi.")
+      }
+      handleCaptchaIdChange("")
+      setCaptchaKey((key) => key + 1)
+    })
+  }
+
+  function openRegister() {
+    setRegisterError("")
+    setDialog("register")
   }
 
   function handleRegister() {
@@ -81,7 +132,7 @@ export default function AuthEntry() {
     }
 
     setRegisterError("")
-    completeAuth({
+    const account: UserAccount = {
       nama: register.nama,
       alamat: register.alamat,
       tempatLahir: register.tempatLahir,
@@ -89,13 +140,23 @@ export default function AuthEntry() {
       email: register.email,
       noTelp: register.noTelp,
       jenisKelamin: register.jenisKelamin,
-    })
-    setRegister(emptyRegister)
+    }
+    void leaveMykoAccount().then(
+      () => {
+        saveAccount(account)
+        setDialog(null)
+        setRegister(emptyRegister)
+        router.push("/myko/antrian")
+      },
+      () => toast.error("Gagal mengakhiri sesi warga. Silakan coba lagi."),
+    )
   }
 
   function handleGuest() {
-    clearAccount()
-    router.push("/myko/antrian")
+    void leaveMykoAccount().then(
+      () => router.push("/myko/antrian"),
+      () => toast.error("Gagal melanjutkan sebagai tamu. Silakan coba lagi."),
+    )
   }
 
   function updateRegister(field: keyof RegisterState, value: string) {
@@ -119,7 +180,7 @@ export default function AuthEntry() {
         <motion.button
           type="button"
           className={`${styles.heroCard} ${styles.authCard}`}
-          onClick={() => setDialog("login")}
+          onClick={openLogin}
           {...motionProps(0)}
         >
           <span className={styles.authCardBadge}>
@@ -139,7 +200,7 @@ export default function AuthEntry() {
         <motion.button
           type="button"
           className={`${styles.heroCard} ${styles.authCard}`}
-          onClick={() => setDialog("register")}
+          onClick={openRegister}
           {...motionProps(1)}
         >
           <span className={styles.heroCardIcon} aria-hidden="true">
@@ -175,24 +236,30 @@ export default function AuthEntry() {
 
       <Dialog
         open={dialog === "login"}
-        onOpenChange={(open) => setDialog(open ? "login" : null)}
+        onOpenChange={(open) => {
+          if (isLoginPending) return
+          if (open) openLogin()
+          else {
+            clearLoginFields()
+            setDialog(null)
+          }
+        }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl p-6 sm:max-w-md sm:p-8">
+        <DialogContent
+          className="max-h-[90vh] overflow-y-auto rounded-2xl p-6 sm:max-w-md sm:p-8"
+          showCloseButton={!isLoginPending}
+        >
           <DialogHeader className="gap-2">
             <DialogTitle className="text-2xl font-semibold tracking-tight">
               Masuk ke akun Anda
             </DialogTitle>
             <DialogDescription className="text-base text-slate-600">
-              Tampilan demo tanpa backend. Gunakan email dan kata sandi apa
-              saja untuk mencoba.
+              Masuk agar data pemohon terisi otomatis.
             </DialogDescription>
           </DialogHeader>
 
           <form
-            onSubmit={(event) => {
-              event.preventDefault()
-              handleLogin()
-            }}
+            onSubmit={handleLogin}
             className="mt-2 flex flex-col gap-4"
           >
             <div className="flex flex-col gap-2">
@@ -206,6 +273,7 @@ export default function AuthEntry() {
                 onChange={(event) => setLoginEmail(event.target.value)}
                 placeholder="nama@email.com"
                 autoComplete="email"
+                disabled={isLoginPending}
                 className="h-11 rounded-xl text-base"
                 required
               />
@@ -215,23 +283,59 @@ export default function AuthEntry() {
               <Label htmlFor="login-password" className="text-sm font-medium text-slate-900">
                 Kata sandi
               </Label>
-              <Input
-                id="login-password"
-                type="password"
-                value={loginPassword}
-                onChange={(event) => setLoginPassword(event.target.value)}
-                placeholder="••••••••"
-                autoComplete="current-password"
-                className="h-11 rounded-xl text-base"
-                required
-              />
+              <div className="relative">
+                <Input
+                  id="login-password"
+                  type={showLoginPassword ? "text" : "password"}
+                  value={loginPassword}
+                  onChange={(event) => setLoginPassword(event.target.value)}
+                  placeholder="••••••••"
+                  autoComplete="current-password"
+                  disabled={isLoginPending}
+                  className="h-11 rounded-xl pr-12 text-base"
+                  required
+                />
+                <button
+                  type="button"
+                  disabled={isLoginPending}
+                  aria-label={
+                    showLoginPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
+                  }
+                  onClick={() => setShowLoginPassword((visible) => !visible)}
+                  className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+                >
+                  {showLoginPassword ? (
+                    <EyeOff aria-hidden="true" className="size-4" />
+                  ) : (
+                    <Eye aria-hidden="true" className="size-4" />
+                  )}
+                </button>
+              </div>
             </div>
+
+            <CaptchaField
+              key={captchaKey}
+              disabled={isLoginPending}
+              onCaptchaIdChange={handleCaptchaIdChange}
+              captchaInputProps={{
+                name: "captcha_answer",
+                "aria-label": "Kode captcha",
+                value: captchaAnswer,
+                onChange: (event) => setCaptchaAnswer(event.target.value),
+                required: true,
+              }}
+            />
+
+            {loginError && (
+              <p role="alert" className="text-sm text-destructive">{loginError}</p>
+            )}
 
             <Button
               type="submit"
+              disabled={isLoginPending || !captchaId}
               className="mt-2 h-12 w-full gap-2 rounded-xl text-base font-semibold"
             >
-              Masuk & lanjutkan
+              {isLoginPending ? "Sedang masuk…" : "Masuk"}
               <ArrowRight className="h-5 w-5" />
             </Button>
 
@@ -239,7 +343,11 @@ export default function AuthEntry() {
               Belum punya akun?{" "}
               <button
                 type="button"
-                onClick={() => setDialog("register")}
+                disabled={isLoginPending}
+                onClick={() => {
+                  clearLoginFields()
+                  openRegister()
+                }}
                 className="font-semibold text-primary underline-offset-4 hover:underline"
               >
                 Daftar sekarang
@@ -423,7 +531,7 @@ export default function AuthEntry() {
               Sudah punya akun?{" "}
               <button
                 type="button"
-                onClick={() => setDialog("login")}
+                onClick={openLogin}
                 className="font-semibold text-primary underline-offset-4 hover:underline"
               >
                 Masuk

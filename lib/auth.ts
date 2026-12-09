@@ -1,6 +1,23 @@
 import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
+import { z } from 'zod';
+import { hasActiveAccessToken } from '@/lib/workspace-access';
 import { loginUser } from '@/services/auth.service';
+import { loginMyko } from '@/services/myko-auth.service';
+
+const credentialFields = {
+  email: { label: 'Email', type: 'email' },
+  password: { label: 'Kata sandi', type: 'password' },
+  captchaId: { label: 'Captcha ID', type: 'text' },
+  captchaAnswer: { label: 'Kode captcha', type: 'text' },
+};
+
+const citizenCredentialsSchema = z.object({
+  email: z.string().trim().pipe(z.email()),
+  password: z.string().min(1),
+  captchaId: z.string().trim().min(1),
+  captchaAnswer: z.string().trim().min(1).max(8),
+});
 
 export const authOptions: NextAuthOptions = {
   session: { strategy: 'jwt' },
@@ -8,12 +25,7 @@ export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
       name: 'Kredensial',
-      credentials: {
-        email: { label: 'Email', type: 'email' },
-        password: { label: 'Kata sandi', type: 'password' },
-        captchaId: { label: 'Captcha ID', type: 'text' },
-        captchaAnswer: { label: 'Kode captcha', type: 'text' },
-      },
+      credentials: credentialFields,
       async authorize(credentials) {
         if (
           !credentials?.email ||
@@ -48,6 +60,33 @@ export const authOptions: NextAuthOptions = {
         };
       },
     }),
+    CredentialsProvider({
+      id: 'user-credentials',
+      name: 'Akun warga',
+      credentials: credentialFields,
+      async authorize(credentials) {
+        const parsed = citizenCredentialsSchema.safeParse(credentials);
+        if (!parsed.success) return null;
+
+        const result = await loginMyko({
+          email: parsed.data.email,
+          password: parsed.data.password,
+          captcha_id: parsed.data.captchaId,
+          captcha_answer: parsed.data.captchaAnswer,
+        });
+
+        return {
+          id: result.id,
+          name: result.profile.nama,
+          email: result.profile.email,
+          role: 'citizen',
+          accessToken: result.accessToken,
+          tokenType: result.tokenType,
+          expiresAt: result.expiresAt,
+          citizenAccount: result.profile,
+        };
+      },
+    }),
   ],
   callbacks: {
     async jwt({ token, user }) {
@@ -61,6 +100,7 @@ export const authOptions: NextAuthOptions = {
         token.loketId = user.loketId;
         token.nomorLoket = user.nomorLoket;
         token.jamMasuk = user.jamMasuk;
+        token.citizenAccount = user.citizenAccount;
       }
       return token;
     },
@@ -70,6 +110,10 @@ export const authOptions: NextAuthOptions = {
         id: token.id as string | undefined,
         role: token.role as string | undefined,
         kodeIpp: (token.kodeIpp as string | null | undefined) ?? null,
+        citizenAccount:
+          token.role === 'citizen' && hasActiveAccessToken(token)
+            ? token.citizenAccount
+            : undefined,
       };
       return session;
     },

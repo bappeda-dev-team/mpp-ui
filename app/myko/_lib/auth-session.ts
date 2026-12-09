@@ -1,6 +1,7 @@
 "use client"
 
 import { useSyncExternalStore } from "react"
+import { getSession, signOut, useSession } from "next-auth/react"
 import type { UserAccount } from "@/app/myko/antrian/comp/types"
 
 const STORAGE_KEY = "mpp.user-account"
@@ -22,6 +23,7 @@ function parseAccount(raw: string | null): UserAccount | null {
       typeof value.tanggalLahir === "string" &&
       typeof value.email === "string" &&
       typeof value.noTelp === "string" &&
+      value.nik === undefined &&
       (value.jenisKelamin === "laki-laki" || value.jenisKelamin === "perempuan")
     ) {
       return value as UserAccount
@@ -56,6 +58,14 @@ export function clearAccount() {
   }
   hasCache = false
   emit()
+}
+
+export async function leaveMykoAccount() {
+  const session = await getSession({ broadcast: false })
+  if (session?.user?.role === "citizen") {
+    await signOut({ redirect: false })
+  }
+  clearAccount()
 }
 
 export function getAccountSnapshot(): UserAccount | null {
@@ -95,9 +105,11 @@ export function subscribeAccount(listener: () => void) {
 }
 
 export function useAccount(): UserAccount | null {
-  return useSyncExternalStore(
+  const { data: session } = useSession()
+  const localAccount = useSyncExternalStore(
     subscribeAccount,
     getAccountSnapshot,
     getServerAccountSnapshot,
   )
+  return session?.user?.citizenAccount ?? localAccount
 }

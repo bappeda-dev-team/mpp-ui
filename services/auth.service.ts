@@ -68,27 +68,24 @@ function baseUrlOrThrow() {
   return baseUrl.replace(/\/$/, '');
 }
 
-function basicAuthHeader(required = false) {
+export function getBasicAuthHeader() {
   const username = process.env.MPP_API_BASIC_USERNAME;
   const password = process.env.MPP_API_BASIC_PASSWORD;
 
-  if (!username || !password) {
-    if (required) {
-      throw new Error('Konfigurasi captcha belum lengkap.');
-    }
-    return undefined;
-  }
+  if (!username || !password) return undefined;
 
   return `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`;
 }
 
 export async function getCaptcha(): Promise<Captcha> {
   const baseUrl = baseUrlOrThrow();
+  const authorization = getBasicAuthHeader();
+  if (!authorization) throw new Error('Konfigurasi captcha belum lengkap.');
+
   const headers: Record<string, string> = {
     Accept: 'application/json',
+    Authorization: authorization,
   };
-  const authorization = basicAuthHeader(true);
-  if (authorization) headers.Authorization = authorization;
 
   try {
     const response = await fetch(`${baseUrl}/api/v1/auth/captcha`, {
@@ -96,9 +93,9 @@ export async function getCaptcha(): Promise<Captcha> {
       cache: 'no-store',
     });
 
-    const result = (await response.json().catch(() => null)) as
-      | CaptchaResponse
-      | null;
+    const result = (await response
+      .json()
+      .catch(() => null)) as CaptchaResponse | null;
 
     if (
       !response.ok ||
@@ -128,7 +125,7 @@ export async function loginUser(
     Accept: 'application/json',
     'Content-Type': 'application/json',
   };
-  const authorization = basicAuthHeader();
+  const authorization = getBasicAuthHeader();
   if (authorization) headers.Authorization = authorization;
 
   let response: Response;
@@ -148,7 +145,9 @@ export async function loginUser(
     throw new Error('Tidak dapat menghubungi layanan autentikasi.');
   }
 
-  const body = (await response.json().catch(() => null)) as LoginResponse | null;
+  const body = (await response
+    .json()
+    .catch(() => null)) as LoginResponse | null;
   const data = body?.data;
 
   if (response.status === 429) {
