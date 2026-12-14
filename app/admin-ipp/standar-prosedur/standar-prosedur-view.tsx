@@ -1,9 +1,12 @@
 'use client';
 
 import { useEffect, useState, type SubmitEvent } from 'react';
-import { Upload } from 'lucide-react';
+import { format, isValid, parseISO } from 'date-fns';
+import { id } from 'date-fns/locale';
+import { CalendarDays, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/admin/ui/button';
+import { Calendar } from '@/components/admin/ui/calendar';
 import {
   Dialog,
   DialogContent,
@@ -14,6 +17,12 @@ import {
 } from '@/components/admin/ui/dialog';
 import { Input } from '@/components/admin/ui/input';
 import { Label } from '@/components/admin/ui/label';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/admin/ui/popover';
+import OssMonthPicker from './oss-month-picker';
 import OssTable, { type OssRow } from './oss-table';
 
 const endpoint = '/api/admin-ipp/oss';
@@ -96,9 +105,11 @@ export default function StandarProsedurView() {
   const [loadError, setLoadError] = useState('');
   const [revision, setRevision] = useState(0);
   const [pending, setPending] = useState<'import' | 'edit' | null>(null);
+  const [month, setMonth] = useState('');
   const [uploadError, setUploadError] = useState('');
   const [rowToEdit, setRowToEdit] = useState<OssRow | null>(null);
-  const [date, setDate] = useState('');
+  const [date, setDate] = useState<Date>();
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const [editError, setEditError] = useState('');
 
   useEffect(() => {
@@ -132,8 +143,14 @@ export default function StandarProsedurView() {
   async function importFile(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
+    if (!month) {
+      setUploadError('Pilih bulan impor terlebih dahulu.');
+      return;
+    }
+
     const form = event.currentTarget;
     const body = new FormData(form);
+    body.set('bulan', month);
     const file = body.get('file');
     if (
       !(file instanceof File) ||
@@ -175,7 +192,7 @@ export default function StandarProsedurView() {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            tanggalTerbit: date.split('-').reverse().join('-'),
+            tanggalTerbit: format(date, 'dd-MM-yyyy'),
           }),
         },
       );
@@ -207,18 +224,14 @@ export default function StandarProsedurView() {
             disabled={pending !== null}
             className="grid items-end gap-3 md:grid-cols-[12rem_minmax(0,1fr)_auto]"
           >
-            <div className="space-y-1.5">
-              <Label htmlFor="oss-month">Bulan</Label>
-              <Input
-                id="oss-month"
-                name="bulan"
-                type="month"
-                placeholder="YYYY-MM"
-                pattern="[0-9]{4}-(0[1-9]|1[0-2])"
-                required
-                className="h-9"
-              />
-            </div>
+            <OssMonthPicker
+              value={month}
+              disabled={pending !== null}
+              onChange={(value) => {
+                setMonth(value);
+                setUploadError('');
+              }}
+            />
             <div className="min-w-0 space-y-1.5">
               <Label htmlFor="oss-file">File Excel (.xlsx)</Label>
               <Input
@@ -251,7 +264,9 @@ export default function StandarProsedurView() {
         editingDisabled={pending !== null || loading || Boolean(loadError)}
         onRetry={refreshRows}
         onEdit={(row) => {
-          setDate(toInputDate(row.tanggalTerbit));
+          const issuedDate = parseISO(toInputDate(row.tanggalTerbit));
+          setDate(isValid(issuedDate) ? issuedDate : undefined);
+          setCalendarOpen(false);
           setEditError('');
           setRowToEdit(row);
         }}
@@ -272,15 +287,55 @@ export default function StandarProsedurView() {
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-2 py-5">
-              <Label htmlFor="oss-issued-date">Tanggal Terbit</Label>
-              <Input
-                id="oss-issued-date"
-                type="date"
-                value={date}
-                onChange={(event) => setDate(event.target.value)}
-                required
-                disabled={pending === 'edit'}
-              />
+              <Label id="oss-issued-date-label" htmlFor="oss-issued-date">
+                Tanggal Terbit
+              </Label>
+              <Popover
+                open={calendarOpen && rowToEdit !== null}
+                onOpenChange={setCalendarOpen}
+              >
+                <PopoverTrigger
+                  id="oss-issued-date"
+                  aria-labelledby="oss-issued-date-label oss-issued-date-value"
+                  disabled={pending === 'edit'}
+                  render={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full justify-start"
+                    />
+                  }
+                >
+                  <CalendarDays
+                    aria-hidden="true"
+                    className="text-muted-foreground"
+                  />
+                  <span id="oss-issued-date-value">
+                    {date
+                      ? format(date, 'd MMMM yyyy', { locale: id })
+                      : 'Pilih tanggal'}
+                  </span>
+                </PopoverTrigger>
+                <PopoverContent
+                  align="start"
+                  aria-label="Pilih Tanggal Terbit"
+                  className="w-auto p-0"
+                >
+                  <Calendar
+                    mode="single"
+                    locale={id}
+                    defaultMonth={date}
+                    selected={date}
+                    required
+                    onSelect={(selectedDate) => {
+                      setDate(selectedDate);
+                      setEditError('');
+                      setCalendarOpen(false);
+                    }}
+                    className="[--cell-size:--spacing(9)]"
+                  />
+                </PopoverContent>
+              </Popover>
               {editError && (
                 <p role="alert" className="text-sm text-destructive">
                   {editError}
