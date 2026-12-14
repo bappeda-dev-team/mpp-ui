@@ -37,6 +37,7 @@ export type DataAntrian = DataDiri & {
 }
 
 export type UserAccount = {
+  nik?: string
   nama: string
   alamat: string
   tempatLahir: string

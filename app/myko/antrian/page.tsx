@@ -1,13 +1,14 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, ArrowRight, LogIn, LogOut, UserRound, X } from "lucide-react"
-import QRCode from "qrcode"
+import { toast } from "sonner"
 
 import { Button } from "@/components/admin/ui/button"
-import { clearAccount, useAccount } from "@/app/myko/_lib/auth-session"
+import { leaveMykoAccount, useAccount } from "@/app/myko/_lib/auth-session"
 import { usePengunjung } from "@/hooks/use-pengunjung"
+import type { ApiResponse } from "@/types/api-response.type"
 
 import { DATA_LAYANAN, DATA_OPD, DATA_JENIS_LAYANAN } from "./comp/data"
 import type {
@@ -36,7 +37,7 @@ import StepRekap from "./comp/StepRekap"
 import StepHasil from "./comp/StepHasil"
 import StepRating from "./comp/StepRating"
 import ConfirmAntrianDialog from "./comp/ConfirmAntrianDialog"
-import { PengajuanResponse } from "./comp/types/pengajuan"
+import type { Pengajuan, PengajuanResponse } from "./comp/types/pengajuan"
 
 const emptyForm: DataDiri = {
   nik: "",
@@ -54,7 +55,7 @@ function formDataFromAccount(account: UserAccount): DataDiri {
     nama: account.nama,
     alamat: account.alamat,
     email: account.email,
-    nik: "",
+    nik: account.nik ?? "",
     jenis_kelamin: account.jenisKelamin,
     tempat_lahir: account.tempatLahir,
     tanggal_lahir: account.tanggalLahir,
@@ -99,7 +100,6 @@ export default function AntrianPage() {
   const [queueCounter, setQueueCounter] = useState<number>(1)
 
   const [LoadingPengajuan, setLoadingPengajuan] = useState<boolean>(false);
-  const [ErrorPengajuan, setErrorPengajuan] = useState<boolean>(false);
 
   const jenisList = useMemo(() => {
     if (!selectedOPD) return []
@@ -252,34 +252,15 @@ export default function AntrianPage() {
   const handleConfirmAntrian = async () => {
     if (pilihan.length === 0) return
 
-    // console.log("LAYANAN : ", pilihan);
-    // console.log("PEMOHON : ", effectiveFormData);
-
-    const username = process.env.MPP_API_BASIC_USERNAME;
-    const password = process.env.MPP_API_BASIC_PASSWORD;
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? '';
-
-    // const payload = {
-    //   pemohon: {
-    //     nama: "Anwar Ibrahim",
-    //     alamat: "Jl. Majapahit No. 109, Kel. Winongo, Kec. Manguharjo, Kota Madiun",
-    //     email: "wordpalace72@gmail.com",
-    //     nik: "3577020704980002",
-    //     jenis_kelamin: "L",
-    //     tempat_lahir: "Madiun",
-    //     tanggal_lahir: "1998-04-07",
-    //     nomor_telepon: "081234567890"
-    //   },
-    //   tanggal_kunjungan: "2026-12-01",
-    //   layanan_ids: ["314aad11e00a3ed330e63c8eb1ceccbb0877bc955af9c914e195dcd836a11201", "b506d9e09f42a1611d0f80af85ea5a3e3a9dbabd541dfe3c47df11570ed71786"]
-    // }
-    const payload = {
+    const payload: Pengajuan = {
       pemohon: {
         nama: effectiveFormData.nama || "unknown nama",
         alamat: effectiveFormData.alamat || "unknown alamat",
         email: effectiveFormData.email || "unknown email",
         nik: effectiveFormData.nik || "unknown NIK",
-        jenis_kelamin: effectiveFormData.jenis_kelamin || "unknown",
+        jenis_kelamin: account
+          ? (account.jenisKelamin === "laki-laki" ? "L" : "P")
+          : effectiveFormData.jenis_kelamin || "unknown",
         tempat_lahir: effectiveFormData.tempat_lahir || "unknown tempat lahir",
         tanggal_lahir: effectiveFormData.tanggal_lahir || "unknwon tanggal lahir",
         nomor_telepon: effectiveFormData.nomor_telepon || "",
@@ -287,17 +268,16 @@ export default function AntrianPage() {
       tanggal_kunjungan: effectiveFormData.tanggalKehadiran || "unknown tanggal kehadiran",
       layanan_ids: pilihan.map((l) => (l.id))
     }
-    // console.log(payload);
     try {
       setLoadingPengajuan(true);
-      const authorization = `Basic ${btoa(`${username}:${password}`)}`;
-      const response = await fetch(`${baseUrl}/pendaftaran`, {
+      const response = await fetch("/api/myko/pendaftaran", {
         method: "POST",
-        headers: { Authorization: authorization },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const result = await response.json();
-      if (result.success) {
+      const result = (await response.json().catch(() => null)) as ApiResponse<PengajuanResponse> | null;
+      const data = result?.data;
+      if (response.ok && result?.success && data) {
         const now = new Date()
         const { tanggal, waktu } = formatDateTime(now)
         const nextVisitCode = generateKodeKunjungan(queueCounter)
@@ -309,7 +289,7 @@ export default function AntrianPage() {
           return {
             visitCode: nextVisitCode,
             nomorAntrian,
-            kodeAntrian: `${result.data.manualCode}`,
+            kodeAntrian: `${data.manualCode}`,
             opd: item.opd,
             jenisLayanan: item.jenisLayanan,
             layanan: item.layanan,
@@ -319,7 +299,7 @@ export default function AntrianPage() {
           }
         })
 
-        setQrCodeDataUrl(result.data.barcodeToken);
+        setQrCodeDataUrl(data.barcodeToken);
         setVisitCode(nextVisitCode)
         setResults(nextResults)
         setQueueCounter(counter)
@@ -332,11 +312,10 @@ export default function AntrianPage() {
           })
           .catch(() => undefined)
       } else {
-        alert("ERROR PENGAJUAN PENGUNJUNG");
-        console.log(result);
+        toast.error(result?.message || "Gagal mengajukan antrean. Silakan coba lagi.");
       }
-    } catch (err) {
-      console.log(err);
+    } catch {
+      toast.error("Gagal menghubungi layanan antrean. Silakan coba lagi.");
     } finally {
       setLoadingPengajuan(false);
     }
@@ -429,8 +408,10 @@ export default function AntrianPage() {
   }
 
   function handleResetEntry() {
-    clearAccount()
-    router.push("/myko")
+    void leaveMykoAccount().then(
+      () => router.push("/myko"),
+      () => toast.error("Gagal mengakhiri sesi warga. Silakan coba lagi."),
+    )
   }
 
   const progressValue = ((step - 1) / 6) * 100
@@ -444,9 +425,6 @@ export default function AntrianPage() {
 
   if (LoadingPengajuan) {
     return <h1>Loading...</h1>
-  }
-  if (ErrorPengajuan) {
-    return <h1 className="text-red-500">ERROR</h1>
   }
 
   return (
@@ -701,7 +679,7 @@ export default function AntrianPage() {
           onCancel={() => setConfirmOpen(false)}
           onConfirm={() => {
             setConfirmOpen(false)
-            handleConfirmAntrian()
+            void handleConfirmAntrian()
           }}
         />
       </div>

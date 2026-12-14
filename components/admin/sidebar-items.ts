@@ -3,6 +3,7 @@ import {
   CalendarClock,
   ClipboardCheck,
   Database,
+  FileCheck,
   LayoutDashboard,
   ListTree,
   MessageSquareText,
@@ -80,6 +81,11 @@ export const ADMIN_IPP_NAV_ITEMS: NavItem[] = [
     href: '/admin-ipp/kelola-layanan',
     icon: ListTree,
     label: 'Kelola Layanan',
+  },
+  {
+    href: '/admin-ipp/standar-prosedur',
+    icon: FileCheck,
+    label: 'Standar Prosedur',
   },
   {
     href: '/admin-ipp/registrasi-loket',

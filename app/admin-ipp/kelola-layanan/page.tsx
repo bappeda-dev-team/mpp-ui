@@ -18,19 +18,13 @@ import ServiceRelationsEditor, {
   type StandardDraft,
   type ScheduleDraft,
 } from '@/components/admin/service-relations-editor';
-import {
-  SelectionActionPanel,
-  SelectionCheckbox,
-} from '@/components/admin/selection-controls';
 import Pagination from '@/components/pagination';
 import {
   EmptyState,
   Th,
   ThNumber,
-  ThSelect,
   Td,
   TdNumber,
-  TdSelect,
 } from '@/components/table-primitives';
 import {
   AlertDialog,
@@ -42,6 +36,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/admin/ui/alert-dialog';
+import { Button } from '@/components/admin/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -135,14 +130,14 @@ export default function ManageServicesPage() {
     [serviceRecords, serviceTypes, catalog.standards, catalog.schedules],
   );
   const [query, setQuery] = useState('');
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<ServiceDraft>(emptyDraft);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
+  const serviceToDelete = services.find((item) => item.id === deleteId);
   const detailService = services.find((item) => item.id === detailId);
   const draftType = availableServiceTypes.find(
     (item) => item.id === draft.serviceTypeId,
@@ -177,33 +172,6 @@ export default function ManageServicesPage() {
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
   );
-  const selectedServices = services.filter((service) =>
-    selectedIds.has(service.id),
-  );
-  const allSelected =
-    filteredServices.length > 0 &&
-    filteredServices.every((service) => selectedIds.has(service.id));
-  const someSelected =
-    filteredServices.some((service) => selectedIds.has(service.id)) &&
-    !allSelected;
-  const canEdit = selectedServices.length === 1;
-
-  function toggleService(id: string) {
-    setSelectedIds((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
-  function toggleAllServices() {
-    setSelectedIds(
-      allSelected
-        ? new Set()
-        : new Set(filteredServices.map((service) => service.id)),
-    );
-  }
 
   function updateDraft<K extends keyof ServiceDraft>(
     field: K,
@@ -222,10 +190,7 @@ export default function ManageServicesPage() {
     setEditorOpen(true);
   }
 
-  function openEditEditor() {
-    const service = selectedServices[0];
-    if (!service || selectedServices.length !== 1) return;
-
+  function openEditEditor(service: (typeof services)[number]) {
     const record = serviceRecords.find((item) => item.id === service.id);
     if (!record) return;
     const { id: _id, ...serviceDraft } = record;
@@ -279,7 +244,6 @@ export default function ManageServicesPage() {
       toast.error('Layanan belum tersimpan. Coba lagi.');
       return;
     }
-    setSelectedIds(new Set());
     setQuery('');
     setPage(1);
     setEditorOpen(false);
@@ -292,26 +256,20 @@ export default function ManageServicesPage() {
     );
   }
 
-  function deleteSelected() {
-    if (selectedServices.length === 0) return;
+  function confirmDelete() {
+    if (!serviceToDelete) return;
 
-    const selectedCount = selectedServices.length;
-    const remainingCount = services.length - selectedCount;
+    const remainingCount = filteredServices.length - 1;
     const nextPageCount = Math.max(1, Math.ceil(remainingCount / pageSize));
     try {
-      removeServices(selectedIds);
+      removeServices(new Set([serviceToDelete.id]));
     } catch {
       toast.error('Layanan belum terhapus. Coba lagi.');
       return;
     }
-    setSelectedIds(new Set());
     setPage((current) => Math.min(current, nextPageCount));
-    setDeleteDialogOpen(false);
-    toast.success(
-      selectedCount === 1
-        ? 'Layanan berhasil dihapus'
-        : `${selectedCount} layanan berhasil dihapus`,
-    );
+    setDeleteId(null);
+    toast.success('Layanan berhasil dihapus');
   }
 
   return (
@@ -351,7 +309,6 @@ export default function ManageServicesPage() {
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
-                setSelectedIds(new Set());
                 setPage(1);
               }}
               placeholder="Cari layanan atau jenis layanan"
@@ -368,47 +325,9 @@ export default function ManageServicesPage() {
           </span>
         </div>
 
-        <SelectionActionPanel
-          selectedCount={selectedServices.length}
-          itemLabel="layanan"
-          onClear={() => setSelectedIds(new Set())}
-        >
-          <button
-            type="button"
-            onClick={openEditEditor}
-            disabled={!canEdit}
-            title={
-              canEdit ? 'Ubah layanan dipilih' : 'Pilih tepat satu layanan'
-            }
-            className="interactive inline-flex h-8 items-center gap-1.5 rounded-md border border-primary bg-white px-3 text-xs font-semibold text-primary disabled:cursor-not-allowed disabled:border-border disabled:text-muted-foreground disabled:opacity-60"
-          >
-            <Pencil size={13} aria-hidden="true" /> Ubah
-          </button>
-          <button
-            type="button"
-            onClick={() => setDeleteDialogOpen(true)}
-            className="interactive inline-flex h-8 items-center gap-1.5 rounded-md border border-red-200 bg-white px-3 text-xs font-semibold text-red-600 hover:bg-red-50"
-          >
-            <Trash2 size={13} aria-hidden="true" /> Hapus
-          </button>
-        </SelectionActionPanel>
-
         <Table className="min-w-468.5">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <ThSelect>
-                <SelectionCheckbox
-                  checked={allSelected}
-                  indeterminate={someSelected}
-                  disabled={filteredServices.length === 0}
-                  onChange={toggleAllServices}
-                  label={
-                    allSelected
-                      ? 'Batalkan pilihan semua layanan'
-                      : 'Pilih semua layanan'
-                  }
-                />
-              </ThSelect>
               <ThNumber>No.</ThNumber>
               <Th>ID layanan</Th>
               <Th>Kode layanan</Th>
@@ -421,25 +340,13 @@ export default function ManageServicesPage() {
               <Th className="text-center">Estimasi durasi</Th>
               <Th>Standar layanan</Th>
               <Th>Jadwal layanan</Th>
+              <Th className="w-px text-center">Aksi</Th>
             </TableRow>
           </TableHeader>
           <TableBody>
             {visibleServices.length === 0 && <EmptyState colSpan={13} />}
             {visibleServices.map((service, index) => (
-              <TableRow
-                key={service.id}
-                data-state={
-                  selectedIds.has(service.id) ? 'selected' : undefined
-                }
-                className="data-[state=selected]:bg-[#eff7f4]"
-              >
-                <TdSelect>
-                  <SelectionCheckbox
-                    checked={selectedIds.has(service.id)}
-                    onChange={() => toggleService(service.id)}
-                    label={`Pilih ${service.serviceName}`}
-                  />
-                </TdSelect>
+              <TableRow key={service.id}>
                 <TdNumber>{(currentPage - 1) * pageSize + index + 1}</TdNumber>
                 <Td mono className="font-semibold">
                   {service.id}
@@ -488,6 +395,28 @@ export default function ManageServicesPage() {
                       </span>
                     </div>
                   ))}
+                </Td>
+                <Td className="w-px text-center">
+                  <div className="inline-flex flex-col gap-1 align-middle">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      aria-label={`Edit ${service.serviceName}`}
+                      onClick={() => openEditEditor(service)}
+                    >
+                      <Pencil aria-hidden="true" /> Edit
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="destructive"
+                      aria-label={`Hapus ${service.serviceName}`}
+                      onClick={() => setDeleteId(service.id)}
+                    >
+                      <Trash2 aria-hidden="true" /> Hapus
+                    </Button>
+                  </div>
                 </Td>
               </TableRow>
             ))}
@@ -713,22 +642,27 @@ export default function ManageServicesPage() {
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+      <AlertDialog
+        open={Boolean(serviceToDelete)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteId(null);
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Hapus layanan dipilih?</AlertDialogTitle>
+            <AlertDialogTitle>Hapus layanan?</AlertDialogTitle>
             <AlertDialogDescription>
-              {selectedServices.length} layanan akan dihapus dari daftar. Aksi
-              ini tidak dapat dibatalkan.
+              {serviceToDelete?.serviceName} beserta standar dan jadwalnya akan
+              dihapus dari daftar.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Batal</AlertDialogCancel>
             <AlertDialogAction
-              onClick={deleteSelected}
+              onClick={confirmDelete}
               className="bg-red-600 text-white hover:bg-red-700"
             >
-              Hapus {selectedServices.length} layanan
+              Hapus layanan
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
