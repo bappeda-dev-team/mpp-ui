@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Pencil } from 'lucide-react';
 import { Button } from '@/components/admin/ui/button';
 import {
@@ -11,12 +11,7 @@ import {
 } from '@/components/admin/ui/table';
 import Pagination from '@/components/pagination';
 import { Td, TdNumber, Th, ThNumber } from '@/components/table-primitives';
-import type { OssRow } from './oss-data';
-
-function columnLabel(key: string) {
-  const label = key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ');
-  return label.charAt(0).toUpperCase() + label.slice(1);
-}
+import { ossColumns, type OssRow } from './oss-data';
 
 export default function OssTable({
   rows,
@@ -35,13 +30,6 @@ export default function OssTable({
 }) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const columns = useMemo(
-    () =>
-      [...new Set(rows.flatMap((row) => Object.keys(row.values)))].filter(
-        (column) => column !== 'Tanggal Terbit',
-      ),
-    [rows],
-  );
   const currentPage = Math.min(
     page,
     Math.max(1, Math.ceil(rows.length / pageSize)),
@@ -72,29 +60,27 @@ export default function OssTable({
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <ThNumber>No.</ThNumber>
-            {columns.map((key) => (
-              <Th key={key}>{columnLabel(key)}</Th>
+            {ossColumns.map((column) => (
+              <Th key={column}>{column}</Th>
             ))}
-            <Th>Tanggal Terbit</Th>
-            <Th className="w-24 text-center">Aksi</Th>
+            <Th className="sticky right-0 z-10 min-w-24 bg-table-nav-bg! text-center">
+              Aksi
+            </Th>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.slice(start, start + pageSize).map((row, index) => (
-            <TableRow key={row.id}>
+            <TableRow key={row.id} className="group">
               <TdNumber>{start + index + 1}</TdNumber>
-              {columns.map((key) => (
+              {ossColumns.map((column) => (
                 <Td
-                  key={key}
+                  key={column}
                   className="max-w-72 min-w-28 wrap-break-word whitespace-normal"
                 >
-                  {String(row.values[key] ?? '').trim() || '–'}
+                  {String(row.values[column] ?? '').trim() || '–'}
                 </Td>
               ))}
-              <Td>
-                {String(row.values['Tanggal Terbit'] ?? '').trim() || '–'}
-              </Td>
-              <Td className="text-center">
+              <Td className="sticky right-0 z-10 bg-card text-center group-hover:bg-muted">
                 <Button
                   type="button"
                   size="sm"
@@ -108,18 +94,13 @@ export default function OssTable({
               </Td>
             </TableRow>
           ))}
-          {rows.length === 0 && !loading && !error && (
-            <TableRow>
-              <Td
-                colSpan={3}
-                className="py-12 text-center text-muted-foreground"
-              >
-                Belum ada data OSS.
-              </Td>
-            </TableRow>
-          )}
         </TableBody>
       </Table>
+      {rows.length === 0 && !loading && !error && (
+        <p className="border-t px-4 py-12 text-center text-sm text-muted-foreground">
+          Belum ada data OSS.
+        </p>
+      )}
       {rows.length > 0 && (
         <Pagination
           page={currentPage}

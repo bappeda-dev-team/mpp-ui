@@ -1,5 +1,25 @@
 import { z } from 'zod';
 
+export const ossColumns = [
+  'Id Permohonan Izin',
+  'Nama Perusahaan',
+  'NIB',
+  'Tanggal Terbit OSS',
+  'Status Penanaman Modal',
+  'Resiko Usaha',
+  'KBLI',
+  'Tanggal Izin',
+  'Uraian Jenis Perizinan',
+  'Nama Dokumen',
+  'Status Perizinan',
+  'Kewenangan',
+  'KL Sektor Terkait',
+  'Jangka Waktu',
+  'Tanggal Permohonan',
+  'Tanggal Terbit',
+  'SLA sesuai SOP',
+] as const;
+
 const ossRowSchema = z.object({
   id: z.union([z.number(), z.string().trim().min(1)]).transform(String),
   values: z.record(
