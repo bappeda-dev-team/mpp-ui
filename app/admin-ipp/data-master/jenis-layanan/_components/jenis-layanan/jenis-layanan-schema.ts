@@ -1,13 +1,6 @@
 import { z } from 'zod';
 import { htmlToTataCara } from '@/lib/rich-text';
 
-const lines = z.string().transform((value) =>
-  value
-    .split('\n')
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0),
-);
-
 export const createLayananSchema = z.object({
   layanan: z
     .string()
@@ -15,18 +8,7 @@ export const createLayananSchema = z.object({
     .min(1, 'Nama layanan wajib diisi.')
     .max(150, 'Nama layanan maksimal 150 karakter.'),
   deskripsi: z.string().trim().min(1, 'Deskripsi wajib diisi.'),
-  estimasiDurasi: z
-    .string()
-    .trim()
-    .min(1, 'Estimasi durasi wajib diisi.')
-    .refine((value) => /^\d+$/.test(value) && Number(value) >= 1, {
-      message: 'Estimasi durasi minimal 1 menit.',
-    })
-    .transform((value) => Number(value)),
-  persyaratan: z.object({
-    permohonanBaru: lines,
-    perpanjanganIzin: lines,
-  }),
+  persyaratan: z.string().transform(htmlToTataCara),
   standarPelayanan: z.object({
     tataCara: z
       .string()
@@ -40,11 +22,20 @@ export const createLayananSchema = z.object({
       .trim()
       .min(1, 'Waktu penyelesaian wajib diisi.'),
     biaya: z.string().trim().min(1, 'Biaya wajib diisi.'),
-    produkLayanan: z.string().trim().min(1, 'Produk layanan wajib diisi.'),
+    produkLayanan: z.string().trim(),
     pengelolaanPengaduan: z
       .string()
       .trim()
       .min(1, 'Pengelolaan pengaduan wajib diisi.'),
+  }),
+});
+
+export const updateLayananSchema = createLayananSchema.extend({
+  standarPelayanan: createLayananSchema.shape.standarPelayanan.extend({
+    tataCara: z.string().transform(htmlToTataCara),
+    waktuPenyelesaian: z.string().trim(),
+    biaya: z.string().trim(),
+    pengelolaanPengaduan: z.string().trim(),
   }),
 });
 

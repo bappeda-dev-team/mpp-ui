@@ -1,5 +1,12 @@
+import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { fetchAntrianApi } from '@/services/antrian.service';
+
+import {
+  createRegistrationCookie,
+  registrationCookieName,
+  registrationCookieOptions,
+} from '../registration-cookie';
 
 type RouteParams = { params: Promise<{ segments: string[] }> };
 
@@ -33,14 +40,22 @@ export async function GET(request: Request, { params }: RouteParams) {
   if (segments.length === 1 && resource === 'ipp') {
     return fetchAntrianApi('/ipp', options);
   }
-  if (segments.length !== 3 || !id || !/^[\w-]+$/.test(id)) return notFound();
+  if (segments.length !== 3 || !id) return notFound();
 
   if (resource === 'ipp' && related === 'jenis-layanan') {
+    if (!/^[\w.-]+$/.test(id) || id === '.' || id === '..') return notFound();
     const tanggal = new URL(request.url).searchParams.get('tanggal');
     const query = tanggal ? `?${new URLSearchParams({ tanggal })}` : '';
-    return fetchAntrianApi(`/ipp/${id}/jenis-layanan${query}`, options);
+    return fetchAntrianApi(
+      `/ipp/${encodeURIComponent(id)}/jenis-layanan${query}`,
+      options,
+    );
   }
-  if (resource === 'jenis-layanan' && related === 'layanan') {
+  if (
+    resource === 'jenis-layanan' &&
+    related === 'layanan' &&
+    /^[\w-]+$/.test(id)
+  ) {
     return fetchAntrianApi(`/jenis-layanan/${id}/layanan`, options);
   }
   return notFound();
@@ -71,8 +86,28 @@ export async function POST(request: Request, { params }: RouteParams) {
     );
   }
 
-  return fetchAntrianApi('/pendaftaran', {
+  const response = await fetchAntrianApi('/pendaftaran', {
     method: 'POST',
     body: JSON.stringify(input.data),
   });
+
+  if (response.ok) {
+    const ticket = await response
+      .clone()
+      .json()
+      .catch(() => null);
+    const code = ticket?.data?.manualCode;
+    if (ticket?.success && typeof code === 'string') {
+      const value = createRegistrationCookie(code);
+      if (value) {
+        (await cookies()).set(
+          registrationCookieName,
+          value,
+          registrationCookieOptions,
+        );
+      }
+    }
+  }
+  response.headers.set('Cache-Control', 'private, no-store');
+  return response;
 }

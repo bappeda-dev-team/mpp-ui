@@ -1,0 +1,159 @@
+.ticket {
+  display: none;
+}
+
+@page tiket-kunjungan {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@media print {
+  :global(body):has(.ticket) {
+    page: tiket-kunjungan;
+    min-height: 0;
+    margin: 0;
+  }
+
+  :global(body):has(.ticket) :global(.skip-link),
+  :global(body):has(.ticket) :global(.tw-demo-root),
+  :global(body):has(.ticket) :global([data-sonner-toaster]),
+  :global(body):has(.ticket) :global(nextjs-portal) {
+    display: none !important;
+  }
+
+  .ticket {
+    display: block;
+    width: 100%;
+    color: #111;
+    background: #fff;
+    font-size: 11pt;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 3.5mm;
+    border-bottom: 1px solid #333;
+    padding-bottom: 4mm;
+    break-inside: avoid;
+  }
+
+  .header img {
+    width: 10mm;
+    height: 10mm;
+    object-fit: contain;
+  }
+
+  .header p,
+  .label,
+  .visit dt,
+  .qr figcaption,
+  .note {
+    font-size: 9pt;
+    color: #333;
+  }
+
+  .header h1 {
+    margin: 0;
+    font-size: 21pt;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+
+  .checkIn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6mm;
+    margin: 5mm 0;
+    padding: 4mm;
+    border: 1px solid #666;
+    border-radius: 2mm;
+    break-inside: avoid;
+  }
+
+  .code {
+    margin: 0;
+    font-family: ui-monospace, monospace;
+    font-size: 19pt;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+
+  .visit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2mm 7mm;
+    margin: 3mm 0 0;
+  }
+
+  .visit dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .qr {
+    flex: none;
+    margin: 0;
+    text-align: center;
+  }
+
+  .qr svg {
+    display: block;
+    width: 31mm;
+    height: 31mm;
+    margin: auto;
+  }
+
+  .sectionTitle {
+    margin: 0 0 2mm;
+    font-size: 12pt;
+    font-weight: 700;
+    break-after: avoid;
+  }
+
+  .services {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .services thead {
+    display: table-header-group;
+  }
+
+  .services tr {
+    break-inside: avoid;
+  }
+
+  .services th,
+  .services td {
+    border-bottom: 1px solid #bbb;
+    padding: 2.2mm 2mm;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .services thead th {
+    border-bottom-color: #333;
+    font-size: 9pt;
+  }
+
+  .services th:first-child {
+    width: 72%;
+  }
+
+  .services span {
+    display: block;
+    color: #333;
+    font-size: 9pt;
+    font-weight: 400;
+  }
+
+  .note {
+    margin-top: 4mm;
+    break-inside: avoid;
+  }
+}

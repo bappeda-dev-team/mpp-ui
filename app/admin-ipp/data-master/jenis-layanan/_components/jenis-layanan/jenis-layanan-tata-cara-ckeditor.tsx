@@ -5,8 +5,9 @@ import DOMPurify from 'isomorphic-dompurify';
 import { isRichTataCara } from '@/lib/rich-text';
 import 'ckeditor5/ckeditor5.css';
 
-type CkEditorComponent = typeof import('@ckeditor/ckeditor5-react')['CKEditor'];
-type CkEditorClass = typeof import('ckeditor5')['ClassicEditor'];
+type CkEditorComponent =
+  (typeof import('@ckeditor/ckeditor5-react'))['CKEditor'];
+type CkEditorClass = (typeof import('ckeditor5'))['ClassicEditor'];
 type CkConfig = import('ckeditor5').EditorConfig;
 
 const SANITIZE_CONFIG = {
@@ -76,11 +77,17 @@ export default function LayananTataCaraCKEditor({
   onChange,
   disabled,
   invalid,
+  label,
+  placeholder = 'Mendaftar melalui aplikasi MPP Digital.',
+  compact = false,
 }: {
   value: string;
   onChange: (html: string) => void;
   disabled?: boolean;
   invalid?: boolean;
+  label?: string;
+  placeholder?: string;
+  compact?: boolean;
 }) {
   const [ck, setCk] = useState<CkState | null>(null);
 
@@ -133,7 +140,7 @@ export default function LayananTataCaraCKEditor({
               ],
             },
             translations: [translations.default],
-            root: { placeholder: 'Mendaftar melalui aplikasi MPP Digital.' },
+            root: { placeholder, label },
           } as CkConfig,
         });
       })
@@ -144,11 +151,15 @@ export default function LayananTataCaraCKEditor({
     return () => {
       active = false;
     };
-  }, []);
+  }, [label, placeholder]);
+
+  const editorHeight = compact
+    ? '[&_.ck-editor__editable]:min-h-40'
+    : '[&_.ck-editor__editable]:min-h-[360px]';
 
   return (
     <div
-      className={`overflow-hidden rounded-lg border bg-white focus-within:ring-2 focus-within:ring-primary/35 [&_.ck-editor__editable]:min-h-[360px] ${
+      className={`overflow-hidden rounded-lg border bg-white focus-within:ring-2 focus-within:ring-primary/35 ${editorHeight} ${
         invalid ? 'border-red-400' : 'border-border'
       }`}
     >
@@ -159,13 +170,14 @@ export default function LayananTataCaraCKEditor({
           disabled={disabled}
           config={ck.config}
           onReady={(editor) => {
-            const insertTable = Array.from(editor.ui.view.toolbar.items)
-              .find((item) => {
+            const insertTable = Array.from(editor.ui.view.toolbar.items).find(
+              (item) => {
                 const itemWithButton = item as {
                   buttonView?: { label?: string };
                 };
                 return itemWithButton.buttonView?.label === 'Insert table';
-              }) as { panelPosition?: string } | undefined;
+              },
+            ) as { panelPosition?: string } | undefined;
 
             if (insertTable) {
               insertTable.panelPosition = 's';
@@ -174,7 +186,7 @@ export default function LayananTataCaraCKEditor({
           onChange={(_event, editor) => onChange(editor.getData())}
         />
       ) : (
-        <div className="min-h-[360px]" />
+        <div className={compact ? 'min-h-40' : 'min-h-[360px]'} />
       )}
     </div>
   );

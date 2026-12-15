@@ -32,7 +32,7 @@ const SANITIZE_CONFIG = {
   ALLOWED_ATTR: ['class', 'style', 'colspan', 'rowspan', 'scope'],
 };
 
-function RichContent({ value }: { value: string | string[] }) {
+export function RichContent({ value }: { value: string | string[] }) {
   const html = Array.isArray(value)
     ? isRichTataCara(value)
       ? value[0]
@@ -42,7 +42,7 @@ function RichContent({ value }: { value: string | string[] }) {
   if (html.trim() && /<[a-z][\s\S]*>/i.test(html)) {
     return (
       <div
-        className="ck-content space-y-1 [&_ol]:my-1 [&_ul]:my-1 [&_ol]:pl-6 [&_ul]:pl-6"
+        className="ck-content max-w-full overflow-x-auto wrap-anywhere [&_li]:my-1 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6"
         dangerouslySetInnerHTML={{
           __html: DOMPurify.sanitize(html, SANITIZE_CONFIG),
         }}
@@ -65,28 +65,37 @@ function RichContent({ value }: { value: string | string[] }) {
 export default function StandardPelayananTable({
   persyaratan,
   standar,
+  showProdukLayanan = true,
 }: {
   persyaratan: PersyaratanLayanan;
   standar: StandarPelayanan;
+  showProdukLayanan?: boolean;
 }) {
   const rows = [
     {
       label: 'Persyaratan',
-      content: (
-        <div className="space-y-3">
-          <div>
-            <p className="font-medium">Permohonan Baru :</p>
-            <RichContent value={persyaratan.permohonanBaru} />
+      content:
+        persyaratan.perpanjanganIzin.length > 0 ? (
+          <div className="space-y-3">
+            {persyaratan.permohonanBaru.length > 0 && (
+              <div>
+                <p className="mb-1 font-medium">Permohonan baru</p>
+                <RichContent value={persyaratan.permohonanBaru} />
+              </div>
+            )}
+            <div>
+              <p className="mb-1 font-medium">Perpanjangan izin</p>
+              <RichContent value={persyaratan.perpanjanganIzin} />
+            </div>
           </div>
-          <div>
-            <p className="font-medium">Perpanjangan Izin :</p>
-            <RichContent value={persyaratan.perpanjanganIzin} />
-          </div>
-        </div>
-      ),
+        ) : persyaratan.permohonanBaru.length > 0 ? (
+          <RichContent value={persyaratan.permohonanBaru} />
+        ) : (
+          '–'
+        ),
     },
     {
-      label: 'Tatacara',
+      label: 'Tata cara',
       content: standar.tataCara.length ? (
         <RichContent value={standar.tataCara} />
       ) : (
@@ -94,13 +103,15 @@ export default function StandardPelayananTable({
       ),
     },
     {
-      label: 'Waktu Penyelesaian',
+      label: 'Waktu penyelesaian',
       content: standar.waktuPenyelesaian || '-',
     },
     { label: 'Biaya', content: standar.biaya || '-' },
-    { label: 'Produk layanan', content: standar.produkLayanan || '-' },
+    ...(showProdukLayanan
+      ? [{ label: 'Produk layanan', content: standar.produkLayanan || '–' }]
+      : []),
     {
-      label: 'Pengelolaan Pengaduan',
+      label: 'Pengelolaan pengaduan',
       content: standar.pengelolaanPengaduan ? (
         <RichContent value={standar.pengelolaanPengaduan} />
       ) : (
@@ -110,31 +121,31 @@ export default function StandardPelayananTable({
   ];
 
   return (
-    <div className="overflow-x-auto rounded-sm border border-[#202624] bg-white text-foreground">
-      <table className="w-full min-w-[640px] border-collapse text-left text-sm leading-6">
-        <thead className="bg-[#c9dced] text-center text-[13px] font-bold uppercase text-[#101817]">
+    <div className="overflow-hidden rounded-xl border border-border bg-white text-foreground">
+      <table className="w-full table-fixed text-left text-sm leading-6">
+        <thead className="border-b border-border bg-muted/45 text-xs text-muted-foreground">
           <tr>
-            <th scope="col" className="w-12 border border-[#202624] px-2 py-2">
-              No
-            </th>
-            <th scope="col" className="w-44 border border-[#202624] px-3 py-2">
+            <th
+              scope="col"
+              className="w-[38%] px-3 py-3 font-semibold sm:w-[30%] sm:px-4"
+            >
               Komponen
             </th>
-            <th scope="col" className="border border-[#202624] px-3 py-2">
+            <th scope="col" className="px-3 py-3 font-semibold sm:px-4">
               Uraian
             </th>
           </tr>
         </thead>
-        <tbody>
-          {rows.map((row, index) => (
+        <tbody className="divide-y divide-border">
+          {rows.map((row) => (
             <tr key={row.label}>
-              <td className="border border-[#202624] px-2 py-2 align-top text-center">
-                {index + 1}
-              </td>
-              <td className="border border-[#202624] px-3 py-2 align-top font-medium">
+              <th
+                scope="row"
+                className="wrap-anywhere px-3 py-3 align-top font-semibold sm:px-4"
+              >
                 {row.label}
-              </td>
-              <td className="border border-[#202624] px-3 py-2 align-top">
+              </th>
+              <td className="wrap-anywhere px-3 py-3 align-top text-foreground/85 sm:px-4">
                 {row.content}
               </td>
             </tr>
