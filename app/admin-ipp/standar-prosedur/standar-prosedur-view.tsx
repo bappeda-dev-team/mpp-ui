@@ -22,8 +22,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/admin/ui/popover';
+import { parseOssRows, type OssRow } from './oss-data';
 import OssMonthPicker from './oss-month-picker';
-import OssTable, { type OssRow } from './oss-table';
+import OssTable from './oss-table';
 
 const endpoint = '/api/admin-ipp/oss';
 
@@ -58,47 +59,6 @@ function toInputDate(value: string) {
   return '';
 }
 
-function parseRows(result: unknown): OssRow[] {
-  const data = isRecord(result) && 'data' in result ? result.data : result;
-  const rows: unknown = isRecord(data) ? data.rows : data;
-  if (!Array.isArray(rows))
-    throw new Error('Format daftar data OSS tidak dikenali.');
-
-  return rows.map((row: unknown) => {
-    if (!isRecord(row))
-      throw new Error('Format baris data OSS tidak dikenali.');
-    const { id, tanggalTerbit, tanggal_terbit, ...fields } = row;
-    if ((typeof id !== 'number' && typeof id !== 'string') || id === '') {
-      throw new Error('ID baris data OSS tidak ditemukan.');
-    }
-
-    const rawDate = tanggalTerbit ?? tanggal_terbit;
-    const date = typeof rawDate === 'string' ? rawDate : '';
-    const inputDate = toInputDate(date);
-    const cells = Object.fromEntries(
-      Object.entries(fields).flatMap(([key, value]) => {
-        if (value == null) return [[key, '']];
-        if (
-          typeof value === 'string' ||
-          typeof value === 'number' ||
-          typeof value === 'boolean'
-        ) {
-          return [[key, String(value)]];
-        }
-        return [];
-      }),
-    );
-
-    return {
-      id: String(id),
-      tanggalTerbit: inputDate
-        ? inputDate.split('-').reverse().join('-')
-        : date,
-      cells,
-    };
-  });
-}
-
 export default function StandarProsedurView() {
   const [rows, setRows] = useState<OssRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -121,7 +81,7 @@ export default function StandarProsedurView() {
         const result = await request('', fallback, {
           signal: controller.signal,
         });
-        if (!controller.signal.aborted) setRows(parseRows(result));
+        if (!controller.signal.aborted) setRows(parseOssRows(result));
       } catch (error) {
         if (!controller.signal.aborted)
           setLoadError(error instanceof Error ? error.message : fallback);
@@ -264,7 +224,9 @@ export default function StandarProsedurView() {
         editingDisabled={pending !== null || loading || Boolean(loadError)}
         onRetry={refreshRows}
         onEdit={(row) => {
-          const issuedDate = parseISO(toInputDate(row.tanggalTerbit));
+          const issuedDate = parseISO(
+            toInputDate(String(row.values['Tanggal Terbit'] ?? '')),
+          );
           setDate(isValid(issuedDate) ? issuedDate : undefined);
           setCalendarOpen(false);
           setEditError('');

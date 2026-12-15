@@ -11,12 +11,7 @@ import {
 } from '@/components/admin/ui/table';
 import Pagination from '@/components/pagination';
 import { Td, TdNumber, Th, ThNumber } from '@/components/table-primitives';
-
-export type OssRow = {
-  id: string;
-  tanggalTerbit: string;
-  cells: Record<string, string>;
-};
+import type { OssRow } from './oss-data';
 
 function columnLabel(key: string) {
   const label = key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ');
@@ -41,7 +36,10 @@ export default function OssTable({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const columns = useMemo(
-    () => [...new Set(rows.flatMap((row) => Object.keys(row.cells)))],
+    () =>
+      [...new Set(rows.flatMap((row) => Object.keys(row.values)))].filter(
+        (column) => column !== 'Tanggal Terbit',
+      ),
     [rows],
   );
   const currentPage = Math.min(
@@ -90,10 +88,12 @@ export default function OssTable({
                   key={key}
                   className="max-w-72 min-w-28 wrap-break-word whitespace-normal"
                 >
-                  {row.cells[key] || '–'}
+                  {String(row.values[key] ?? '').trim() || '–'}
                 </Td>
               ))}
-              <Td>{row.tanggalTerbit || '–'}</Td>
+              <Td>
+                {String(row.values['Tanggal Terbit'] ?? '').trim() || '–'}
+              </Td>
               <Td className="text-center">
                 <Button
                   type="button"
