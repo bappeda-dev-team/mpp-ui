@@ -2,7 +2,7 @@ import { getServerToken } from '@/lib/server-token';
 import { workspaceAccessStatus } from '@/lib/workspace-access';
 
 type OssRequest =
-  | { method: 'GET'; signal: AbortSignal }
+  | { method: 'GET' | 'DELETE'; bulan: string; signal: AbortSignal }
   | { method: 'POST'; bulan: string; file: File }
   | { method: 'PUT'; id: string; tanggalTerbit: string };
 
@@ -37,6 +37,8 @@ export async function requestOss(input: OssRequest): Promise<Response> {
 
   switch (input.method) {
     case 'GET':
+    case 'DELETE':
+      path += `?${new URLSearchParams({ bulan: input.bulan })}`;
       options.signal = input.signal;
       break;
     case 'POST': {
