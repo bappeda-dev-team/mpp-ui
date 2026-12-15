@@ -1,6 +1,5 @@
 "use client"
 
-import Image from "next/image"
 import { ArrowRight, CheckCircle2, Printer } from "lucide-react"
 import { Button } from "@/components/admin/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/admin/ui/card"
@@ -84,7 +83,7 @@ export default function StepHasil({
                       <span className="text-base font-semibold text-slate-900">{result.jenisLayanan.jenisLayanan}</span>
                     </div>
                     <div className="flex flex-col gap-1">
-                      <span className="text-sm text-slate-500">Kode Antrian</span>
+                      <span className="text-sm text-slate-500">Kode booking untuk check-in</span>
                       <span className="text-base font-semibold text-slate-900">{result.kodeAntrian}</span>
                     </div>
                     <div className="flex flex-col gap-1">
