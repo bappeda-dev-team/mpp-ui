@@ -433,12 +433,12 @@ export default function StandarProsedurView() {
                     {numberFormat.format(rows.length)} data perizinan
                   </span>
                   {slaSummary.assessed > 0 ? (
-                    <span className="inline-flex flex-wrap items-center gap-x-1.5">
-                      <span className="rounded-md bg-primary/10 px-2 py-0.5 font-semibold text-primary">
+                    <span className="ml-2 inline-flex flex-wrap items-center gap-x-1.5">
+                      <span className="rounded-md bg-primary/10 px-2.5 py-1 text-base font-semibold text-primary">
+                        SLA{' '}
                         {percentFormat.format(
                           slaSummary.compliant / slaSummary.assessed,
-                        )}{' '}
-                        sesuai SOP
+                        )}
                       </span>
                       <span className="text-xs text-muted-foreground">
                         {numberFormat.format(slaSummary.compliant)} dari{' '}
