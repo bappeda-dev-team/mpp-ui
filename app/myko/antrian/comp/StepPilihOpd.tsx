@@ -1,23 +1,36 @@
-"use client"
+'use client';
 
-import { AlertCircle, CheckCircle2, Loader2, RotateCcw } from "lucide-react"
-import { Button } from "@/components/admin/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/admin/ui/card"
-import { Skeleton } from "@/components/admin/ui/skeleton"
-import { useIpp } from "@/hooks/pengunjung/use-ipp"
-import type { OPD } from "./types"
-import type { IppFindall } from "./types/ipp"
+import Image from 'next/image';
+import {
+  AlertCircle,
+  ArrowRight,
+  Building2,
+  Loader2,
+  RotateCcw,
+  Search,
+} from 'lucide-react';
+import { useState } from 'react';
+import { Button } from '@/components/admin/ui/button';
+import { Card, CardContent } from '@/components/admin/ui/card';
+import { Skeleton } from '@/components/admin/ui/skeleton';
+import { useIpp } from '@/hooks/pengunjung/use-ipp';
+import type { IppFindall } from './types/ipp';
 
 export default function StepPilihOpd({
-  dataOpd: _dataOpd,
   selectedOPD,
   onSelect,
 }: {
-  dataOpd: OPD[]
-  selectedOPD: IppFindall | null
-  onSelect: (opd: IppFindall) => void
+  selectedOPD: IppFindall | null;
+  onSelect: (opd: IppFindall) => void;
 }) {
-  const { data: ippList, loading, error, refetch } = useIpp()
+  const { data: ippList, loading, error, refetch } = useIpp();
+  const [search, setSearch] = useState('');
+  const query = search.trim().toLocaleLowerCase('id-ID');
+  const filtered = ippList.filter((ipp) =>
+    [ipp.ipp, ipp.singkatan, ipp.kodeGerai].some((value) =>
+      value?.toLocaleLowerCase('id-ID').includes(query),
+    ),
+  );
 
   return (
     <section className="flex flex-1 flex-col gap-8">
@@ -32,7 +45,9 @@ export default function StepPilihOpd({
               <Loader2 className="h-6 w-6 animate-spin text-primary" />
             </span>
             <div className="flex flex-col gap-1.5">
-              <p className="text-base font-semibold text-slate-900">Memuat daftar IPP</p>
+              <p className="text-base font-semibold text-slate-900">
+                Memuat daftar IPP
+              </p>
               <p className="text-sm text-slate-500">Mohon tunggu sebentar...</p>
             </div>
             <div className="mt-2 grid w-full max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
@@ -51,7 +66,9 @@ export default function StepPilihOpd({
               <AlertCircle className="h-6 w-6 text-red-600" />
             </span>
             <div className="flex flex-col gap-1.5">
-              <p className="text-base font-semibold text-slate-900">Gagal memuat daftar IPP</p>
+              <p className="text-base font-semibold text-slate-900">
+                Gagal memuat daftar IPP
+              </p>
               <p className="max-w-md text-sm text-red-700">{error}</p>
             </div>
             <Button
@@ -78,48 +95,73 @@ export default function StepPilihOpd({
       )}
 
       {!loading && !error && ippList.length > 0 && (
-        <div
-          className={`grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 ${loading || error ? "hidden" : ""}`}
-        >
-          {ippList.map((opd) => {
-            const isSelected = selectedOPD?.id === opd.id
-            return (
-              <Card
-                key={opd.id}
-                onClick={() => onSelect(opd)}
-                className={`group relative cursor-pointer overflow-hidden border-2 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.995] ${isSelected
-                  ? "border-primary bg-primary/5 shadow-md ring-2 ring-primary/20"
-                  : "border-slate-200 bg-white hover:border-slate-300"
-                  }`}
-              >
-                <CardHeader className="flex flex-col items-start gap-4 p-6 sm:p-7 lg:p-8">
-                  <div className="flex w-full items-start justify-between gap-4">
-                    <div className={`flex h-16 w-16 items-center justify-center rounded-2xl text-xl font-bold tracking-tight shadow-sm sm:h-20 sm:w-20 sm:text-2xl lg:h-24 lg:w-24 lg:text-3xl ${isSelected ? "bg-primary text-primary-foreground" : "bg-slate-900 text-white"}`}>
-                      <img
-                        src={opd.logoImg ?? null}
-                        alt={opd.singkatan ?? null}
-                        width={150}
-                        height={150}
-                        style={{ objectFit: "contain" }}
+        <div className="space-y-4">
+          <div className="relative max-w-md">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-500"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              aria-label="Cari instansi atau kode gerai"
+              placeholder="Cari instansi atau kode gerai"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className="h-11 w-full rounded-xl border border-slate-200 bg-white pr-3 pl-10 text-sm placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-primary"
+            />
+          </div>
+          {filtered.length === 0 && (
+            <output className="block rounded-xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">
+              Tidak ada instansi yang cocok dengan pencarian.
+            </output>
+          )}
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {filtered.map((opd) => (
+              <li key={opd.id} className="min-w-0">
+                <button
+                  type="button"
+                  onClick={() => onSelect(opd)}
+                  className={`group flex h-full min-h-24 w-full items-center gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition hover:border-primary/50 hover:bg-emerald-50/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${selectedOPD?.id === opd.id ? 'border-primary/50' : 'border-slate-200'}`}
+                >
+                  <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#edf4f1] text-primary">
+                    {opd.logoImg ? (
+                      <Image
+                        src={opd.logoImg}
+                        alt=""
+                        unoptimized
+                        width={40}
+                        height={40}
+                        className="size-10 object-contain"
                       />
-                    </div>
-                    {isSelected && <CheckCircle2 className="h-8 w-8 text-primary sm:h-9 sm:w-9 lg:h-10 lg:w-10" />}
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <CardTitle className="text-2xl leading-tight sm:text-3xl lg:text-4xl">{opd.singkatan || "singkatan unknown"}</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent className="px-6 pb-6 sm:px-7 sm:pb-7 lg:px-8 lg:pb-8">
-                  <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-base sm:px-5 sm:py-4 sm:text-lg lg:text-xl">
-                    <span className="font-medium text-slate-700">Gerai</span>
-                    <span className="font-semibold tracking-wide text-slate-900">{opd.kodeGerai || "unknown"}</span>
-                  </div>
-                </CardContent>
-              </Card>
-            )
-          })}
+                    ) : (
+                      <Building2 className="size-5" aria-hidden="true" />
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block wrap-anywhere font-semibold text-slate-950">
+                      {opd.singkatan || opd.ipp}
+                    </span>
+                    {opd.ipp && opd.ipp !== opd.singkatan && (
+                      <span className="mt-0.5 block text-sm leading-5 text-slate-600">
+                        {opd.ipp}
+                      </span>
+                    )}
+                    {opd.kodeGerai && (
+                      <span className="mt-1 block text-xs font-medium text-primary">
+                        Gerai {opd.kodeGerai}
+                      </span>
+                    )}
+                  </span>
+                  <ArrowRight
+                    className="size-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </section>
-  )
+  );
 }

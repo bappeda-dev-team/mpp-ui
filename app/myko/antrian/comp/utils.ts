@@ -26,3 +26,7 @@ export function generateKodeKunjungan(counter: number) {
 export function pilihanKey(layananId: string) {
   return `${layananId}`
 }
+
+export function formatEstimasi(value?: string | number) {
+  return typeof value === "number" ? `${value} menit` : value?.trim() || ""
+}

@@ -2,8 +2,13 @@
 
 import { useState } from 'react';
 import { format, parseISO } from 'date-fns';
-import { id } from 'date-fns/locale';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { id as locale } from 'date-fns/locale';
+import {
+  CalendarDays,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { Button } from '@/components/admin/ui/button';
 import { Label } from '@/components/admin/ui/label';
 import {
@@ -17,15 +22,19 @@ const months = Array.from({ length: 12 }, (_, index) => {
   const month = new Date(2000, index, 1);
   return {
     value: format(month, 'MM'),
-    label: format(month, 'MMMM', { locale: id }),
+    label: format(month, 'MMMM', { locale }),
   };
 });
 
 export default function OssMonthPicker({
+  id = 'oss-month',
+  label = 'Bulan impor',
   value,
   disabled,
   onChange,
 }: {
+  id?: string;
+  label?: string;
   value: string;
   disabled: boolean;
   onChange: (value: string) => void;
@@ -37,8 +46,8 @@ export default function OssMonthPicker({
 
   return (
     <div className="space-y-1.5">
-      <Label id="oss-month-label" htmlFor="oss-month">
-        Bulan
+      <Label id={`${id}-label`} htmlFor={id}>
+        {label}
       </Label>
       <Popover
         open={open}
@@ -49,8 +58,8 @@ export default function OssMonthPicker({
         }}
       >
         <PopoverTrigger
-          id="oss-month"
-          aria-labelledby="oss-month-label oss-month-value"
+          id={id}
+          aria-labelledby={`${id}-label ${id}-value`}
           disabled={disabled}
           render={
             <Button
@@ -62,15 +71,19 @@ export default function OssMonthPicker({
           }
         >
           <CalendarDays aria-hidden="true" className="text-muted-foreground" />
-          <span id="oss-month-value">
+          <span id={`${id}-value`}>
             {value
-              ? format(parseISO(value), 'MMMM yyyy', { locale: id })
+              ? format(parseISO(value), 'MMMM yyyy', { locale })
               : 'Pilih bulan'}
           </span>
+          <ChevronDown
+            aria-hidden="true"
+            className="ml-auto text-muted-foreground"
+          />
         </PopoverTrigger>
         <PopoverContent
           align="start"
-          aria-label="Pilih bulan impor"
+          aria-labelledby={`${id}-label`}
           className="max-w-[calc(100vw-2rem)]"
         >
           <div className="flex items-center justify-between gap-2">

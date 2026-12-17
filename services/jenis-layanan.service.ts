@@ -29,7 +29,7 @@ export type LayananByJenis = {
   statusJenis: string;
   layanan: string;
   deskripsi: string;
-  estimasiDurasi: number;
+  estimasiDurasi: string | number;
   isAktif: boolean;
   persyaratan: PersyaratanLayanan;
   jadwal: JadwalLayanan[];
@@ -75,12 +75,14 @@ export type CreateRequestLayanan = {
   jenisId: string;
   layanan: string;
   deskripsi: string;
-  estimasiDurasi: number;
+  estimasiDurasi: string;
   persyaratan: PersyaratanLayanan;
   standarPelayanan: StandarPelayanan;
 };
 
-export type UpdateRequestLayanan = CreateRequestLayanan;
+export type UpdateRequestLayanan = CreateRequestLayanan & {
+  isAktif: boolean;
+};
 
 export type CreateResponseLayanan = CreateRequestLayanan & {
   id: string;
@@ -139,7 +141,10 @@ export async function getLayananByJenisId(
     );
 
     const result = (await response.json().catch(() => null)) as ApiResponse<
-      LayananByJenis[]
+      (Omit<LayananByJenis, 'persyaratan' | 'standarPelayanan'> & {
+        persyaratan?: Partial<PersyaratanLayanan> & { uraian?: string };
+        standarPelayanan?: Partial<StandarPelayanan>;
+      })[]
     > | null;
 
     if (!response.ok || !result?.success || !Array.isArray(result.data)) {
@@ -148,7 +153,25 @@ export async function getLayananByJenisId(
       );
     }
 
-    return result.data;
+    return result.data.map((layanan) => {
+      const { persyaratan, standarPelayanan } = layanan;
+      return {
+        ...layanan,
+        persyaratan: {
+          permohonanBaru: persyaratan?.uraian
+            ? [persyaratan.uraian]
+            : (persyaratan?.permohonanBaru ?? []),
+          perpanjanganIzin: persyaratan?.perpanjanganIzin ?? [],
+        },
+        standarPelayanan: {
+          tataCara: standarPelayanan?.tataCara ?? [],
+          waktuPenyelesaian: standarPelayanan?.waktuPenyelesaian ?? '',
+          biaya: standarPelayanan?.biaya ?? '',
+          produkLayanan: standarPelayanan?.produkLayanan ?? '',
+          pengelolaanPengaduan: standarPelayanan?.pengelolaanPengaduan ?? '',
+        },
+      };
+    });
   } catch (error) {
     console.error('Gagal mengambil layanan berdasarkan jenis layanan.', error);
     throw error;
@@ -365,8 +388,8 @@ export async function createLayanan(
     throw new Error('ID jenis layanan dan nama layanan wajib diisi.');
   }
 
-  if (!Number.isInteger(input.estimasiDurasi) || input.estimasiDurasi < 1) {
-    throw new Error('Estimasi durasi minimal 1 menit.');
+  if (typeof input.estimasiDurasi !== 'string' || !input.estimasiDurasi.trim()) {
+    throw new Error('Estimasi durasi wajib diisi.');
   }
 
   const headers: Record<string, string> = {
@@ -439,8 +462,8 @@ export async function updateLayanan(
   if (!id || !jenisId || !layanan) {
     throw new Error('ID layanan, ID jenis layanan, dan nama layanan wajib diisi.');
   }
-  if (!Number.isInteger(input.estimasiDurasi) || input.estimasiDurasi < 1) {
-    throw new Error('Estimasi durasi minimal 1 menit.');
+  if (typeof input.estimasiDurasi !== 'string' || !input.estimasiDurasi.trim()) {
+    throw new Error('Estimasi durasi wajib diisi.');
   }
 
   const headers: Record<string, string> = {
@@ -450,6 +473,8 @@ export async function updateLayanan(
   if (accessToken) {
     headers.Authorization = authorizationHeader(accessToken, tokenType);
   }
+
+  const { persyaratan, standarPelayanan } = input;
 
   try {
     const response = await fetch(
@@ -463,16 +488,21 @@ export async function updateLayanan(
           deskripsi,
           estimasi_durasi: input.estimasiDurasi,
           persyaratan: {
-            permohonan_baru: input.persyaratan.permohonanBaru,
-            perpanjangan_izin: input.persyaratan.perpanjanganIzin,
+            uraian: [
+              ...persyaratan.permohonanBaru,
+              ...persyaratan.perpanjanganIzin,
+            ].join('\n'),
           },
           standar_pelayanan: {
-            tata_cara: input.standarPelayanan.tataCara,
-            waktu_penyelesaian: input.standarPelayanan.waktuPenyelesaian,
-            biaya: input.standarPelayanan.biaya,
-            produk_layanan: input.standarPelayanan.produkLayanan,
-            pengelolaan_pengaduan: input.standarPelayanan.pengelolaanPengaduan,
+            tata_cara: standarPelayanan.tataCara.length
+              ? standarPelayanan.tataCara
+              : undefined,
+            waktu_penyelesaian: standarPelayanan.waktuPenyelesaian || undefined,
+            biaya: standarPelayanan.biaya || undefined,
+            produk_layanan: standarPelayanan.produkLayanan || undefined,
+            pengelolaan_pengaduan: standarPelayanan.pengelolaanPengaduan || undefined,
           },
+          is_aktif: input.isAktif,
         }),
         cache: 'no-store',
       },
@@ -486,6 +516,34 @@ export async function updateLayanan(
   } catch (error) {
     console.error('Gagal mengubah layanan.', error);
     throw error;
+  }
+}
+
+export async function deleteLayanan(
+  layananId: string,
+  accessToken: string,
+  tokenType?: string,
+): Promise<void> {
+  const baseUrl = process.env.MPP_API_BASE_URL;
+  if (!baseUrl) throw new Error('MPP_API_BASE_URL belum dikonfigurasi.');
+
+  const id = layananId.trim();
+  if (!id) throw new Error('ID layanan wajib diisi.');
+
+  const response = await fetch(
+    `${baseUrl.replace(/\/$/, '')}/api/v1/layanan/${encodeURIComponent(id)}`,
+    {
+      method: 'DELETE',
+      headers: {
+        Accept: 'application/json',
+        Authorization: authorizationHeader(accessToken, tokenType),
+      },
+      cache: 'no-store',
+    },
+  );
+  const result = (await response.json().catch(() => null)) as ApiResponse<unknown> | null;
+  if (!response.ok || result?.success === false) {
+    throw new Error(result?.message || `Gagal menghapus layanan: ${response.status}.`);
   }
 }
 

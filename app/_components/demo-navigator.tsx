@@ -174,6 +174,8 @@ export function DemoNavigator({ activePath }: { activePath?: string }) {
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, []);
 
+  if (pathname === '/kiosk/check-in') return null;
+
   return (
     <div
       className={cn(

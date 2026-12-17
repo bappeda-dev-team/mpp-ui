@@ -66,7 +66,6 @@ export default async function KioskPage({
 }: {
   searchParams: Promise<{
     category?: string | string[];
-    mode?: string | string[];
     scenario?: string | string[];
   }>;
 }) {
@@ -75,8 +74,6 @@ export default async function KioskPage({
   const selectedCategory = Array.isArray(query.category)
     ? query.category[0]
     : query.category;
-  const scanMode =
-    (Array.isArray(query.mode) ? query.mode[0] : query.mode) === 'scan';
   const kioskQueues = [
     scenario.serviceQueues[0] + scenario.serviceQueues[1],
     scenario.serviceQueues[2] + scenario.serviceQueues[3],
@@ -310,23 +307,16 @@ export default async function KioskPage({
                       </span>
                     </div>
                     <h2 className="mt-5 text-xl font-semibold leading-tight tracking-[-0.035em]">
-                      {scanMode
-                        ? 'Pemindai siap digunakan'
-                        : 'Sudah punya kode reservasi?'}
+                      Sudah punya kode reservasi?
                     </h2>
                     <p className="mt-2 text-xs leading-5 text-[#c6ddd7]">
-                      {scanMode
-                        ? 'Arahkan kode QR dari ponsel ke pemindai kiosk.'
-                        : 'Pindai QR dari ponsel untuk check-in dan cetak tiket.'}
+                      Pindai atau masukkan kode reservasi untuk mencetak tiket antrean.
                     </p>
                     <Link
-                      href={scenarioHref(
-                        scanMode ? '/kiosk' : '/kiosk?mode=scan',
-                        scenario.id,
-                      )}
+                      href="/kiosk/check-in"
                       className="interactive mt-4 flex min-h-12 items-center justify-between rounded-2xl bg-white px-4 text-sm font-semibold text-[#143f38] shadow-[0_12px_24px_rgba(10,42,36,0.16)] hover:-translate-y-0.5 hover:bg-[#edf6f3]"
                     >
-                      {scanMode ? 'Batalkan pemindaian' : 'Pindai kode QR'}{' '}
+                      Check-in antrean{' '}
                       <ScanLine className="size-4.5" />
                     </Link>
                   </div>
