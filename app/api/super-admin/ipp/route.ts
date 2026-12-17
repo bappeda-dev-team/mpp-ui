@@ -36,6 +36,7 @@ export async function POST(request: Request) {
       ipp?: unknown;
       singkatan?: unknown;
       kode_gerai?: unknown;
+      logo_img?: unknown;
     };
     const input: CreateIppInput = {
       kodeIpp: typeof payload.kode_ipp === 'string' ? payload.kode_ipp : '',
@@ -44,6 +45,7 @@ export async function POST(request: Request) {
         typeof payload.singkatan === 'string' ? payload.singkatan : '',
       kodeGerai:
         typeof payload.kode_gerai === 'string' ? payload.kode_gerai : '',
+      logoImg: typeof payload.logo_img === 'string' ? payload.logo_img : undefined,
     };
     const ipp = await createIpp(
       input,

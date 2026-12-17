@@ -27,6 +27,7 @@ const emptyDraft: CreateIppInput = {
   ipp: '',
   singkatan: '',
   kodeGerai: '',
+  logoImg: '',
 };
 
 export default function IppView() {
@@ -100,6 +101,7 @@ export default function IppView() {
           ipp: draft.ipp,
           singkatan: draft.singkatan,
           kode_gerai: draft.kodeGerai,
+          logo_img: draft.logoImg,
         }),
       });
       const result = (await response.json()) as ApiResponse<Ipp>;
@@ -208,6 +210,18 @@ export default function IppView() {
                   value={draft.singkatan}
                   onChange={(event) =>
                     updateDraft('singkatan', event.target.value)
+                  }
+                />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="ipp-logo-url">URL logo (opsional)</Label>
+                <Input
+                  id="ipp-logo-url"
+                  type="url"
+                  placeholder="https://contoh.go.id/logo.png"
+                  value={draft.logoImg ?? ''}
+                  onChange={(event) =>
+                    updateDraft('logoImg', event.target.value)
                   }
                 />
               </div>
