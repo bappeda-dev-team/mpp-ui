@@ -2,7 +2,8 @@ import { getServerToken } from '@/lib/server-token';
 import { workspaceAccessStatus } from '@/lib/workspace-access';
 
 type OssRequest =
-  | { method: 'GET' | 'DELETE'; bulan: string; signal: AbortSignal }
+  | { method: 'GET'; bulan: string; signal: AbortSignal; format?: 'pdf' }
+  | { method: 'DELETE'; bulan: string; signal: AbortSignal }
   | { method: 'POST'; bulan: string; file: File }
   | { method: 'PUT'; id: string; tanggalTerbit: string };
 
@@ -37,10 +38,17 @@ export async function requestOss(input: OssRequest): Promise<Response> {
 
   switch (input.method) {
     case 'GET':
-    case 'DELETE':
-      path += `?${new URLSearchParams({ bulan: input.bulan })}`;
+    case 'DELETE': {
+      const query = new URLSearchParams({ bulan: input.bulan });
+      if (input.method === 'GET' && input.format) {
+        path += '/download';
+        query.set('format', input.format);
+        headers.set('Accept', 'application/pdf');
+      }
+      path += `?${query}`;
       options.signal = input.signal;
       break;
+    }
     case 'POST': {
       path += '/import';
       const body = new FormData();
@@ -58,6 +66,31 @@ export async function requestOss(input: OssRequest): Promise<Response> {
 
   try {
     const response = await fetch(new URL(path, baseUrl), options);
+    if (input.method === 'GET' && input.format && response.ok) {
+      const contentType = response.headers.get('Content-Type');
+      const mediaType = contentType?.split(';')[0].trim().toLowerCase();
+      if (
+        !response.body ||
+        (mediaType !== 'application/pdf' &&
+          mediaType !== 'application/octet-stream')
+      ) {
+        const result = await response.json().catch(() => null);
+        return Response.json(
+          {
+            message: result?.message || 'API OSS tidak mengembalikan file PDF.',
+          },
+          { status: 502 },
+        );
+      }
+
+      return new Response(response.body, {
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': `attachment; filename="oss-${input.bulan}.pdf"`,
+          'Cache-Control': 'private, no-store',
+        },
+      });
+    }
     if (response.status === 204 || response.status === 205) {
       return new Response(null, { status: response.status });
     }

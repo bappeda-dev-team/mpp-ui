@@ -9,7 +9,13 @@ import {
 } from 'react';
 import { format, isValid, parseISO } from 'date-fns';
 import { id } from 'date-fns/locale';
-import { CalendarDays, FileSpreadsheet, Trash2, Upload } from 'lucide-react';
+import {
+  CalendarDays,
+  Download,
+  FileSpreadsheet,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -162,9 +168,9 @@ export default function StandarProsedurView() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [revision, setRevision] = useState(0);
-  const [pending, setPending] = useState<'import' | 'edit' | 'delete' | null>(
-    null,
-  );
+  const [pending, setPending] = useState<
+    'import' | 'edit' | 'delete' | 'download' | null
+  >(null);
   const [month, setMonth] = useState(() => getLocalTimeZone().slice(0, 7));
   const [dataMonth, setDataMonth] = useState(month);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -274,6 +280,42 @@ export default function StandarProsedurView() {
       refreshRows();
     } catch (error) {
       setEditError(error instanceof Error ? error.message : fallback);
+    } finally {
+      setPending(null);
+    }
+  }
+
+  async function downloadMonth() {
+    if (pending || loading || loadError || rows.length === 0) return;
+
+    setPending('download');
+    const fallback = 'Gagal mengunduh PDF OSS.';
+    try {
+      const query = new URLSearchParams({ bulan: dataMonth });
+      const response = await fetch(`${endpoint}/download?${query}`, {
+        cache: 'no-store',
+      });
+      if (!response.ok) {
+        const result: unknown = await response.json().catch(() => null);
+        throw new Error(
+          isRecord(result) &&
+            typeof result.message === 'string' &&
+            result.message
+            ? result.message
+            : fallback,
+        );
+      }
+
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `oss-${dataMonth}.pdf`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : fallback);
     } finally {
       setPending(null);
     }
@@ -418,7 +460,7 @@ export default function StandarProsedurView() {
         aria-labelledby="oss-data-heading"
         className="min-w-0 rounded-xl border bg-card shadow-sm"
       >
-        <div className="flex flex-col gap-4 px-4 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-5">
+        <div className="flex flex-col gap-4 px-4 py-4 sm:px-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex items-center gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <FileSpreadsheet className="size-5" aria-hidden="true" />
@@ -472,6 +514,21 @@ export default function StandarProsedurView() {
                 }}
               />
             </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              disabled={
+                pending !== null ||
+                loading ||
+                Boolean(loadError) ||
+                rows.length === 0
+              }
+              onClick={downloadMonth}
+            >
+              <Download aria-hidden="true" />
+              {pending === 'download' ? 'Mengunduh…' : 'Unduh PDF'}
+            </Button>
             <AlertDialog
               open={deleteOpen}
               onOpenChange={(open) => {
