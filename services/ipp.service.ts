@@ -14,6 +14,7 @@ export type CreateIppInput = {
   ipp: string;
   singkatan: string;
   kodeGerai: string;
+  logoImg?: string;
 };
 
 export type CheckIppAvailabilityInput = {
@@ -64,6 +65,7 @@ export async function createIpp(
   const ipp = input.ipp.trim().replace(/\s+/g, ' ');
   const singkatan = input.singkatan.trim();
   const kodeGerai = input.kodeGerai.trim();
+  const logoImg = input.logoImg?.trim() || undefined;
 
   if (!baseUrl) {
     throw new Error('MPP_API_BASE_URL belum dikonfigurasi.');
@@ -71,6 +73,14 @@ export async function createIpp(
 
   if (!kodeIpp || !ipp || !singkatan || !kodeGerai) {
     throw new Error('Kode IPP, nama IPP, singkatan, dan kode gerai wajib diisi.');
+  }
+
+  if (logoImg) {
+    const url = URL.parse(logoImg);
+
+    if (url?.protocol !== 'https:' && url?.protocol !== 'http:') {
+      throw new Error('URL logo harus menggunakan HTTP atau HTTPS.');
+    }
   }
 
   try {
@@ -90,6 +100,7 @@ export async function createIpp(
         ipp,
         singkatan,
         kode_gerai: kodeGerai,
+        logo_img: logoImg,
       }),
       cache: 'no-store',
     });
