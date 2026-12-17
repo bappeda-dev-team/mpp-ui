@@ -270,7 +270,7 @@ export default function AntrianPage() {
   );
 
   const stepTitles = [
-    'Pilih OPD',
+    'Pilih Instansi Pelayanan Publik',
     'Pilih Jenis Layanan',
     'Pilih Layanan',
     'Isi Data Pemohon',
